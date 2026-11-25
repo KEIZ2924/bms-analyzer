@@ -29,7 +29,7 @@ export function unionLength(ranges) {
     return total + (end - start);
 }
 
-export function analyseWindows(windows, durationMs, modeTag = "RC") {
+export function analyseWindows(windows, durationMs, modeTag = "RC", { includeTechRanges = false } = {}) {
     const clusters = calculateClusteredPatterns(windows, { modeTag })
         .filter((c) => Number(c.BPM) > 25 || Number(c.BPM) === 0);
 
@@ -44,8 +44,10 @@ export function analyseWindows(windows, durationMs, modeTag = "RC") {
 
         const family = families.get(cluster.Pattern)
             || { pattern: cluster.Pattern, spans: [], mixedSpans: [], subtypes: new Map(), subtypeMass: 0 };
-        family.spans.push(...spans);
-        if (cluster.Mixed) family.mixedSpans.push(...spans);
+        for (const span of spans) {
+            family.spans.push(span);
+            if (cluster.Mixed) family.mixedSpans.push(span);
+        }
         for (const [name, ratio] of cluster.SpecificTypes) {
             if (name == null || ratio <= 0) continue;
             const mass = union * ratio;
@@ -103,8 +105,7 @@ export function analyseWindows(windows, durationMs, modeTag = "RC") {
     if (speedEntry) speedEntry.covered = speedCovered;
 
     const totalMs = durationMs > 0 ? durationMs : 1;
-    return {
-        families: measured
+    const familySummaries = measured
             .map(({ family, covered }) => {
                 const subtypes = [...family.subtypes.entries()]
                     .map(([name, mass]) => ({ name, share: family.subtypeMass > 0 ? mass / family.subtypeMass : 0 }))
@@ -120,17 +121,25 @@ export function analyseWindows(windows, durationMs, modeTag = "RC") {
                 };
             })
             .filter((f) => f.amountMs > 0)
-            .sort((a, b) => b.share - a.share),
+            .sort((a, b) => b.share - a.share);
+    const dominant = familySummaries[0]?.pattern;
+    const mixedFamily = includeTechRanges && measured.find(({ family }) =>
+        (family.pattern === "Stream" ? "Speed" : family.pattern) === dominant);
+    return {
+        families: familySummaries,
         clusters: [...clusters].sort((a, b) => b.Amount - a.Amount),
+        ...(mixedFamily && { techRanges: { pattern: mixedFamily.family.pattern, spans: mixedFamily.family.mixedSpans } }),
     };
 }
+
+export const TECH_MIXED_SHARE_THRESHOLD = 0.5;
 
 export function categorise(families) {
     const top = families.find((f) => f.share > 0);
     if (!top) return "Uncategorised";
     const heaviest = top.subtypes.find((s) => s.share > 0.05);
     const name = heaviest ? heaviest.name : top.pattern;
-    const tech = top.mixedShare > 0.5 ? " Tech" : "";
+    const tech = top.mixedShare > TECH_MIXED_SHARE_THRESHOLD ? " Tech" : "";
     return `${name}${tech}`;
 }
 

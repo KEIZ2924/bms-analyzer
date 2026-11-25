@@ -77,7 +77,7 @@ function isLnChannel(channel) {
  *   warnings: string[]
  * }
  */
-export function parseBms(text, { randomSeedValue = 1 } = {}) {
+export function parseBms(text, { randomSeedValue = 1, includeMeasures = false } = {}) {
     const headers = Object.create(null);
     const bpmDefs = new Map();
     const stopDefs = new Map();
@@ -222,11 +222,14 @@ export function parseBms(text, { randomSeedValue = 1 } = {}) {
 
     const bpmPoints = [{ time: 0, bpm }];
     const rawNotes = []; // { lane, time, obj, ln }
+    const measures = [];
 
     let time = 0;
+    let beat = 0;
     for (let measure = 0; measure <= maxMeasure; measure += 1) {
         const measureRatio = measureRatios.get(measure) ?? 1;
         const beatsInMeasure = 4 * measureRatio;
+        const start = time;
         const evs = (events.get(measure) || []).slice().sort(
             (a, b) => (a.pos - b.pos) || (channelPriority(a.channel) - channelPriority(b.channel)),
         );
@@ -263,10 +266,13 @@ export function parseBms(text, { randomSeedValue = 1 } = {}) {
                     time,
                     obj: ev.obj,
                     ln: tapLane == null,
+                    ...(includeMeasures && { measure, beat: beat + ev.pos * beatsInMeasure }),
                 });
             }
         }
         time += (1 - lastPos) * beatsInMeasure * (60000 / bpm);
+        if (includeMeasures) measures.push({ measure, start, end: time, beat, beats: beatsInMeasure });
+        beat += beatsInMeasure;
     }
 
     // ---------- long notes ----------
@@ -281,6 +287,12 @@ export function parseBms(text, { randomSeedValue = 1 } = {}) {
     }
 
     const notes = [];
+    function addNote(head, tail = null) {
+        notes.push({
+            lane: head.lane, start: head.time, end: tail?.time ?? null,
+            ...(includeMeasures && { measure: head.measure, beat: head.beat, endBeat: tail?.beat ?? null }),
+        });
+    }
     let scratchUsed = false;
 
     for (const [lane, laneNotes] of byLane) {
@@ -292,16 +304,16 @@ export function parseBms(text, { randomSeedValue = 1 } = {}) {
             const head = channelLn[i];
             const tail = channelLn[i + 1];
             if (tail.time > head.time) {
-                notes.push({ lane, start: head.time, end: tail.time });
+                addNote(head, tail);
             } else {
-                notes.push({ lane, start: head.time, end: null });
-                notes.push({ lane, start: tail.time, end: null });
+                addNote(head);
+                addNote(tail);
             }
         }
         if (channelLn.length % 2 === 1) {
             const orphan = channelLn[channelLn.length - 1];
             warnings.push(`lane ${lane}: unpaired long note at ${Math.round(orphan.time)} ms, kept as a tap`);
-            notes.push({ lane, start: orphan.time, end: null });
+            addNote(orphan);
         }
 
         // #LNOBJ: the object whose id equals LNOBJ terminates the previous note.
@@ -311,7 +323,7 @@ export function parseBms(text, { randomSeedValue = 1 } = {}) {
             if (note.ln) continue;
             if (lnobj && note.obj === lnobj) {
                 if (pending) {
-                    notes.push({ lane, start: pending.time, end: note.time });
+                    addNote(pending, note);
                     pending = null;
                 }
                 continue;
@@ -321,7 +333,7 @@ export function parseBms(text, { randomSeedValue = 1 } = {}) {
         }
         if (pending) taps.push(pending);
 
-        for (const tap of taps) notes.push({ lane, start: tap.time, end: null });
+        for (const tap of taps) addNote(tap);
     }
 
     notes.sort((a, b) => (a.start - b.start) || (a.lane - b.lane));
@@ -343,7 +355,8 @@ export function parseBms(text, { randomSeedValue = 1 } = {}) {
         stagefile: headers.STAGEFILE || "",
     };
 
-    return { meta, notes, bpmPoints, measureRatios, scratchUsed, warnings, headers };
+    return { meta, notes, bpmPoints, measureRatios, scratchUsed, warnings, headers,
+        ...(includeMeasures && { measures }) };
 }
 
 /**

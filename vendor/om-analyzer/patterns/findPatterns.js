@@ -37,10 +37,60 @@ function resolvedMspb(pattern, specificType, meanMspb) {
     return meanMspb;
 }
 
-function appendFoundPattern(results, pattern, specificType, n2, remaining, lastNote) {
+// Recognize a repeated rhythm using the surrounding chart, rather than the
+// short matcher window (which may start or end in the middle of a cycle).
+function repeatingRhythmRows(rows) {
+    const result = new Set();
+    const tolerance = PATTERNS_CONFIG.PATTERN_STABILITY_THRESHOLD;
+    for (let period = 2; period <= 8 && period * 3 <= rows.length; period++) {
+        let runStart = period;
+        for (let i = period; i <= rows.length; i++) {
+            if (i < rows.length && Math.abs(rows[i].MsPerBeat - rows[i - period].MsPerBeat) < tolerance) continue;
+            if (i - runStart >= period * 2) {
+                const start = runStart - period;
+                const cycle = rows.slice(start, runStart).map(row => row.MsPerBeat);
+                const shortest = Math.min(...cycle);
+                if (Math.max(...cycle) - shortest >= tolerance) {
+                    for (let j = start; j < i; j++) result.add(rows[j]);
+                    // The row before this cycle can be its entry hit after a rest.
+                    if (start > 0 && rows[start - 1].MsPerBeat > Math.max(4 * 250, 2.5 * shortest)) {
+                        result.add(rows[start - 1]);
+                    }
+                }
+            }
+            runStart = i + 1;
+        }
+    }
+    return result;
+}
+
+function mixedRows(rows, mean) {
+    const deviation = PATTERNS_CONFIG.PATTERN_STABILITY_THRESHOLD;
+    const isMixed = (row, average) => Math.abs(row.MsPerBeat - average) >= deviation;
+    if (rows.length < 2 || rows.every(row => !isMixed(row, mean))) return [];
+
+    const intervals = rows.map(row => row.MsPerBeat).sort((a, b) => a - b);
+    // MsPerBeat represents four times the actual row interval.
+    const restThreshold = Math.max(4 * 250, 2.5 * intervals[(intervals.length - 1) >> 1]);
+    const result = [];
+    let start = 0;
+    for (let end = 0; end <= rows.length; end++) {
+        if (end < rows.length && rows[end].MsPerBeat <= restThreshold) continue;
+        const segment = rows.slice(start, end);
+        if (segment.length >= 2) {
+            const average = segment.reduce((sum, row) => sum + row.MsPerBeat, 0) / segment.length;
+            result.push(...segment.filter(row => isMixed(row, average)));
+        }
+        start = end + 1;
+    }
+    return result;
+}
+
+function appendFoundPattern(results, pattern, specificType, n2, remaining, lastNote, includeMixedRows, repeatingRows) {
     const d = remaining.slice(0, n2);
     const meanMspb = d.reduce((sum, x) => sum + x.MsPerBeat, 0) / d.length;
-    const mixed = !d.every((x) => Math.abs(x.MsPerBeat - meanMspb) < PATTERNS_CONFIG.PATTERN_STABILITY_THRESHOLD);
+    const deviations = mixedRows(d, meanMspb).filter(row => !repeatingRows.has(row));
+    const mixed = deviations.length > 0;
 
     const start = remaining[0].Time;
     let end;
@@ -59,16 +109,17 @@ function appendFoundPattern(results, pattern, specificType, n2, remaining, lastN
     Start: start,
     End: end,
     MsPerBeat: resolvedMspb(pattern, specificType, meanMspb),
+    ...(includeMixedRows && mixed && { MixedRows: deviations }),
     });
 }
 
-function appendCoreMatches(results, pattern, coreN, specificList, remaining, lastNote) {
+function appendCoreMatches(results, pattern, coreN, specificList, remaining, lastNote, includeMixedRows, repeatingRows) {
     if (coreN === 0) return;
 
     if (PATTERNS_CONFIG.ENABLE_MULTI_LABEL_SAME_WINDOW) {
     const matched = pickSpecificAll(specificList, remaining);
     if (!matched.length) {
-            appendFoundPattern(results, pattern, null, coreN, remaining, lastNote);
+            appendFoundPattern(results, pattern, null, coreN, remaining, lastNote, includeMixedRows, repeatingRows);
             return;
     }
 
@@ -76,40 +127,42 @@ function appendCoreMatches(results, pattern, coreN, specificList, remaining, las
     // same rows are not reported as a dense or general chordstream as well.
     const exclusive = matched.find((entry) => entry[2] && entry[2].exclusive);
     for (const [m, specificType] of (exclusive ? [exclusive] : matched)) {
-            appendFoundPattern(results, pattern, specificType, Math.max(coreN, m), remaining, lastNote);
+            appendFoundPattern(results, pattern, specificType, Math.max(coreN, m), remaining, lastNote, includeMixedRows, repeatingRows);
     }
     return;
     }
 
     const picked = pickSpecificFirst(specificList, remaining);
     if (picked == null) {
-    appendFoundPattern(results, pattern, null, coreN, remaining, lastNote);
+    appendFoundPattern(results, pattern, null, coreN, remaining, lastNote, includeMixedRows, repeatingRows);
     return;
     }
 
     const [m, specificType] = picked;
-    appendFoundPattern(results, pattern, specificType, Math.max(coreN, m), remaining, lastNote);
+    appendFoundPattern(results, pattern, specificType, Math.max(coreN, m), remaining, lastNote, includeMixedRows, repeatingRows);
 }
 
-function matches(specificPatterns, lastNote, primitives) {
-    let remaining = [...primitives];
+function matches(specificPatterns, lastNote, primitives, includeMixedRows) {
     const results = [];
+    const repeatingRows = repeatingRhythmRows(primitives);
+    // The longest fixed rule checks eight rows. Keep one extra row for End.
+    const lookahead = 1 + Math.max(8, PATTERNS_CONFIG.RELEASE_SCAN_ROWS, PATTERNS_CONFIG.JACKY_CONTEXT_WINDOW);
 
-    while (remaining.length > 0) {
-    appendCoreMatches(results, CorePattern.Stream, CORE_STREAM(remaining), specificPatterns.Stream, remaining, lastNote);
-    appendCoreMatches(results, CorePattern.Chordstream, CORE_CHORDSTREAM(remaining), specificPatterns.Chordstream, remaining, lastNote);
-    appendCoreMatches(results, CorePattern.Jacks, CORE_JACKS(remaining), specificPatterns.Jack, remaining, lastNote);
-    appendCoreMatches(results, CorePattern.Coordination, CORE_COORDINATION(remaining), specificPatterns.Coordination, remaining, lastNote);
-    appendCoreMatches(results, CorePattern.Density, CORE_DENSITY(remaining), specificPatterns.Density, remaining, lastNote);
-    appendCoreMatches(results, CorePattern.Wildcard, CORE_WILDCARD(remaining), specificPatterns.Wildcard, remaining, lastNote);
+    for (let start = 0; start < primitives.length; start++) {
+    const remaining = primitives.slice(start, start + lookahead);
+    appendCoreMatches(results, CorePattern.Stream, CORE_STREAM(remaining), specificPatterns.Stream, remaining, lastNote, includeMixedRows, repeatingRows);
+    appendCoreMatches(results, CorePattern.Chordstream, CORE_CHORDSTREAM(remaining), specificPatterns.Chordstream, remaining, lastNote, includeMixedRows, repeatingRows);
+    appendCoreMatches(results, CorePattern.Jacks, CORE_JACKS(remaining), specificPatterns.Jack, remaining, lastNote, includeMixedRows, repeatingRows);
+    appendCoreMatches(results, CorePattern.Coordination, CORE_COORDINATION(remaining), specificPatterns.Coordination, remaining, lastNote, includeMixedRows, repeatingRows);
+    appendCoreMatches(results, CorePattern.Density, CORE_DENSITY(remaining), specificPatterns.Density, remaining, lastNote, includeMixedRows, repeatingRows);
+    appendCoreMatches(results, CorePattern.Wildcard, CORE_WILDCARD(remaining), specificPatterns.Wildcard, remaining, lastNote, includeMixedRows, repeatingRows);
 
-    remaining = remaining.slice(1);
     }
 
     return results;
 }
 
-export function find(chart) {
+export function find(chart, { includeMixedRows = false } = {}) {
     const primitives = calculatePrimitives(chart);
     let keymodePatterns;
 
@@ -117,5 +170,5 @@ export function find(chart) {
     else if (chart.Keys === 7) keymodePatterns = SPECIFIC_7K();
     else keymodePatterns = SPECIFIC_OTHER();
 
-    return matches(keymodePatterns, chart.LastNote - chart.FirstNote, primitives);
+    return matches(keymodePatterns, chart.LastNote - chart.FirstNote, primitives, includeMixedRows);
 }

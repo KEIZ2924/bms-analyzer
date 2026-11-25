@@ -32,6 +32,10 @@ function resolveModeTag(lnRatio, hbRatio) {
     return "Mix";
 }
 
+export function modeTagForChart(chart) {
+    return resolveModeTag(lnPercent(chart), hbRowRatio(chart));
+}
+
 export function fromChart(chart) {
     const lnRatio = lnPercent(chart);
     const hbRatio = hbRowRatio(chart);
