@@ -54,7 +54,7 @@
 
 ### 1.4 开发者本地接入与稳定版自动更新（零 PyTorch）
 
-点击页面右上角 **`More → Model & SDK`** 可下载单文件离线权重 [`models/v41_weights.bin`](../models/v41_weights.bin)（`2.14 MiB`，MIT 协议，`SHA-256: 7c160642a65b23a8bcf9870c76960c693895d0d14d9844aac418fdb1c08ef67a`），或在本地直接集成 Node.js / Python CLI（无需安装 PyTorch 或配置 GPU）：
+点击页面右上角 **`⬇ Model & SDK`** 可下载单文件离线权重 [`models/v41_weights.bin`](../models/v41_weights.bin)（`2.14 MiB`，MIT 协议，`SHA-256: 7c160642a65b23a8bcf9870c76960c693895d0d14d9844aac418fdb1c08ef67a`），或在本地直接集成 Node.js / Python CLI（无需安装 PyTorch 或配置 GPU）：
 
 ```bash
 # 1. Node.js（Node 18+，零外部 npm 依赖，约 0.3–0.5s/首）

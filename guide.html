@@ -75,6 +75,42 @@ pre {
     background: var(--panel); border-color: var(--line); color: var(--dim); font-weight: 500;
 }
 .nav-btn.secondary:hover { color: var(--text); border-color: var(--accent); }
+.nav-btn.cta-dl {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.24), rgba(16, 185, 129, 0.14));
+    border-color: rgba(52, 211, 153, 0.65);
+    color: #a7f3d0;
+    font-weight: 600;
+}
+.nav-btn.cta-dl:hover {
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.36), rgba(16, 185, 129, 0.22));
+    border-color: #34d399;
+    color: #ecfdf5;
+}
+.lang-switch {
+    display: inline-flex; align-items: center;
+    background: var(--panel);
+    border: 1px solid #34445e;
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+}
+.lang-switch button {
+    border: none;
+    background: transparent;
+    color: var(--dim);
+    padding: 3px 9px;
+    border-radius: 5px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+}
+.lang-switch button:hover { color: var(--text); background: var(--panel-2); }
+.lang-switch button.active {
+    background: #377ae0;
+    color: #fff;
+}
 .brand-title { font-size: 14px; font-weight: 700; color: var(--text); }
 .ver-pill {
     font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px;
@@ -380,21 +416,26 @@ footer.doc-foot {
 
 <header class="topbar">
     <div class="topbar-left">
-        <a class="nav-btn" href="./">← 返回难度浏览器</a>
-        <span class="brand-title">BMS Difficulty 原理与实战指南</span>
+        <a id="backBtn" class="nav-btn" href="./">← 返回难度浏览器</a>
+        <span id="brandTitle" class="brand-title">BMS Difficulty 原理与实战指南</span>
         <span class="ver-pill">Model V4.1</span>
     </div>
     <div class="topbar-right">
-        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer">Markdown 原稿 ↗</a>
-        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">V41W 规范 ↗</a>
-        <a class="nav-btn secondary" href="models/v41_weights.bin" download="v41_weights.bin">⬇ 下载权重 (2.14 MiB)</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" data-lang="zh" class="active" aria-pressed="true">中文</button>
+            <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
+            <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a id="mdLink" class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer">Markdown 原稿 ↗</a>
+        <a id="specLink" class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">V41W 规范 ↗</a>
+        <a id="dlLink" class="nav-btn cta-dl" href="models/v41_weights.bin" download="v41_weights.bin">⬇ 下载权重 (2.14 MiB)</a>
     </div>
 </header>
 
 <div class="layout">
-    <nav class="toc" aria-label="文档目录">
-        <div class="toc-title">目录导航</div>
-        <ul>
+    <nav id="tocNav" class="toc" aria-label="文档目录">
+        <div id="tocTitle" class="toc-title">目录导航</div>
+        <ul id="tocList">
             <li><a href="#guide">一、实战使用指南</a></li>
             <li><a class="toc-sub" href="#g-cols">1.1 看懂网页每一列</a></li>
             <li><a class="toc-sub" href="#g-recipes">1.2 四套高频选曲配方</a></li>
@@ -417,7 +458,7 @@ footer.doc-foot {
         </ul>
     </nav>
 
-    <article>
+    <article id="guideArticle">
         <div class="hero">
             <h1>BMS Difficulty V4.1 指南：核心训练方法、真实谱面案例与实战使用手册</h1>
             <p class="subtitle">从 1,147 万条 LR2IR 玩家实证与血条物理出发，看懂 7K EASY / HARD 双头定级，玩转查表、选曲、改谱自测与离线 SDK</p>
@@ -507,7 +548,7 @@ footer.doc-foot {
         </div>
 
         <h3 id="g-sdk">1.4 开发者本地接入与稳定版自动更新（零 PyTorch）</h3>
-        <p>点击页面右上角 <span class="pill-ui">More → Model &amp; SDK</span> 即可下载单文件权重 <a href="models/v41_weights.bin" download="v41_weights.bin"><code>v41_weights.bin</code></a>（<code>2.14 MiB</code>，MIT 开源，<code>SHA-256: 7c160642…</code>），并直接用零依赖 Node.js 或纯 NumPy Python 跑单谱 / 批量文件夹：</p>
+        <p>点击页面右上角 <span class="pill-ui">⬇ Model &amp; SDK</span> 即可下载单文件权重 <a href="models/v41_weights.bin" download="v41_weights.bin"><code>v41_weights.bin</code></a>（<code>2.14 MiB</code>，MIT 开源，<code>SHA-256: 7c160642…</code>），并直接用零依赖 Node.js 或纯 NumPy Python 跑单谱 / 批量文件夹：</p>
 
 <pre># 1. Node.js CLI / SDK（Node 18+，零外部 npm 包，约 0.3–0.5s/首）
 git clone https://github.com/KEIZ2924/bms-analyzer.git
@@ -743,39 +784,6 @@ python sdk/python/bms_diff.py --update</pre>
     <img id="lightboxImg" src="" alt="">
 </div>
 
-<script>
-// Image click-to-zoom lightbox
-const lb = document.getElementById("lightbox");
-const lbImg = document.getElementById("lightboxImg");
-document.querySelectorAll("img[data-zoom]").forEach((img) => {
-    img.addEventListener("click", () => {
-        lbImg.src = img.src;
-        lbImg.alt = img.alt;
-        lb.classList.add("open");
-    });
-});
-lb.addEventListener("click", () => lb.classList.remove("open"));
-document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") lb.classList.remove("open");
-});
-
-// TOC scroll-spy highlighting (strictly single active item)
-const tocLinks = [...document.querySelectorAll(".toc a[href^='#']")];
-const targets = tocLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-function syncToc() {
-    let current = targets[0];
-    const cutoff = window.scrollY + 110;
-    for (const t of targets) {
-        if (t.offsetTop <= cutoff) current = t;
-        else break;
-    }
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-        current = targets[targets.length - 1];
-    }
-    tocLinks.forEach((a) => a.classList.toggle("active", current && a.getAttribute("href") === "#" + current.id));
-}
-window.addEventListener("scroll", syncToc, { passive: true });
-syncToc();
-</script>
+<script src="src/guide-i18n.js?v=20261216a"></script>
 </body>
 </html>

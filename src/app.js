@@ -133,10 +133,6 @@ function updateFilters() {
 }
 
 function initControls() {
-    const more = byId("more");
-    document.addEventListener("click", event => {
-        if (!event.target.closest("#more summary")) more.open = false;
-    });
     for (const btn of document.querySelectorAll("[data-dialog]")) {
         const panel = byId(btn.dataset.dialog);
         btn.onclick = () => panel.showModal();
@@ -217,8 +213,7 @@ function initControls() {
     sheet.addEventListener("cancel", e => { e.preventDefault(); closeDetail(); });
     document.addEventListener("keydown", e => {
         if (e.key !== "Escape") return;
-        if (more.open) more.open = false;
-        else if (!document.querySelector("dialog[open]")) closeDetail();
+        if (!document.querySelector("dialog[open]")) closeDetail();
     });
 }
 

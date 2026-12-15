@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMS Difficulty — 7K EASY &amp; HARD Explorer</title>
-<link rel="stylesheet" href="src/styles.css?v=20261215ui4">
+<link rel="stylesheet" href="src/styles.css?v=20261216ui9">
 </head>
 <body>
 <header class="top">
@@ -23,14 +23,9 @@
         <input id="dirInput" type="file" webkitdirectory multiple hidden>
         <button id="uploadBtn" type="button" class="upload-btn" title="Open or drop .bms, .bme, .bml or .bmx files. Files stay in your browser.">Analyze files</button>
         <button id="uploadDirBtn" type="button" class="upload-btn secondary">Open folder</button>
+        <button id="sdkBtn" type="button" class="sdk-cta" title="Download V4.1 model weights (2.14 MiB) & offline Node.js / Python SDK">⬇ Model &amp; SDK</button>
+        <a id="guideLink" class="header-link" href="guide.html" target="_blank" rel="noopener" title="Model guide, training methodology &amp; case studies (ZH / JA / EN)">Model guide ↗</a>
         <button id="helpBtn" type="button" class="ghost" data-dialog="guide">Rating guide</button>
-        <details id="more">
-            <summary>More</summary>
-            <div>
-                <a id="guideLink" href="guide.html" target="_blank" rel="noopener">Model guide (Chinese) ↗</a>
-                <button id="sdkBtn" type="button">Model & SDK</button>
-            </div>
-        </details>
     </div>
 </header>
 
@@ -95,7 +90,7 @@
         <p><b>TOTAL(T/N)</b> shows the chart’s TOTAL followed by TOTAL divided by note count in parentheses. An EASY PGREAT recovers about 1.2 times this amount. HARD uses different rules. <b>Low T/N</b> (&lt; 0.90×) and <b>High T/N</b> (&gt; 1.25×) are judged relative to each difficulty tier’s empirical median T/N (e.g. 0.18–0.25 is normal around 0.20 on Stella, while Starlight and low Satellite have higher typical medians).</p>
         <p><b>LN</b> measures long notes as a share of all notes and the time spent holding them. LN starts at 20% of notes or 40% of play time. Mixed LN starts at 5% or 15%. Any LN includes shorter sections too. The game uses separate cutoffs of 15% or 45%.</p>
         <p><b>Scratch</b> is the share of scratch notes. <b>VIBRO</b> marks charts where at least 12% of key notes are in fast, steady runs of 5 or more strikes on the same key with a fixed chord shape. The speed cutoff is equivalent to 16ths at 170 BPM, regardless of the chart BPM. <b>SOFLAN</b> indicates scroll speed changes. Open chart details for LN and Vibro percentages. Ratings for LN-heavy and scratch-heavy charts are less reliable.</p>
-        <a href="guide.html" target="_blank" rel="noopener">Examples and model guide (Chinese) ↗</a>
+        <a href="guide.html" target="_blank" rel="noopener">Examples and model guide (ZH / JA / EN) ↗</a>
     </form>
 </dialog>
 <dialog id="mobileSheet" aria-labelledby="detailTitle"></dialog>
@@ -177,7 +172,7 @@
         <a id="releasesLink" class="link-btn" href="https://github.com/KEIZ2924/bms-analyzer/releases" target="_blank" rel="noopener noreferrer">Releases ↗</a>
         <a class="link-btn" href="models/latest.json" target="_blank" rel="noopener noreferrer">latest.json ↗</a>
         <a class="link-btn" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">Format spec ↗</a>
-        <a class="link-btn" href="guide.html" target="_blank" rel="noopener noreferrer">Model guide (Chinese) ↗</a>
+        <a class="link-btn" href="guide.html" target="_blank" rel="noopener noreferrer">Model guide (ZH / JA / EN) ↗</a>
         <button id="copyShaBtn" type="button" class="ghost md5-btn" title="Copy full SHA-256">SHA-256: 7c160642…</button>
     </div>
 
@@ -219,6 +214,6 @@ python sdk/python/bms_diff.py --update</pre>
     </div>
 </dialog>
 
-<script type="module" src="src/app.js?v=20261215ui8"></script>
+<script type="module" src="src/app.js?v=20261216ui9"></script>
 </body>
 </html>
