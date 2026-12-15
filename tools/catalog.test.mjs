@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { judge, lnLabel, ratio, fmtRatio, offset, outside, filters, hasIr } from "../src/catalog.js";
+import { judge, lnLabel, ratio, fmtRatio, tnMedian, tnBand, offset, outside, filters, hasIr } from "../src/catalog.js";
 
 const match = Object.fromEntries(filters.flatMap(([, group]) =>
     group.map(([id, , predicate]) => [id, predicate])));
@@ -17,6 +17,29 @@ test("raw gauge gain is separate from model clipping", () => {
     assert.equal(fmtRatio(ratio({ n: 774912, tot: 590, rat: 0.05 })), "0.000761");
     assert.equal(ratio({ n: 1000 }), 0.352);
     assert.equal(fmtRatio(ratio({ n: 0 })), "—");
+});
+
+test("Low and High T/N use level-adaptive medians (0.18-0.25 normal on Stella)", () => {
+    assert.equal(tnMedian(0), 0.2);
+    assert.equal(tnMedian(12), 0.2);
+    assert.ok(tnMedian(-13) > tnMedian(-5) && tnMedian(-5) > tnMedian(0));
+    assert.ok(tnMedian(-24) > tnMedian(-16) && tnMedian(-16) > tnMedian(-13));
+
+    assert.equal(tnBand({ e: 5, _ratio: 0.179 }).status, "low");
+    assert.equal(tnBand({ e: 5, _ratio: 0.180 }).status, "normal");
+    assert.equal(tnBand({ e: 5, _ratio: 0.200 }).status, "normal");
+    assert.equal(tnBand({ e: 5, _ratio: 0.250 }).status, "normal");
+    assert.equal(tnBand({ e: 5, _ratio: 0.251 }).status, "high");
+
+    // On sr6 (median 0.536), 0.500 is normal, NOT High T/N, whereas 0.400 is Low T/N
+    assert.equal(tnBand({ e: -20, _ratio: 0.500 }).status, "normal");
+    assert.equal(tnBand({ e: -20, _ratio: 0.400 }).status, "low");
+    assert.equal(tnBand({ e: -20, _ratio: 0.700 }).status, "high");
+
+    assert.ok(match.low_tot({ e: 12, _ratio: 0.075 }));
+    assert.ok(!match.low_tot({ e: 12, _ratio: 0.185 }));
+    assert.ok(match.high_tot({ e: 5, _ratio: 0.286 }));
+    assert.ok(!match.high_tot({ e: -20, _ratio: 0.500 }));
 });
 
 test("H−E and IR filters use the displayed thresholds", () => {

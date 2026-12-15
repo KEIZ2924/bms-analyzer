@@ -26,6 +26,54 @@ export function fmtRatio(value) {
     return value > 0 && value < 0.01 ? Number(value.toPrecision(3)).toString() : value.toFixed(3);
 }
 
+// Empirical T/N (TOTAL ÷ notes) medians across official sr1–st12 levels.
+// Normal band is [0.90×, 1.25×] of level median (0.180–0.250 around 0.200 on Stella).
+export const TN_MEDIAN_KNOTS = [
+    [-25, 2.292], // sr1
+    [-24, 1.181], // sr2
+    [-23, 0.733], // sr3
+    [-22, 0.602], // sr4
+    [-20, 0.536], // sr6
+    [-18, 0.458], // sr8
+    [-16, 0.391], // sr10
+    [-14, 0.353], // sr12
+    [-13, 0.324], // sl0
+    [-12, 0.270], // sl1
+    [-10, 0.234], // sl3
+    [-7,  0.218], // sl6
+    [-3,  0.209], // sl10
+    [-1,  0.204], // sl12
+    [0,   0.200], // st0+
+];
+export const TN_LOW_FACTOR = 0.90;
+export const TN_HIGH_FACTOR = 1.25;
+
+export function tnMedian(level) {
+    if (level == null || !Number.isFinite(level)) return 0.200;
+    if (level <= TN_MEDIAN_KNOTS[0][0]) return TN_MEDIAN_KNOTS[0][1];
+    const last = TN_MEDIAN_KNOTS[TN_MEDIAN_KNOTS.length - 1];
+    if (level >= last[0]) return last[1];
+    for (let i = 0; i < TN_MEDIAN_KNOTS.length - 1; i++) {
+        const [x0, y0] = TN_MEDIAN_KNOTS[i];
+        const [x1, y1] = TN_MEDIAN_KNOTS[i + 1];
+        if (level >= x0 && level <= x1) {
+            return y0 + (y1 - y0) * ((level - x0) / (x1 - x0));
+        }
+    }
+    return 0.200;
+}
+
+export function tnBand(c) {
+    const r = c._ratio !== undefined ? c._ratio : ratio(c);
+    const med = tnMedian(c.e);
+    const low = Math.round(med * TN_LOW_FACTOR * 1e6) / 1e6;
+    const high = Math.round(med * TN_HIGH_FACTOR * 1e6) / 1e6;
+    if (r == null) return { status: "unknown", med, low, high };
+    if (r < low - 1e-9) return { status: "low", med, low, high };
+    if (r > high + 1e-9) return { status: "high", med, low, high };
+    return { status: "normal", med, low, high };
+}
+
 export function offset(diff) {
     if (diff <= -1.2) return ["Easier white lamp", "he-neg"];
     if (diff >= 1.2) return ["Harder white lamp", "he-pos"];
@@ -68,7 +116,7 @@ export const filters = [
     ]],
     ["Judge and T/N", [
         ["rank_tight", "HARD JUDGE / VH JUDGE", c => c.r === 0 || c.r === 1],
-        ["low_tot", "Low T/N (< 0.14)", c => c._ratio != null && c._ratio < 0.14],
-        ["high_tot", "High T/N (> 0.45)", c => c._ratio > 0.45],
+        ["low_tot", "Low T/N (< 0.90× level median)", c => tnBand(c).status === "low"],
+        ["high_tot", "High T/N (> 1.25× level median)", c => tnBand(c).status === "high"],
     ]],
 ];

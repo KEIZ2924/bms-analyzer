@@ -2,7 +2,7 @@
 
 > **Model V4.1 · MIT 开源 · 覆盖 44 张社区难度表 41,868 张 7K 谱面 · 支持浏览器 / Node.js / Python 离线推理**
 >
-> 在线体验：[BMS Difficulty 网页端](https://keiz2924.github.io/bms-analyzer/) · [在线图文阅读版](https://keiz2924.github.io/bms-analyzer/whitepaper.html)
+> 在线体验：[BMS Difficulty 网页端](https://keiz2924.github.io/bms-analyzer/) · [在线图文阅读版](https://keiz2924.github.io/bms-analyzer/guide.html)
 
 这份文档直接聚焦现役 **V4.1 双头（EASY / HARD）7K 难度评估模型**，围绕三件事展开：
 1. **怎么用**：看懂网页每一列指标、组合筛选挑推灯谱、谱师离线自测改谱、以及 Node.js / Python 本地接入；
@@ -24,7 +24,7 @@
 | **`H−E`** | `HARD − EASY` 偏移量。`±0.5` 内代表两灯排位接近；**绿色（`≤ −1.2`）**表示同 EASY 档下白灯相对亲民（常见于低回复/续航谱）；**红色（`≥ +1.2`）**表示白灯相对更凶（常见于中盘绝杀壁/高回复爆发/辛判定）。**它不能直接翻译成“换槽后通过率会涨多少”。** |
 | **琥珀色数字** | 落出 `sr1–st12` 参考范围（`< sr1` 或 `> st12`）的外推评分，不确定性高于常规区间，建议结合详情栏对照参考。 |
 | **`LR2IR (E / H)`** | 基于历史 LR2IR 玩家最佳灯记录用 IRT 推算的实测对照值（默认隐藏，可在 **`Columns`** 中开启，或点开任意谱面在右侧详情栏查看）。 |
-| **`TOTAL(T/N)`** | 显示谱面原 `#TOTAL` 与真实单键回复比 `T/N = TOTAL ÷ Notes`。EASY 血条下每颗 PGREAT 约回复 `1.2 × T/N`；HARD 血条遵循另一套扣血与回血规则（详见第二章）。 |
+| **`TOTAL(T/N)`** | 显示谱面原 `#TOTAL` 与真实单键回复比 `T/N = TOTAL ÷ Notes`。EASY 血条下每颗 PGREAT 约回复 `1.2 × T/N`；HARD 血条遵循另一套规则（见第二章）。**`Low T/N`（`< 0.90×`）与 `High T/N`（`> 1.25×`）按各难度等级的实证 `T/N` 中位数动态判定**：例如 Stella（`st0+`）中位数为 **`0.200`**，正常区间 **`0.180–0.250`**；而物量较少的 Starlight / 低段 Satellite 中位数更高（如 `sr6` 约 `0.536`、`sl0` 约 `0.324`），避免低星谱被误判为 High T/N。 |
 | **`Chart features`** | 自动识别的特征徽章：`LN` / `Mixed LN` / `Light LN`、`Scratch %`、`VIBRO`、`VH JUDGE` / `HARD JUDGE`、`Low T/N` / `High T/N`、`SOFLAN`、`Stops`、`Mines`。点击任意谱面可查看详细百分比与毫秒判定窗口。 |
 
 ### 1.2 玩家高频选曲配方（组合筛选实战）
@@ -40,7 +40,7 @@
 3. **纯净键盘地力练习**
    - 操作：`Filters` 勾选 **`No LN`** + **`Both within sr1–st12`**，按 `EASY` 排序，挑 `Chart features` 栏干净（无 `Scratch` / `SOFLAN` / `VIBRO`）的曲目。
 4. **专项特训（辛判定 / 低回复 / 变速 / 纵连）**
-   - 在 `Filters` 中直接勾选 **`HARD JUDGE / VH JUDGE`**、**`Low T/N (< 0.14)`**、**`SOFLAN or frequent stops`**、**`20+ mines`** 或 **`Vibro ≥ 12%`** 即可按机制聚合练习。
+   - 在 `Filters` 中直接勾选 **`HARD JUDGE / VH JUDGE`**、**`Low T/N (< 0.90× level median)`**、**`High T/N (> 1.25× level median)`**、**`SOFLAN or frequent stops`**、**`20+ mines`** 或 **`Vibro ≥ 12%`** 即可按机制聚合练习。
 
 ### 1.3 谱师 / 差分作者自测：100% 浏览器本地离线分析
 

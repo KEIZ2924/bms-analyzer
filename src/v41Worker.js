@@ -3,6 +3,7 @@
 import { parseV41, md5Hex } from "./v41Parser.js?v=20261215ui3";
 import { extractV41Bundle } from "./v41Features.js";
 import { V41Ensemble } from "./v41Model.js";
+import { tnBand } from "./catalog.js?v=20261215ui6";
 
 let ensemblePromise = null;
 
@@ -37,8 +38,9 @@ function buildRecord(md5, filename, meta, diag, pred) {
     else if (lnr >= 0.05 || lnc >= 0.15) flags |= 2;
     if (scr >= 0.15) flags |= 4;
     if (vbf >= 0.12) flags |= 8;
-    if (rat < 0.14) flags |= 16;
-    else if (rat > 0.45) flags |= 32;
+    const tn = tnBand({ e: pred.easy, n: meta.notes, tot: meta.total > 0 ? meta.total : undefined });
+    if (tn.status === "low") flags |= 16;
+    else if (tn.status === "high") flags |= 32;
     if (rnk <= 1) flags |= 64;
     if (bsp >= 0.40 || stp >= 5) flags |= 128;
     if (mns >= 20) flags |= 256;

@@ -3,7 +3,7 @@
 const DATA_URL = "data/charts.json";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
-import { judge, ratio, fmtRatio, offset, outside, hasIr, pct, lnLabel, filters } from "./catalog.js?v=20261215ui5";
+import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, filters } from "./catalog.js?v=20261215ui6";
 
 const mobile = matchMedia("(max-width: 860px)");
 const byId = id => document.getElementById(id);
@@ -99,8 +99,12 @@ function buildSpecialBadges(c, mode = "table") {
         const [name, label, windows] = judge(c);
         add(name, "b-rk", label + " · " + windows);
     }
-    if (c._ratio != null && c._ratio < 0.14) add("Low T/N", "b-lt", "TOTAL ÷ notes: " + fmtRatio(c._ratio));
-    if (c._ratio > 0.45) add("High T/N", "b-ht", "TOTAL ÷ notes: " + fmtRatio(c._ratio));
+    const tn = tnBand(c);
+    if (tn.status === "low") {
+        add("Low T/N", "b-lt", `T/N ${fmtRatio(c._ratio)} (< ${fmtRatio(tn.low)} · level median ${fmtRatio(tn.med)})`);
+    } else if (tn.status === "high") {
+        add("High T/N", "b-ht", `T/N ${fmtRatio(c._ratio)} (> ${fmtRatio(tn.high)} · level median ${fmtRatio(tn.med)})`);
+    }
     if (f & 128) {
         if (c.sf?.[0] >= 0.4) add("SOFLAN", "b-sf", "Scroll speed changes");
         if (c.sf?.[1] >= 5) add("Stops", "b-sf", c.sf[1] + " stops");
@@ -675,11 +679,13 @@ function openDetail(c, trEl) {
 
     dom.detailBadges.replaceChildren(buildSpecialBadges(c, "detail"));
     const [, label, timing] = judge(c);
+    const tn = tnBand(c);
+    const tnNote = tn.status === "low" ? "Low" : tn.status === "high" ? "High" : "Normal";
     const stats = [
         ["Notes / Length", c.n.toLocaleString() + " / " + fmtDur(c.l)],
         ["BPM", fmtBpm(c.b)],
         ["TOTAL", String(c.tot ?? "Default")],
-        ["T/N (TOTAL ÷ notes)", fmtRatio(c._ratio)],
+        ["T/N (TOTAL ÷ notes)", `${fmtRatio(c._ratio)} · ${tnNote} (median ${fmtRatio(tn.med)}, normal ${fmtRatio(tn.low)}–${fmtRatio(tn.high)})`],
         ["LN notes / Hold time", c.ln ? pct(c.ln[0]) + " / " + pct(c.ln[1]) : "No long notes"],
         ["Scratch / Vibro", pct(c.sc) + " / " + pct(c.vb)],
         [label, timing],
@@ -761,7 +767,7 @@ function closeDetail() {
 // ==================== CLIENT-SIDE UPLOAD & V4.1 WORKER ====================
 function ensureWorker() {
     if (state.worker) return state.worker;
-    const w = new Worker(new URL("./v41Worker.js?v=20261215ui3", import.meta.url), { type: "module" });
+    const w = new Worker(new URL("./v41Worker.js?v=20261215ui6", import.meta.url), { type: "module" });
     w.onmessage = (ev) => {
         const msg = ev.data;
         if (!msg || state.mode !== "uploaded" || state.worker !== w) return;

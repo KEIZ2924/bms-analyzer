@@ -27,7 +27,7 @@
         <details id="more">
             <summary>More</summary>
             <div>
-                <a id="whitepaperLink" href="whitepaper.html" target="_blank" rel="noopener">Model notes (Chinese) ↗</a>
+                <a id="guideLink" href="guide.html" target="_blank" rel="noopener">Model guide (Chinese) ↗</a>
                 <button id="sdkBtn" type="button">Model & SDK</button>
             </div>
         </details>
@@ -92,10 +92,10 @@
         <p><b>LR2IR estimates</b> use players’ best lamps. Counts include everyone with a record. Some charts have too few clears or failures to estimate a rating.</p>
         <h3>Judge and patterns</h3>
         <p><b>VH JUDGE</b> (Very Hard, #RANK 0) and <b>HARD JUDGE</b> (#RANK 1) mean tighter judgement windows. They apply to both gauges. Open a chart to see the windows in milliseconds.</p>
-        <p><b>TOTAL(T/N)</b> shows the chart’s TOTAL followed by TOTAL divided by note count in parentheses. An EASY PGREAT recovers about 1.2 times this amount. HARD uses different rules.</p>
+        <p><b>TOTAL(T/N)</b> shows the chart’s TOTAL followed by TOTAL divided by note count in parentheses. An EASY PGREAT recovers about 1.2 times this amount. HARD uses different rules. <b>Low T/N</b> (&lt; 0.90×) and <b>High T/N</b> (&gt; 1.25×) are judged relative to each difficulty tier’s empirical median T/N (e.g. 0.18–0.25 is normal around 0.20 on Stella, while Starlight and low Satellite have higher typical medians).</p>
         <p><b>LN</b> measures long notes as a share of all notes and the time spent holding them. LN starts at 20% of notes or 40% of play time. Mixed LN starts at 5% or 15%. Any LN includes shorter sections too. The game uses separate cutoffs of 15% or 45%.</p>
         <p><b>Scratch</b> is the share of scratch notes. <b>Vibro</b> estimates how many key notes suit vibration techniques. <b>SOFLAN</b> indicates scroll speed changes. Open chart details for LN and Vibro percentages. Ratings for LN-heavy and scratch-heavy charts are less reliable.</p>
-        <a href="whitepaper.html" target="_blank" rel="noopener">Examples and model notes (Chinese) ↗</a>
+        <a href="guide.html" target="_blank" rel="noopener">Examples and model guide (Chinese) ↗</a>
     </form>
 </dialog>
 <dialog id="mobileSheet" aria-labelledby="detailTitle"></dialog>
@@ -177,7 +177,7 @@
         <a id="releasesLink" class="link-btn" href="https://github.com/KEIZ2924/bms-analyzer/releases" target="_blank" rel="noopener noreferrer">Releases ↗</a>
         <a class="link-btn" href="models/latest.json" target="_blank" rel="noopener noreferrer">latest.json ↗</a>
         <a class="link-btn" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">Format spec ↗</a>
-        <a class="link-btn" href="whitepaper.html" target="_blank" rel="noopener noreferrer">Model notes (Chinese) ↗</a>
+        <a class="link-btn" href="guide.html" target="_blank" rel="noopener noreferrer">Model guide (Chinese) ↗</a>
         <button id="copyShaBtn" type="button" class="ghost md5-btn" title="Copy full SHA-256">SHA-256: 7c160642…</button>
     </div>
 
@@ -219,6 +219,6 @@ python sdk/python/bms_diff.py --update</pre>
     </div>
 </dialog>
 
-<script type="module" src="src/app.js?v=20261215ui5"></script>
+<script type="module" src="src/app.js?v=20261215ui6"></script>
 </body>
 </html>
