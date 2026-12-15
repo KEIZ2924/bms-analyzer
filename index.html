@@ -3,81 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BMS Difficulty — xxy star &amp; pattern</title>
-<link rel="stylesheet" href="src/styles.css?v=20261120i">
+<title>BMS Difficulty — 7K EASY &amp; HARD Explorer</title>
+<link rel="stylesheet" href="src/styles.css?v=20261215a">
 </head>
 <body>
 <header class="top">
-    <h1>BMS Difficulty</h1>
-    <p class="sub">xxy star rating (Sunny), dan label and pattern families, computed in the browser from the same engine the BmsInfo plugin uses.</p>
+    <div class="title-row">
+        <h1>BMS Difficulty</h1>
+        <span class="ver-pill" id="modelBadge">Model V4.1</span>
+    </div>
+    <p class="sub" id="subtitle">
+        7K BMS dual-head difficulty explorer: independent <strong>EASY</strong> &amp; LR2 <strong>HARD</strong> ratings (with TOTAL/RANK physics, Vibro/Gachi decomposition, LN/Scratch/Soflan tags) across <span id="tableCountMeta">45</span> difficulty tables. Pure chart inference — no IR lookup required.
+    </p>
 </header>
 
-<section id="drop" class="drop">
-    <input id="files" type="file" multiple accept=".bms,.bme,.bml,.pms,.bmx" hidden>
-    <input id="folder" type="file" webkitdirectory directory multiple hidden>
-    <div class="drop-inner">
-        <strong>Drop charts here</strong>
-        <span>or</span>
-        <button id="pickFiles" type="button">choose files</button>
-        <button id="pickFolder" type="button">choose folder</button>
-        <span class="hint">.bms .bme .bml .pms .bmx — nothing is uploaded, everything runs locally</span>
+<section class="toolbar">
+    <input id="filter" type="search" placeholder="搜索曲名 / 副标题 / 作者 / MD5..." autocomplete="off">
+    <select id="tableFilter" title="按难度表筛选">
+        <option value="">全部难度表</option>
+    </select>
+    <select id="specialFilter" title="按特殊属性筛选">
+        <option value="">全部类型</option>
+        <option value="ln_heavy">LN（重度 / Full LN）</option>
+        <option value="ln_any">LN（全部含混LN）</option>
+        <option value="scr">皿 / 连皿（SCR ≥ 15%）</option>
+        <option value="vibro">纵连 / 腕震（Vibro ≥ 12%）</option>
+        <option value="hard_easier">HARD 显著更易（H-E ≤ -1.2）</option>
+        <option value="hard_harder">HARD 硬墙杀手（H-E ≥ +1.2）</option>
+        <option value="rank_tight">辛判定（#RANK 0 / 1）</option>
+        <option value="low_tot">低 TOTAL（ratio &lt; 0.14）</option>
+        <option value="high_tot">超高 TOTAL（ratio &gt; 0.45）</option>
+        <option value="soflan">变速 / 停顿（Soflan）</option>
+        <option value="mine">地雷谱（Mines ≥ 20）</option>
+        <option value="has_ir">含 LR2IR 人类实测对照</option>
+    </select>
+    <div class="range-box" title="支持直接输入如 sl5、st8、sr10 或数值">
+        <select id="rangeTarget" aria-label="区间指标">
+            <option value="e">EASY</option>
+            <option value="d">HARD</option>
+        </select>
+        <input id="minLvl" type="text" placeholder="下限 (如 sl8)" autocomplete="off">
+        <span class="sep">~</span>
+        <input id="maxLvl" type="text" placeholder="上限 (如 st12)" autocomplete="off">
     </div>
+    <button id="resetBtn" type="button" class="ghost">重置</button>
+    <span id="count" class="count"></span>
 </section>
 
-<section class="toolbar">
-    <button id="clear" type="button" class="ghost">reset</button>
-    <input id="filter" type="search" placeholder="filter title, subtitle, artist or dan" autocomplete="off">
-    <select id="patternFilter" title="filter by pattern">
-        <option value="">all patterns</option>
-    </select>
-    <span id="count" class="count"></span>
-    <span id="status" class="status"></span>
-</section>
+<div id="statusBar" class="status-bar">正在加载全量 7K 谱面数据...</div>
 
 <main>
     <div class="list">
-    <table id="results" class="results" hidden>
-        <thead>
-            <tr>
-                <th data-sort="title">chart</th>
-                <th data-sort="star" class="num">xxy</th>
-                <th data-sort="slStValue" class="num">sl/st</th>
-                <th data-sort="dan">dan</th>
-                <th data-sort="category">pattern</th>
-                <th data-sort="notes" class="num">notes</th>
-                <th data-sort="keys" class="num">keys</th>
-                <th data-sort="durationMs" class="num">length</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
+        <table id="results" class="results" hidden>
+            <thead>
+                <tr>
+                    <th data-sort="t">Chart</th>
+                    <th data-sort="e" class="num active-sort" title="7K EASY 血条难度（统一 sr / sl / st 标尺）">EASY ↓</th>
+                    <th data-sort="d" class="num" title="全谱面按 LR2 HARD 血条横向排名并对齐回 st 标尺（TOTAL ≥ 240 物理不变；同级 HC 所需实力约比 EC 高 +3 级）">HARD</th>
+                    <th data-sort="he" class="num" title="HARD − EASY 偏移：负值表示低 TOTAL / 续航等使 HARD 相对更易，正值表示瞬杀硬墙 / 辛判定使 HARD 更难">H-E</th>
+                    <th data-sort="f">Special</th>
+                    <th>Tables</th>
+                    <th data-sort="n" class="num">Notes</th>
+                    <th data-sort="l" class="num">Len</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
 
-    <nav id="pager" class="pager" hidden>
-        <button id="prevPage" type="button" class="ghost">‹ prev</button>
-        <span id="pageLabel" class="page-label">page 1 / 1</span>
-        <button id="nextPage" type="button" class="ghost">next ›</button>
-        <select id="pageSize" title="rows per page">
-            <option value="100" selected>100 / page</option>
-            <option value="250">250 / page</option>
-            <option value="500">500 / page</option>
-        </select>
-    </nav>
+        <nav id="pager" class="pager" hidden>
+            <button id="firstPage" type="button" class="ghost">«</button>
+            <button id="prevPage" type="button" class="ghost">‹ 上一页</button>
+            <span id="pageLabel" class="page-label">1 / 1</span>
+            <button id="nextPage" type="button" class="ghost">下一页 ›</button>
+            <button id="lastPage" type="button" class="ghost">»</button>
+            <select id="pageSize" title="每页条数">
+                <option value="100" selected>100 / 页</option>
+                <option value="250">250 / 页</option>
+                <option value="500">500 / 页</option>
+            </select>
+        </nav>
     </div>
 
     <aside id="detail" class="detail" hidden>
-        <button id="closeDetail" class="ghost close" type="button">close</button>
+        <button id="closeDetail" class="ghost close" type="button">✕</button>
         <h2 id="detailTitle"></h2>
-        <p id="detailMeta" class="meta"></p>
-        <div id="detailValues" class="values"></div>
-        <div id="detailPatterns" class="patterns"></div>
-        <details id="clusterBox" class="clusters" hidden>
-            <summary>clusters</summary>
-            <table id="clusterTable"></table>
-        </details>
+        <p id="detailArtist" class="meta"></p>
+
+        <div id="detailHero" class="hero-grid"></div>
+        <div id="detailIr" class="ir-box" hidden></div>
+        <div id="detailBadges" class="badge-row"></div>
+        <dl id="detailStats" class="stats-grid"></dl>
+
+        <div class="section-label">收录难度表</div>
+        <div id="detailTables" class="table-chips"></div>
+
+        <div id="detailLinks" class="link-row"></div>
     </aside>
 </main>
 
-<script type="module" src="src/app.js?v=20261120i"></script>
+<footer class="foot" id="footerInfo"></footer>
+
+<script type="module" src="src/app.js?v=20261215a"></script>
 </body>
 </html>
-
