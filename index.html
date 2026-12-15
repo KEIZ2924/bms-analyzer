@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMS Difficulty — 7K EASY &amp; HARD Explorer</title>
-<link rel="stylesheet" href="src/styles.css?v=20261215c">
+<link rel="stylesheet" href="src/styles.css?v=20261215e">
 </head>
 <body>
 <header class="top">
@@ -75,11 +75,12 @@
             <thead>
                 <tr>
                     <th data-sort="t">Chart</th>
+                    <th data-sort="a">Artist</th>
                     <th data-sort="e" class="num active-sort" title="7K EASY 血条难度（统一 sr / sl / st 标尺）">EASY ↓</th>
                     <th data-sort="d" class="num" title="全谱面按 LR2 HARD 血条横向排名并对齐回 st 标尺（TOTAL ≥ 240 物理不变；同级 HC 所需实力约比 EC 高 +3 级）">HARD</th>
                     <th data-sort="he" class="num" title="HARD − EASY 偏移：负值表示低 TOTAL / 续航等使 HARD 相对更易，正值表示瞬杀硬墙 / 辛判定使 HARD 更难">H-E</th>
                     <th data-sort="f">Special</th>
-                    <th>Tables</th>
+                    <th data-sort="tbl" title="按难度表等级排序（已选定难度表时优先按当前表等级排序）">Tables</th>
                     <th data-sort="n" class="num">Notes</th>
                     <th data-sort="l" class="num">Len</th>
                 </tr>
@@ -175,6 +176,6 @@ python sdk/python/bms_diff.py --update</pre>
     </div>
 </dialog>
 
-<script type="module" src="src/app.js?v=20261215c"></script>
+<script type="module" src="src/app.js?v=20261215d"></script>
 </body>
 </html>

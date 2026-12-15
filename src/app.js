@@ -160,12 +160,72 @@ const dom = {
 };
 
 function enrichRow(c) {
+    const tb = c.tb || [];
+    const tv = c.tv || c.tl || [];
+    const tvMap = new Map();
+    for (let i = 0; i < tb.length; i++) {
+        if (i < tv.length) tvMap.set(tb[i], tv[i]);
+    }
     return {
         ...c,
         _he: Math.round((c.d - c.e) * 100) / 100,
-        _tbSet: new Set(c.tb || []),
-        _q: `${c.t} ${c.s || ""} ${c.a || ""} ${c.h} ${(c.tl || []).join(" ")} ${c._file || ""}`.toLowerCase(),
+        _tbSet: new Set(tb),
+        _tvMap: tvMap,
+        _q: `${c.t} ${c.s || ""} ${c.a || ""} ${c.h} ${tv.join(" ")} ${c._file || ""}`.toLowerCase(),
     };
+}
+
+function parseTableLevel(tag, sym) {
+    if (!tag) return { hasNum: false, num: -Infinity, raw: "" };
+    let rest = (sym && tag.startsWith(sym)) ? tag.slice(sym.length) : tag;
+    rest = rest.trim();
+    const m = rest.match(/^(-?\d+(?:\.\d+)?)([+-])?$/);
+    if (m) {
+        let num = parseFloat(m[1]);
+        if (m[2] === "+") num += 0.5;
+        else if (m[2] === "-") num -= 0.25;
+        return { hasNum: true, num, raw: rest };
+    }
+    const m2 = rest.match(/(-?\d+(?:\.\d+)?)/);
+    if (m2) return { hasNum: true, num: parseFloat(m2[1]), raw: rest };
+    return { hasNum: false, num: -Infinity, raw: rest };
+}
+
+function getRowPrimaryTable(c) {
+    const tb = c.tb || [];
+    for (let i = 0; i < tb.length; i++) {
+        const tid = tb[i];
+        const tm = state.tables[tid];
+        if (tm && tm.group !== "Archive") return tid;
+    }
+    return tb.length ? tb[0] : -1;
+}
+
+function getDisplayTags(c, activeTid) {
+    const out = [];
+    const seen = new Set();
+    if (activeTid >= 0 && c._tvMap.has(activeTid)) {
+        const cur = c._tvMap.get(activeTid);
+        out.push({ tag: cur, current: true });
+        seen.add(cur);
+    }
+    const tb = c.tb || [];
+    const hasCurated = tb.some((tid) => state.tables[tid] && state.tables[tid].group !== "Archive");
+    for (let i = 0; i < tb.length && out.length < 3; i++) {
+        const tid = tb[i];
+        if (tid === activeTid) continue;
+        const tm = state.tables[tid];
+        if (hasCurated && tm && tm.group === "Archive") continue;
+        const tag = c._tvMap.get(tid);
+        if (tag && !seen.has(tag)) {
+            seen.add(tag);
+            out.push({ tag, current: false });
+        }
+    }
+    if (!out.length && c.tl && c.tl.length) {
+        for (const tag of c.tl.slice(0, 3)) out.push({ tag, current: false });
+    }
+    return out;
 }
 
 function activeSource() {
@@ -185,7 +245,7 @@ function populateTableSelect(tables) {
         for (const t of list) {
             const opt = document.createElement("option");
             opt.value = String(t.id);
-            opt.textContent = `${t.sym} ${t.name} (${t.count.toLocaleString()})`;
+            opt.textContent = `【${t.sym}】${t.name} (${t.count.toLocaleString()})`;
             og.appendChild(opt);
         }
         dom.tableFilter.appendChild(og);
@@ -233,11 +293,57 @@ function applyFilters() {
     renderTable();
 }
 
+function getActiveTid() {
+    const tidStr = dom.tableFilter.value;
+    return (state.mode === "catalog" && tidStr !== "") ? Number(tidStr) : -1;
+}
+
 function sortFiltered() {
     const k = state.sortKey;
     const dir = state.sortAsc ? 1 : -1;
+    const activeTid = getActiveTid();
+
+    if (k === "tbl") {
+        state.filtered.sort((a, b) => {
+            if (activeTid >= 0) {
+                const sym = state.tables[activeTid]?.sym || "";
+                const ka = parseTableLevel(a._tvMap.get(activeTid), sym);
+                const kb = parseTableLevel(b._tvMap.get(activeTid), sym);
+                if (ka.hasNum !== kb.hasNum) return ka.hasNum ? -1 : 1;
+                if (ka.hasNum && ka.num !== kb.num) return dir * (ka.num - kb.num);
+                if (ka.raw !== kb.raw) return dir * ka.raw.localeCompare(kb.raw, "ja");
+                return b.e - a.e;
+            }
+            const ta = getRowPrimaryTable(a);
+            const tb = getRowPrimaryTable(b);
+            if (ta !== tb) {
+                if (ta < 0) return 1;
+                if (tb < 0) return -1;
+                return ta - tb;
+            }
+            if (ta >= 0) {
+                const sym = state.tables[ta]?.sym || "";
+                const ka = parseTableLevel(a._tvMap.get(ta), sym);
+                const kb = parseTableLevel(b._tvMap.get(ta), sym);
+                if (ka.hasNum !== kb.hasNum) return ka.hasNum ? -1 : 1;
+                if (ka.hasNum && ka.num !== kb.num) return dir * (ka.num - kb.num);
+            }
+            return b.e - a.e;
+        });
+        return;
+    }
+
     state.filtered.sort((a, b) => {
         if (k === "t") return dir * a.t.localeCompare(b.t, "ja");
+        if (k === "a") {
+            const aa = a.a || "";
+            const ba = b.a || "";
+            if (!aa && !ba) return b.e - a.e;
+            if (!aa) return 1;
+            if (!ba) return -1;
+            const cmp = aa.localeCompare(ba, "ja");
+            return cmp !== 0 ? dir * cmp : (b.e - a.e);
+        }
         const va = k === "he" ? a._he : (a[k] ?? -999);
         const vb = k === "he" ? b._he : (b[k] ?? -999);
         if (va !== vb) return dir * (va - vb);
@@ -275,6 +381,7 @@ function renderTable() {
     dom.nextPage.disabled = dom.lastPage.disabled = state.page >= totalPages;
     dom.pager.hidden = total <= state.pageSize;
 
+    const activeTid = getActiveTid();
     const frag = document.createDocumentFragment();
     for (let i = start; i < end; i++) {
         const c = state.filtered[i];
@@ -285,8 +392,12 @@ function renderTable() {
         const tdChart = el("td");
         tdChart.appendChild(el("span", "chart-title", c.t));
         if (c.s) tdChart.appendChild(el("span", "chart-sub", c.s));
-        tdChart.title = `${c.t} ${c.s || ""}${c.a ? " — " + c.a : ""}${c._file ? " (" + c._file + ")" : ""}`;
+        tdChart.title = `${c.t}${c.s ? " " + c.s : ""}${c._file ? " (" + c._file + ")" : ""}`;
         tr.appendChild(tdChart);
+
+        const tdArt = el("td", "col-artist", c.a || "—");
+        if (c.a) tdArt.title = c.a;
+        tr.appendChild(tdArt);
 
         tr.appendChild(el("td", "num val-easy", fmtLevel(c.e)));
         tr.appendChild(el("td", "num val-hard", fmtLevel(c.d)));
@@ -300,8 +411,8 @@ function renderTable() {
         tr.appendChild(tdSp);
 
         const tdTb = el("td");
-        for (const tag of (c.tl || []).slice(0, 3)) {
-            tdTb.appendChild(el("span", "t-chip", tag));
+        for (const item of getDisplayTags(c, activeTid)) {
+            tdTb.appendChild(el("span", item.current ? "t-chip current" : "t-chip", item.tag));
         }
         tr.appendChild(tdTb);
 
@@ -385,7 +496,9 @@ function openDetail(c, trEl) {
     for (const tid of c.tb || []) {
         const tm = state.tables[tid];
         if (!tm) continue;
-        const chip = el("span", "t-chip clickable", `${tm.sym} ${tm.name}`);
+        const lvlTag = c._tvMap.get(tid);
+        const label = (lvlTag && lvlTag !== tm.sym) ? `【${tm.sym}】${tm.name} · ${lvlTag}` : `【${tm.sym}】${tm.name}`;
+        const chip = el("span", "t-chip clickable", label);
         chip.title = `点击筛选 ${tm.name}`;
         chip.addEventListener("click", () => {
             if (state.mode !== "catalog") switchToCatalog();
@@ -436,7 +549,7 @@ function ensureWorker() {
                 rec = {
                     ...rec,
                     tb: known.tb || [],
-                    tl: known.tl && known.tl.length ? known.tl : rec.tl,
+                    tv: known.tv || [],
                     ir: known.ir || undefined,
                 };
             }
@@ -635,7 +748,7 @@ function bindEvents() {
             if (state.sortKey === k) state.sortAsc = !state.sortAsc;
             else {
                 state.sortKey = k;
-                state.sortAsc = k === "t";
+                state.sortAsc = (k === "t" || k === "a");
             }
             sortFiltered();
             state.page = 1;
