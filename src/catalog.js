@@ -63,7 +63,7 @@ export const filters = [
         ["no_ln", "No LN", c => !hasLn(c)],
         ["scr", "Scratch ≥ 15%", c => c.f & 4],
         ["vibro", "Vibro ≥ 12%", c => c.f & 8],
-        ["soflan", "SOFLAN (SV) or frequent stops", c => c.f & 128],
+        ["soflan", "SOFLAN or frequent stops", c => c.f & 128],
         ["mine", "20+ mines", c => c.f & 256],
     ]],
     ["Judge and T/N", [

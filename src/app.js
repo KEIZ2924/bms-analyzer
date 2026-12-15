@@ -3,7 +3,7 @@
 const DATA_URL = "data/charts.json";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
-import { judge, ratio, fmtRatio, offset, outside, hasIr, pct, lnLabel, filters } from "./catalog.js?v=20261215ui4";
+import { judge, ratio, fmtRatio, offset, outside, hasIr, pct, lnLabel, filters } from "./catalog.js?v=20261215ui5";
 
 const mobile = matchMedia("(max-width: 860px)");
 const byId = id => document.getElementById(id);
@@ -102,7 +102,7 @@ function buildSpecialBadges(c, mode = "table") {
     if (c._ratio != null && c._ratio < 0.14) add("Low T/N", "b-lt", "TOTAL ÷ notes: " + fmtRatio(c._ratio));
     if (c._ratio > 0.45) add("High T/N", "b-ht", "TOTAL ÷ notes: " + fmtRatio(c._ratio));
     if (f & 128) {
-        if (c.sf?.[0] >= 0.4) add("SV", "b-sf", "SOFLAN · Scroll speed changes");
+        if (c.sf?.[0] >= 0.4) add("SOFLAN", "b-sf", "Scroll speed changes");
         if (c.sf?.[1] >= 5) add("Stops", "b-sf", c.sf[1] + " stops");
     }
     if (f & 256) add("Mines", "b-mn", (c.sf?.[2] ?? "20+") + " mines");

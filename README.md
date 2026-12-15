@@ -26,7 +26,7 @@ node tools/serve.mjs          # http://127.0.0.1:4173/
 | **EASY** | 7K EASY / standard gauge difficulty on the canonical `sr / sl / st` scale (`st0 = 0`, `sl0 = -13`, `sr1 = -25`) |
 | **HARD** | All-chart LR2 HARD gauge ranking aligned back to the `st` scale (`#TOTAL >= 240` physically invariant; `#TOTAL < 240` and `#RANK 0..4` modeled; equal-level HARD requires roughly `+3` levels higher player ability than EASY) |
 | **H-E** | `HARD - EASY` offset: compare HARD ratings among charts with similar EASY ratings. Negative suggests a relatively approachable white lamp, positive a tougher one |
-| **Chart features** | LN and VIBRO percentages are available in chart details. SV indicates SOFLAN. VH JUDGE and HARD JUDGE indicate #RANK 0 and 1. |
+| **Chart features** | LN and VIBRO percentages are available in chart details. SOFLAN indicates scroll speed changes. VH JUDGE and HARD JUDGE indicate #RANK 0 and 1. |
 | **Tables** | Official table-level memberships (click any table chip in the detail sidebar to filter) |
 | **Notes / Length** | Total playable notes and chart duration |
 
