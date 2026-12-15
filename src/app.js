@@ -57,32 +57,46 @@ function el(tag, cls, text) {
     return node;
 }
 
-function buildSpecialBadges(c, compact = true) {
+const COL_STORAGE_KEY = "bms_diff_col_widths_v1";
+const COL_DEFS = [
+    { key: "t",   def: 255, min: 110, max: 720 },
+    { key: "a",   def: 135, min: 70,  max: 420 },
+    { key: "e",   def: 62,  min: 52,  max: 110 },
+    { key: "d",   def: 62,  min: 52,  max: 110 },
+    { key: "he",  def: 52,  min: 44,  max: 100 },
+    { key: "ir",  def: 118, min: 76,  max: 210 },
+    { key: "f",   def: 178, min: 90,  max: 420 },
+    { key: "bpm", def: 74,  min: 50,  max: 140 },
+    { key: "rat", def: 92,  min: 68,  max: 160 },
+    { key: "r",   def: 46,  min: 38,  max: 90  },
+    { key: "tbl", def: 230, min: 90,  max: 520 },
+    { key: "n",   def: 56,  min: 46,  max: 100 },
+    { key: "l",   def: 44,  min: 38,  max: 85  },
+];
+
+function buildSpecialBadges(c, mode = "table") {
     const frag = document.createDocumentFragment();
     const f = c.f || 0;
+    const detail = mode === "detail";
     const items = [];
-    if (c._uploaded) items.push([compact ? "LOCAL" : "本地 V4.1 实测", "b-up"]);
+    if (c._uploaded) items.push([detail ? "本地 V4.1 实测" : "LOCAL", "b-up"]);
     if (f & 1) {
         const pct = c.ln ? Math.round(c.ln[0]) : 0;
-        items.push([pct >= 60 ? "Full LN" : (compact ? "LN" : `Heavy LN (${pct}%)`), "b-ln"]);
+        items.push([pct >= 60 ? (detail ? `Full LN (${pct}%)` : `FullLN ${pct}%`) : (detail ? `Heavy LN (${pct}%)` : `LN ${pct}%`), "b-ln"]);
     } else if (f & 2) {
         const pct = c.ln ? Math.round(c.ln[0]) : 0;
-        items.push([compact ? "MixLN" : `Mixed LN (${pct}%)`, "b-mln"]);
+        items.push([detail ? `Mixed LN (${pct}%)` : `MixLN ${pct}%`, "b-mln"]);
     }
-    if (f & 4) items.push([compact ? "SCR" : `Scratch (${c.sc || 0}%)`, "b-scr"]);
-    if (f & 8) items.push([compact ? "VIBRO" : `Vibro (${c.vb || 0}%)`, "b-vib"]);
+    if (f & 4) items.push([detail ? `Scratch (${c.sc || 0}%)` : `SCR ${Math.round(c.sc || 0)}%`, "b-scr"]);
+    if (f & 8) items.push([detail ? `Vibro (${c.vb || 0}%)` : `VIBRO ${Math.round(c.vb || 0)}%`, "b-vib"]);
     if (f & 64) items.push([c.r === 0 ? "R0" : "R1", "b-rk"]);
-    if (f & 16) items.push([compact ? "LowTOT" : `Low TOTAL (${c.rat})`, "b-lt"]);
-    if (f & 32) items.push([compact ? "HiTOT" : `High TOTAL (${c.rat})`, "b-ht"]);
+    if (f & 16) items.push([detail ? `Low TOTAL (${c.rat})` : "LowTOT", "b-lt"]);
+    if (f & 32) items.push([detail ? `High TOTAL (${c.rat})` : "HiTOT", "b-ht"]);
     if (f & 128) items.push(["SOFLAN", "b-sf"]);
-    if (f & 256) items.push(["MINE", "b-mn"]);
+    if (f & 256) items.push([detail ? `Mines (${c.sf ? c.sf[2] : "20+"})` : "MINE", "b-mn"]);
 
-    const limit = compact ? 3 : items.length;
-    for (let i = 0; i < Math.min(limit, items.length); i++) {
+    for (let i = 0; i < items.length; i++) {
         frag.appendChild(el("span", `badge ${items[i][1]}`, items[i][0]));
-    }
-    if (compact && items.length > limit) {
-        frag.appendChild(el("span", "badge", `+${items.length - limit}`));
     }
     return frag;
 }
@@ -133,6 +147,8 @@ const dom = {
     minLvl: document.getElementById("minLvl"),
     maxLvl: document.getElementById("maxLvl"),
     resetBtn: document.getElementById("resetBtn"),
+    resetColsBtn: document.getElementById("resetColsBtn"),
+    colGroup: document.getElementById("colGroup"),
     count: document.getElementById("count"),
     statusBar: document.getElementById("statusBar"),
     results: document.getElementById("results"),
@@ -201,7 +217,7 @@ function getRowPrimaryTable(c) {
     return tb.length ? tb[0] : -1;
 }
 
-function getDisplayTags(c, activeTid) {
+function getDisplayTags(c, activeTid, maxTags = 5) {
     const out = [];
     const seen = new Set();
     if (activeTid >= 0 && c._tvMap.has(activeTid)) {
@@ -211,7 +227,7 @@ function getDisplayTags(c, activeTid) {
     }
     const tb = c.tb || [];
     const hasCurated = tb.some((tid) => state.tables[tid] && state.tables[tid].group !== "Archive");
-    for (let i = 0; i < tb.length && out.length < 3; i++) {
+    for (let i = 0; i < tb.length && out.length < maxTags; i++) {
         const tid = tb[i];
         if (tid === activeTid) continue;
         const tm = state.tables[tid];
@@ -223,7 +239,7 @@ function getDisplayTags(c, activeTid) {
         }
     }
     if (!out.length && c.tl && c.tl.length) {
-        for (const tag of c.tl.slice(0, 3)) out.push({ tag, current: false });
+        for (const tag of c.tl.slice(0, maxTags)) out.push({ tag, current: false });
     }
     return out;
 }
@@ -344,6 +360,19 @@ function sortFiltered() {
             const cmp = aa.localeCompare(ba, "ja");
             return cmp !== 0 ? dir * cmp : (b.e - a.e);
         }
+        if (k === "ir") {
+            const ia = (a.ir && (a.ir[2] !== null || a.ir[1] !== null)) ? (a.ir[1] ?? a.ir[2]) : null;
+            const ib = (b.ir && (b.ir[2] !== null || b.ir[1] !== null)) ? (b.ir[1] ?? b.ir[2]) : null;
+            if (ia === null && ib === null) return b.e - a.e;
+            if (ia === null) return 1;
+            if (ib === null) return -1;
+            return ia !== ib ? dir * (ia - ib) : (b.e - a.e);
+        }
+        if (k === "bpm") {
+            const ba = Array.isArray(a.b) ? a.b[1] : (a.b || 0);
+            const bb = Array.isArray(b.b) ? b.b[1] : (b.b || 0);
+            return ba !== bb ? dir * (ba - bb) : (b.e - a.e);
+        }
         const va = k === "he" ? a._he : (a[k] ?? -999);
         const vb = k === "he" ? b._he : (b[k] ?? -999);
         if (va !== vb) return dir * (va - vb);
@@ -354,14 +383,23 @@ function sortFiltered() {
 function updateSortHeaders() {
     for (const th of dom.ths) {
         const k = th.dataset.sort;
-        const base = th.dataset.label || th.textContent.replace(/[ ↑↓]+$/g, "");
-        th.dataset.label = base;
+        let lbl = th.querySelector(".th-lbl");
+        if (!lbl) {
+            const base = th.dataset.label || th.textContent.replace(/[ ↑↓]+$/g, "");
+            th.dataset.label = base;
+            lbl = el("span", "th-lbl", base);
+            const resizer = th.querySelector(".col-resizer");
+            th.textContent = "";
+            th.appendChild(lbl);
+            if (resizer) th.appendChild(resizer);
+        }
+        const base = th.dataset.label;
         if (k === state.sortKey) {
             th.classList.add("active-sort");
-            th.textContent = `${base} ${state.sortAsc ? "↑" : "↓"}`;
+            lbl.textContent = `${base} ${state.sortAsc ? "↑" : "↓"}`;
         } else {
             th.classList.remove("active-sort");
-            th.textContent = base;
+            lbl.textContent = base;
         }
     }
 }
@@ -406,12 +444,48 @@ function renderTable() {
         const heCls = he <= -1.0 ? "he-neg" : he >= 1.0 ? "he-pos" : "he-mid";
         tr.appendChild(el("td", `num ${heCls}`, `${he >= 0 ? "+" : ""}${he.toFixed(2)}`));
 
+        // LR2IR (E / H)
+        const tdIr = el("td", "num");
+        if (c.ir && (c.ir[1] !== null || c.ir[2] !== null)) {
+            const eStr = c.ir[1] !== null ? fmtLevel(c.ir[1]).replace(/\.(\d)\d/, ".$1") : "—";
+            const hStr = c.ir[2] !== null ? fmtLevel(c.ir[2]).replace(/\.(\d)\d/, ".$1") : "—";
+            tdIr.className = "num col-ir";
+            tdIr.textContent = `${eStr} / ${hStr}`;
+            tdIr.title = `LR2IR 实测（${c.ir[0].toLocaleString()} 人）· E=${fmtLevel(c.ir[1])} · H=${fmtLevel(c.ir[2])}`;
+        } else if (c.ir && c.ir[0] > 0) {
+            tdIr.className = "num col-ir-dim";
+            tdIr.textContent = `(${c.ir[0]}人)`;
+            tdIr.title = `LR2IR 仅 ${c.ir[0]} 人，未达 IRT 置信阈值`;
+        } else {
+            tdIr.className = "num col-ir-dim";
+            tdIr.textContent = "—";
+        }
+        tr.appendChild(tdIr);
+
+        // Special (full, unclipped badges)
         const tdSp = el("td");
-        tdSp.appendChild(buildSpecialBadges(c, true));
+        tdSp.appendChild(buildSpecialBadges(c, "table"));
         tr.appendChild(tdSp);
 
+        // BPM
+        const tdBpm = el("td", "num col-meta", fmtBpm(c.b));
+        tr.appendChild(tdBpm);
+
+        // TOTAL (ratio)
+        const totText = c.tot ? `${Math.round(c.tot)} (${c.rat.toFixed(2)})` : `(${c.rat.toFixed(2)})`;
+        const totCls = c.rat < 0.14 ? "num col-tot-lo" : c.rat > 0.45 ? "num col-tot-hi" : "num col-meta";
+        const tdTot = el("td", totCls, totText);
+        tdTot.title = `#TOTAL ${c.tot ?? "默认"} · ratio = ${c.rat.toFixed(3)}`;
+        tr.appendChild(tdTot);
+
+        // Rank
+        const tdRnk = el("td", c.r <= 1 ? "num col-rk-tight" : "num col-meta", `R${c.r}`);
+        tdRnk.title = RANK_LABELS[c.r] || `RANK ${c.r}`;
+        tr.appendChild(tdRnk);
+
+        // Tables (up to 5 chips, selected table highlighted first)
         const tdTb = el("td");
-        for (const item of getDisplayTags(c, activeTid)) {
+        for (const item of getDisplayTags(c, activeTid, 5)) {
             tdTb.appendChild(el("span", item.current ? "t-chip current" : "t-chip", item.tag));
         }
         tr.appendChild(tdTb);
@@ -470,7 +544,7 @@ function openDetail(c, trEl) {
         dom.detailIr.hidden = true;
     }
 
-    dom.detailBadges.replaceChildren(buildSpecialBadges(c, false));
+    dom.detailBadges.replaceChildren(buildSpecialBadges(c, "detail"));
 
     const stats = [
         ["Notes / 时长", `${c.n.toLocaleString()} · ${fmtDur(c.l)}`],
@@ -641,6 +715,104 @@ function switchToCatalog() {
     applyFilters();
 }
 
+let colWidths = {};
+let colEls = new Map();
+let justResizedAt = 0;
+
+function loadColWidths() {
+    const out = {};
+    for (const c of COL_DEFS) out[c.key] = c.def;
+    try {
+        const saved = JSON.parse(localStorage.getItem(COL_STORAGE_KEY) || "{}");
+        for (const c of COL_DEFS) {
+            const v = Number(saved[c.key]);
+            if (Number.isFinite(v)) out[c.key] = Math.min(c.max, Math.max(c.min, Math.round(v)));
+        }
+    } catch {}
+    return out;
+}
+
+function saveColWidths() {
+    try { localStorage.setItem(COL_STORAGE_KEY, JSON.stringify(colWidths)); } catch {}
+}
+
+function applyColWidths() {
+    let total = 0;
+    for (const c of COL_DEFS) {
+        const w = colWidths[c.key] ?? c.def;
+        total += w;
+        const colEl = colEls.get(c.key);
+        if (colEl) colEl.style.width = `${w}px`;
+    }
+    dom.results.style.width = `${total}px`;
+}
+
+function initResizableColumns() {
+    colWidths = loadColWidths();
+    colEls = new Map();
+    const frag = document.createDocumentFragment();
+    for (const c of COL_DEFS) {
+        const col = document.createElement("col");
+        col.dataset.col = c.key;
+        colEls.set(c.key, col);
+        frag.appendChild(col);
+    }
+    dom.colGroup.replaceChildren(frag);
+    applyColWidths();
+
+    const defByKey = new Map(COL_DEFS.map((c) => [c.key, c]));
+    for (const th of dom.ths) {
+        const key = th.dataset.col;
+        const def = defByKey.get(key);
+        if (!def) continue;
+
+        const handle = el("span", "col-resizer");
+        handle.title = "拖拽调整列宽（双击恢复默认）";
+        handle.addEventListener("click", (e) => e.stopPropagation());
+        handle.addEventListener("dblclick", (e) => {
+            e.stopPropagation();
+            colWidths[key] = def.def;
+            applyColWidths();
+            saveColWidths();
+            justResizedAt = Date.now();
+        });
+        handle.addEventListener("mousedown", (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const startX = e.clientX;
+            const startW = colWidths[key] ?? def.def;
+            handle.classList.add("active");
+            document.body.classList.add("col-resizing");
+
+            const onMove = (me) => {
+                const nextW = Math.min(def.max, Math.max(def.min, Math.round(startW + (me.clientX - startX))));
+                if (nextW !== colWidths[key]) {
+                    colWidths[key] = nextW;
+                    applyColWidths();
+                }
+            };
+            const onUp = () => {
+                window.removeEventListener("mousemove", onMove);
+                window.removeEventListener("mouseup", onUp);
+                handle.classList.remove("active");
+                document.body.classList.remove("col-resizing");
+                saveColWidths();
+                justResizedAt = Date.now();
+            };
+            window.addEventListener("mousemove", onMove);
+            window.addEventListener("mouseup", onUp);
+        });
+        th.appendChild(handle);
+    }
+
+    dom.resetColsBtn?.addEventListener("click", () => {
+        for (const c of COL_DEFS) colWidths[c.key] = c.def;
+        applyColWidths();
+        try { localStorage.removeItem(COL_STORAGE_KEY); } catch {}
+    });
+}
+
 function bindEvents() {
     let timer = 0;
     const debounced = () => { clearTimeout(timer); timer = setTimeout(applyFilters, 120); };
@@ -744,11 +916,12 @@ function bindEvents() {
 
     for (const th of dom.ths) {
         th.addEventListener("click", () => {
+            if (Date.now() - justResizedAt < 180) return;
             const k = th.dataset.sort;
             if (state.sortKey === k) state.sortAsc = !state.sortAsc;
             else {
                 state.sortKey = k;
-                state.sortAsc = (k === "t" || k === "a");
+                state.sortAsc = (k === "t" || k === "a" || k === "r");
             }
             sortFiltered();
             state.page = 1;
@@ -776,6 +949,7 @@ function bindEvents() {
 }
 
 async function init() {
+    initResizableColumns();
     bindEvents();
     try {
         const resp = await fetch(DATA_URL);

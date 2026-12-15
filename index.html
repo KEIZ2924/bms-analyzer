@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMS Difficulty — 7K EASY &amp; HARD Explorer</title>
-<link rel="stylesheet" href="src/styles.css?v=20261215f">
+<link rel="stylesheet" href="src/styles.css?v=20261215g">
 </head>
 <body>
 <header class="top">
@@ -64,6 +64,7 @@
         <input id="maxLvl" type="text" placeholder="上限 (st12)" autocomplete="off">
     </div>
     <button id="resetBtn" type="button" class="ghost">重置</button>
+    <button id="resetColsBtn" type="button" class="ghost" title="恢复各列默认宽度">重置列宽</button>
     <span id="count" class="count"></span>
 </section>
 
@@ -71,22 +72,29 @@
 
 <main>
     <div class="list">
+        <div class="table-wrap">
         <table id="results" class="results" hidden>
+            <colgroup id="colGroup"></colgroup>
             <thead>
                 <tr>
-                    <th data-sort="t">Chart</th>
-                    <th data-sort="a">Artist</th>
-                    <th data-sort="e" class="num active-sort" title="7K EASY 血条难度（统一 sr / sl / st 标尺）">EASY ↓</th>
-                    <th data-sort="d" class="num" title="全谱面按 LR2 HARD 血条横向排名并对齐回 st 标尺（TOTAL ≥ 240 物理不变；同级 HC 所需实力约比 EC 高 +3 级）">HARD</th>
-                    <th data-sort="he" class="num" title="HARD − EASY 偏移：负值表示低 TOTAL / 续航等使 HARD 相对更易，正值表示瞬杀硬墙 / 辛判定使 HARD 更难">H-E</th>
-                    <th data-sort="f">Special</th>
-                    <th data-sort="tbl" title="按难度表等级排序（已选定难度表时优先按当前表等级排序）">Tables</th>
-                    <th data-sort="n" class="num">Notes</th>
-                    <th data-sort="l" class="num">Len</th>
+                    <th data-col="t" data-sort="t">Chart</th>
+                    <th data-col="a" data-sort="a">Artist</th>
+                    <th data-col="e" data-sort="e" class="num active-sort" title="7K EASY 血条难度（统一 sr / sl / st 标尺）">EASY ↓</th>
+                    <th data-col="d" data-sort="d" class="num" title="全谱面按 LR2 HARD 血条横向排名并对齐回 st 标尺（TOTAL ≥ 240 物理不变；同级 HC 所需实力约比 EC 高 +3 级）">HARD</th>
+                    <th data-col="he" data-sort="he" class="num" title="HARD − EASY 偏移：负值表示低 TOTAL / 续航等使 HARD 相对更易，正值表示瞬杀硬墙 / 辛判定使 HARD 更难">H-E</th>
+                    <th data-col="ir" data-sort="ir" class="num" title="LR2IR 历史人类实测 IRT（EASY / HARD），悬停查看样本人数">LR2IR (E/H)</th>
+                    <th data-col="f" data-sort="f" title="特殊键型与机制徽章（完整展示不截断）">Special</th>
+                    <th data-col="bpm" data-sort="bpm" class="num" title="谱面 BPM 或变速区间">BPM</th>
+                    <th data-col="rat" data-sort="rat" class="num" title="#TOTAL 与单键回复率 ratio = TOTAL / Notes">TOTAL (rat)</th>
+                    <th data-col="r" data-sort="r" class="num" title="LR2 #RANK 判定（R0 最严 ~ R4 最松）">Rank</th>
+                    <th data-col="tbl" data-sort="tbl" title="按难度表等级排序（已选定难度表时优先按当前表等级排序）">Tables</th>
+                    <th data-col="n" data-sort="n" class="num">Notes</th>
+                    <th data-col="l" data-sort="l" class="num">Len</th>
                 </tr>
             </thead>
             <tbody></tbody>
         </table>
+        </div>
 
         <nav id="pager" class="pager" hidden>
             <button id="firstPage" type="button" class="ghost">«</button>
@@ -176,6 +184,6 @@ python sdk/python/bms_diff.py --update</pre>
     </div>
 </dialog>
 
-<script type="module" src="src/app.js?v=20261215d"></script>
+<script type="module" src="src/app.js?v=20261215g"></script>
 </body>
 </html>
