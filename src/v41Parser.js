@@ -139,10 +139,10 @@ function stripZeros(s) {
 
 export function parseV41(rawBytes, filename = "") {
     if (filename && filename.toLowerCase().endsWith(".pms")) {
-        throw new Error("不支持 PMS（9K）谱面，仅支持 7K BMS");
+        throw new Error("PMS (9K) is not supported. Select a 7K chart.");
     }
     const u8 = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes);
-    if (!u8.length) throw new Error("空文件");
+    if (!u8.length) throw new Error("Empty file");
 
     const text = decodeBytes(u8);
     const headers = [];
@@ -240,7 +240,7 @@ export function parseV41(rawBytes, filename = "") {
             if (key === "BASE") {
                 const bval = parseLeadingNumber(val);
                 const bi = bval === null ? -1 : Math.trunc(bval);
-                if (bi !== 16 && bi !== 36 && bi !== 62) throw new Error("无效 #BASE");
+                if (bi !== 16 && bi !== 36 && bi !== 62) throw new Error("Invalid #BASE");
                 if (bi === 16) quirks.add("base16");
                 base = bi === 62 ? 62 : 36;
             } else if (key === "LNTYPE") {
@@ -267,7 +267,7 @@ export function parseV41(rawBytes, filename = "") {
             continue;
         }
         if (ch[0] === "2" || ch[0] === "6") {
-            if (stripZeros(data).length > 0) throw new Error("暂不支持 DP（14K）谱面，仅支持 7K SP");
+            if (stripZeros(data).length > 0) throw new Error("DP is not supported. Select a 7K single-play chart.");
             continue;
         }
         const is1pMine = ch[0] === "D" && LANE_CHARS.includes(ch[1]);
@@ -363,7 +363,7 @@ export function parseV41(rawBytes, filename = "") {
         }
         if (bpm > 0.0) ms += ((at - tick) * 240000.0) / bpm;
         tick = at;
-        if (!Number.isFinite(ms) || ms < 0.0 || ms > 1e10) throw new Error("时间轴异常");
+        if (!Number.isFinite(ms) || ms < 0.0 || ms > 1e10) throw new Error("Invalid event time");
         if (!outBpm) outBpm = bpm;
 
         if (ch === "03" || ch === "08") {
@@ -472,7 +472,7 @@ export function parseV41(rawBytes, filename = "") {
     }
 
     if (hold.some((h) => h >= 0)) quirks.add("open_ln");
-    if (notes.length < 10) throw new Error("音符过少（不足 10 颗）");
+    if (notes.length < 10) throw new Error("Fewer than 10 notes");
 
     notes.sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]));
 
@@ -480,10 +480,10 @@ export function parseV41(rawBytes, filename = "") {
     for (const e of notes) {
         if (e[1] === 5 || e[1] === 6) { has7k = true; break; }
     }
-    if (!has7k) throw new Error("非 7K 谱面（未检测到 6/7 键轨）");
+    if (!has7k) throw new Error("Not a 7K chart. No notes found on keys 6 or 7.");
 
     const durationUs = notes[notes.length - 1][0] - notes[0][0];
-    if (durationUs <= 0) throw new Error("谱面时长无效");
+    if (durationUs <= 0) throw new Error("Invalid chart length");
 
     let rawLn = 0, microLn = 0, effectiveLn = 0, scratch = 0;
     const startUs = notes[0][0];
@@ -492,7 +492,7 @@ export function parseV41(rawBytes, filename = "") {
     for (const [us, lane, endUs] of notes) {
         if (lane === 7) scratch++;
         if (endUs) {
-            if (endUs <= us) throw new Error("无效长条时间");
+            if (endUs <= us) throw new Error("Invalid long note duration");
             rawLn++;
             if (endUs - us >= MIN_REAL_LN_US) {
                 effectiveLn++;

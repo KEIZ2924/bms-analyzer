@@ -1,6 +1,6 @@
 // Web Worker running the full 30-model V4.1 Dual-Head (EASY + HARD) ensemble locally in the browser.
 
-import { parseV41, md5Hex } from "./v41Parser.js";
+import { parseV41, md5Hex } from "./v41Parser.js?v=20261215ui3";
 import { extractV41Bundle } from "./v41Features.js";
 import { V41Ensemble } from "./v41Model.js";
 
@@ -9,10 +9,10 @@ let ensemblePromise = null;
 async function getEnsemble() {
     if (!ensemblePromise) {
         ensemblePromise = (async () => {
-            self.postMessage({ type: "status", text: "正在加载 V4.1 本地推理权重（2.14 MiB，仅首次加载）..." });
+            self.postMessage({ type: "status", text: "Loading the local V4.1 model (2.14 MiB)…" });
             const url = new URL("../models/v41_weights.bin", import.meta.url);
             const resp = await fetch(url);
-            if (!resp.ok) throw new Error(`权重加载失败: HTTP ${resp.status}`);
+            if (!resp.ok) throw new Error(`Model download failed · HTTP ${resp.status}`);
             const ab = await resp.arrayBuffer();
             return new V41Ensemble(ab);
         })();
@@ -56,11 +56,11 @@ function buildRecord(md5, filename, meta, diag, pred) {
         d: Math.round(pred.hard * 100) / 100,
         n: meta.notes,
         l: Math.round((meta.duration_us || 0) / 1e6),
-        r: rnk,
+        r: meta.rank ?? rnk,
         rat: Math.round(rat * 1000) / 1000,
         f: flags,
         tb: [],
-        tl: ["上传"],
+        tl: [],
         _uploaded: true,
         _file: filename,
     };
@@ -68,9 +68,9 @@ function buildRecord(md5, filename, meta, diag, pred) {
     if (meta.artist) rec.a = meta.artist;
     if (meta.total && meta.total > 0) rec.tot = Math.round(meta.total * 10) / 10;
     if (bmin > 0 || bmax > 0) rec.b = Math.abs(bmax - bmin) < 0.5 ? bmin : [bmin, bmax];
-    if (lnr >= 0.01 || lnc >= 0.02) rec.ln = [Math.round(lnr * 1000) / 10, Math.round(lnc * 1000) / 10];
-    if (scr >= 0.05) rec.sc = Math.round(scr * 1000) / 10;
-    if (vbf >= 0.05) rec.vb = Math.round(vbf * 1000) / 10;
+    if (lnr > 0 || lnc > 0) rec.ln = [lnr * 100, lnc * 100];
+    rec.sc = scr * 100;
+    rec.vb = vbf * 100;
     if (bsp >= 0.15 || stp >= 2 || mns >= 5 || hrnd) rec.sf = [Math.round(bsp * 100) / 100, stp, mns, hrnd];
     return rec;
 }
@@ -83,7 +83,7 @@ self.onmessage = async (ev) => {
         const u8 = new Uint8Array(msg.buffer);
         const md5 = md5Hex(u8);
         const { meta, notes } = parseV41(u8, msg.filename);
-        if (meta.is_marathon) throw new Error("暂不支持超长 Marathon（≥20 分钟）谱面");
+        if (meta.is_marathon) throw new Error("Charts 20 minutes or longer are not supported.");
         const bundle = extractV41Bundle(notes, meta);
         const pred = ens.predict(bundle);
         const record = buildRecord(md5, msg.filename, meta, bundle.diag, pred);

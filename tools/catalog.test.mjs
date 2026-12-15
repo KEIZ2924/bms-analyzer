@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { judge, lnLabel, ratio, fmtRatio, offset, outside, filters, hasIr } from "../src/catalog.js";
+
+const match = Object.fromEntries(filters.flatMap(([, group]) =>
+    group.map(([id, , predicate]) => [id, predicate])));
+
+test("timing labels distinguish judgement windows from the gauge", () => {
+    assert.deepEqual([0, 1, 2, 3, 4].map(r => judge({ r })[0]),
+        ["Very strict", "Strict", "Normal", "Lenient", "Very lenient"]);
+    assert.match(judge({ r: 1 })[2], /PGREAT ±15 ms/);
+    assert.equal(judge({ r: 5 })[0], "Custom");
+});
+
+test("raw gauge gain is separate from model clipping", () => {
+    assert.equal(fmtRatio(ratio({ n: 774912, tot: 590, rat: 0.05 })), "0.000761");
+    assert.equal(ratio({ n: 1000 }), 0.352);
+    assert.equal(fmtRatio(ratio({ n: 0 })), "—");
+});
+
+test("H−E and IR filters use the displayed thresholds", () => {
+    for (const _he of [-1.21, -1.2, -1.19, -0.5, 0, 0.5, 1.19, 1.2, 1.21]) {
+        assert.equal(match.hard_easier({ _he }), _he <= -1.2);
+        assert.equal(match.hard_harder({ _he }), _he >= 1.2);
+        assert.equal(offset(_he)[1] === "he-mid", Math.abs(_he) < 1.2);
+    }
+    assert.ok(hasIr({ ir: [51, null, 0] }));
+    assert.ok(!hasIr({ ir: [51, null, null] }));
+    assert.deepEqual([-25.1, -25, 12, 12.1].map(outside), [true, false, false, true]);
+});
+
+test("catalog retains sparse holds and uses time coverage for long sustained notes", () => {
+    assert.match(lnLabel({ f: 1, ln: [0.1, 48] }), /hold time 48%/);
+    const data = JSON.parse(readFileSync(new URL("../data/charts.json", import.meta.url), "utf8"));
+    const st = data.tables.find(t => t.key === "st");
+    assert.equal(data.charts.filter(c => c.tb.includes(st.id)).length, st.count);
+    assert.ok(data.charts.some(c => c.ln && c.ln[0] < 1 && c.ln[1] < 2));
+    for (const c of data.charts) {
+        assert.equal(match.ln_any(c), Boolean(c.ln), c.h);
+        assert.equal(match.no_ln(c), !c.ln, c.h);
+        assert.equal(match.regular(c), !match.outside(c), c.h);
+        if (c.ln) assert.doesNotMatch(lnLabel(c), / 0%$/, c.h);
+    }
+});

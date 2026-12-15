@@ -246,7 +246,7 @@ article { overflow-wrap: anywhere; }
 .hero .jump { margin-left: .6em; }
 @media (max-width: 680px) {
     .tbl-wrap:has(th:nth-child(5))::before {
-        content: '可左右滑动查看整张表';
+        content: 'Scroll sideways to view the full table';
         display:block; position:sticky; left:0; padding:5px;
         color:var(--dim); font-size:12px;
     }
@@ -273,20 +273,20 @@ figure button:focus-visible { outline: 2px solid var(--accent); outline-offset:-
 
 <header class="topbar">
     <div class="topbar-left">
-        <a class="nav-btn" href="index.html">← 返回难度浏览器</a>
-        <span class="brand-title">算法原理与开发记录</span>
+        <a class="nav-btn" href="index.html">← Back to charts</a>
+        <span class="brand-title">Model notes</span>
         <span class="ver-pill">V1 → V4.1</span>
     </div>
     <div class="topbar-right">
-        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a>
-        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">V41W 格式规范 ↗</a>
-        <a class="nav-btn secondary" href="models/v41_weights.bin" download="v41_weights.bin">⬇ 下载 V4.1 权重 (2.14 MiB)</a>
+        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md" target="_blank" rel="noopener noreferrer">Markdown ↗</a>
+        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">V41W spec ↗</a>
+        <a class="nav-btn secondary" href="models/v41_weights.bin" download="v41_weights.bin">⬇ Download V4.1 weights (2.14 MiB)</a>
     </div>
 </header>
 
 <div class="layout">
-    <nav class="toc" aria-label="文章目录" id="contents">
-        <div class="toc-title">文章目录</div>
+    <nav class="toc" aria-label="Contents" id="contents">
+        <div class="toc-title">Contents</div>
         <ul>
             <li><a href="#overview">如何读 EASY 和 HARD</a></li>
             <li><a href="#reading">模型怎么看谱</a></li>
@@ -302,7 +302,7 @@ figure button:focus-visible { outline: 2px solid var(--accent); outline-offset:-
     </nav>
     <article>
         <header class="hero">
-            <p class="byline">7K BMS · V1 到 V4.1 · 2026 年 12 月 15 日 <a class="jump" href="#contents">文章目录 ↓</a></p>
+            <p class="byline">7K BMS · V1 到 V4.1 · 2026 年 12 月 15 日 <a class="jump" href="#contents">Contents ↓</a></p>
             <h1>BMS 难度怎么算？从同一张谱的两种灯说起</h1>
         </header>
 
@@ -387,7 +387,7 @@ figure button:focus-visible { outline: 2px solid var(--accent); outline-offset:-
 <p>后来我们把问题倒过来问。先给虚拟玩家一个能力值，跑完看看能不能过。能过就往下调，过不了就往上调，反复试到刚好卡线。拿这条临界血量曲线去看尾杀和中盘掉血，就能看出两张“全员 2%”的谱到底差在哪里。</p>
 <h3 id="ch3-3">四个键一起按，手型换不换？</h3>
 <p>试着在桌上按下面两段。两边都是八排四押，间隔相同，每边 32 个音。左边手型可以固定，右边每一排都要换掉两个键。</p>
-<figure><button aria-label="放大图片 · 两段七键示意。左侧始终按 1357，右侧在 1357、1256、2346、4567 之间换型。两边的物量和节奏相同。" type="button"><img alt="两段七键示意。左侧始终按 1357，右侧在 1357、1256、2346、4567 之间换型。两边的物量和节奏相同。" data-zoom="" loading="lazy" src="docs/assets/chord-patterns.svg"/></button><figcaption>示意谱 · 从红色判定线往上读，两边节奏相同。<span class="zoom-hint">点击放大</span></figcaption></figure>
+<figure><button aria-label="Enlarge image · 两段七键示意。左侧始终按 1357，右侧在 1357、1256、2346、4567 之间换型。两边的物量和节奏相同。" type="button"><img alt="两段七键示意。左侧始终按 1357，右侧在 1357、1256、2346、4567 之间换型。两边的物量和节奏相同。" data-zoom="" loading="lazy" src="docs/assets/chord-patterns.svg"/></button><figcaption>示意谱 · 从红色判定线往上读，两边节奏相同。<span class="zoom-hint">Click to enlarge</span></figcaption></figure>
 <p>固定手型的高速重复，有些玩家会用手腕振动来打，常叫 <strong>Vibro</strong>。需要不断换型、实打的重押常被叫作 <strong>Gachi</strong>。同一段配置，换个人也可能换一种打法。</p>
 <p>V3.2 一度把连打谱 <code>fragmentation [≡]</code> 估到 st9.38。V4.1 同时保留原始密度、考虑振动后的动作负荷，以及去掉估计振动成分后的负荷。这张谱现在给出 EASY st5.02，LR2IR 成绩换算的参考值是 st4.79。单看这张谱，两个数字接近了。把测试里的振动谱放回去一起算，EASY 平均仍差两级多。</p>
 <p>微错位也会改变手感。V4.1 会尝试把 21 毫秒以内、落在不同轨道上的音当成一排可以同时按的和弦（あんみつ）来分析。同一个键连着出现两次，仍然要按两次。这里的 21 毫秒目前固定，没跟着判定难度变化。</p>
@@ -483,7 +483,7 @@ figure button:focus-visible { outline: 2px solid var(--accent); outline-offset:-
 </tbody>
 </table></div>
 <p>EASY 在表级之外补入可靠的 IRT 估计，训练样本共 10,875 张。HARD 要求达到 HARD 和未达到 HARD 的人数各至少 5 人，估计标准误 SE 不超过 0.95，共 8,550 张。来自 IRT 的样本按 <code>0.45² / (0.45² + SE²)</code> 加权，估计越不稳定，权重越低。</p>
-<figure><button aria-label="放大图片 · 从玩家最高灯到两种血条的难度刻度" type="button"><img alt="从玩家最高灯到两种血条的难度刻度" data-zoom="" loading="lazy" src="docs/assets/fig2_irt_gauge_physics.jpg"/></button><figcaption>从玩家最高灯到两种血条的难度刻度<span class="zoom-hint">点击放大</span></figcaption></figure>
+<figure><button aria-label="Enlarge image · 从玩家最高灯到两种血条的难度刻度" type="button"><img alt="从玩家最高灯到两种血条的难度刻度" data-zoom="" loading="lazy" src="docs/assets/fig2_irt_gauge_physics.jpg"/></button><figcaption>从玩家最高灯到两种血条的难度刻度<span class="zoom-hint">Click to enlarge</span></figcaption></figure>
 <h2 id="ch2">技术附录 B · 从音符到分数</h2>
 <h3 id="ch3-2">临界血条和判定</h3>
 <p>V3.1 引入三种临界能力。求解器在 0.5 到 400 之间做 18 步二分，寻找刚好满足条件的最低能力 s*。三项条件分别是终盘血量至少 80%、最后 20 秒最低血量至少 80%、从 80% 起跑且全曲最低血量至少 50%。后两项是检测尾杀和中盘难点的辅助条件。模型还会按第一项算出的能力重跑血量轨迹，并保留七档固定能力作比较。</p>
@@ -498,7 +498,7 @@ figure button:focus-visible { outline: 2px solid var(--accent); outline-offset:-
 <li>去掉估计振动成分的 <code>L_nv = L_raw × (1 − w)</code>。</li>
 </ul>
 <p>V4.1 还记录变速（Soflan）、<code>#STOP</code>、<code>#MINE</code>，包括实键前后 150 毫秒内的地雷。这些统计能提示读谱风险，但没有重建玩家实际看到的画面。</p>
-<figure><button aria-label="放大图片 · 固定手型重复和换型重押的特征分解" type="button"><img alt="固定手型重复和换型重押的特征分解" data-zoom="" loading="lazy" src="docs/assets/fig3_vibro_gachi_evolution.jpg"/></button><figcaption>固定手型重复和换型重押的特征分解<span class="zoom-hint">点击放大</span></figcaption></figure>
+<figure><button aria-label="Enlarge image · 固定手型重复和换型重押的特征分解" type="button"><img alt="固定手型重复和换型重押的特征分解" data-zoom="" loading="lazy" src="docs/assets/fig3_vibro_gachi_evolution.jpg"/></button><figcaption>固定手型重复和换型重押的特征分解<span class="zoom-hint">Click to enlarge</span></figcaption></figure>
 <h3 id="ensemble">三个分支怎么合起来</h3>
 <div aria-label="三个分支怎么合起来" class="tbl-wrap" role="region" tabindex="0"><table>
 <thead>
@@ -531,7 +531,7 @@ figure button:focus-visible { outline: 2px solid var(--accent); outline-offset:-
 </tbody>
 </table></div>
 <p>秒窗和事件窗各自编码，再与全局特征合并。两个灯种分别训练 FreeConv、FreeBiEMA、FreeLocalMLP，按 35%、30%、35% 混合。每个分支有五折权重，两个灯种一共 30 份，推理时做四相位平均。</p>
-<figure><button aria-label="放大图片 · V4.1 的特征、EASY 和 HARD 输入以及推理流程" type="button"><img alt="V4.1 的特征、EASY 和 HARD 输入以及推理流程" data-zoom="" loading="lazy" src="docs/assets/fig1_architecture_v41.jpg"/></button><figcaption>V4.1 的特征、EASY 和 HARD 输入以及推理流程<span class="zoom-hint">点击放大</span></figcaption></figure>
+<figure><button aria-label="Enlarge image · V4.1 的特征、EASY 和 HARD 输入以及推理流程" type="button"><img alt="V4.1 的特征、EASY 和 HARD 输入以及推理流程" data-zoom="" loading="lazy" src="docs/assets/fig1_architecture_v41.jpg"/></button><figcaption>V4.1 的特征、EASY 和 HARD 输入以及推理流程<span class="zoom-hint">Click to enlarge</span></figcaption></figure>
 <h2 id="bench">技术附录 C · 各版成绩怎样比较</h2>
 <h3 id="ch1-4">先看同一批谱</h3>
 <p>MAE 是预测连续分与参考等级之间绝对差的平均值，越小越好。折外预测（OOF）用训练时没见过该验证折的模型来打分。下表中的共同开发集有 4,750 张，R042 是早期 2,866 张高难基准。空白项用横线标出。</p>
@@ -750,14 +750,14 @@ figure button:focus-visible { outline: 2px solid var(--accent); outline-offset:-
 </ul>
 <p>本文记录截至 2026 年 12 月 15 日的 V1 到 V4.1。Gemini 和 Codex 参与了模型开发、结果复核与文档整理。</p>
         <footer class="doc-foot">
-            <a href="index.html">← 回去查一张谱</a>
-            <a href="#contents" class="jump">文章目录</a>
-            <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md">Markdown 原文 ↗</a>
+            <a href="index.html">← Back to charts</a>
+            <a href="#contents" class="jump">Contents</a>
+            <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md">Markdown ↗</a>
         </footer>
     </article>
 </div>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-label="图片放大预览">
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Image preview">
     <img id="lightboxImg" src="" alt="">
 </div>
 

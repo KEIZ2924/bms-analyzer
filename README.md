@@ -13,8 +13,10 @@ node tools/serve.mjs          # http://127.0.0.1:4173/
 
 ## Features
 
-- **Precomputed Catalog (41,868 charts / 44 tables)**: high-density sortable table with table dropdown, 12 special attribute filters (`LN`, `SCR`, `VIBRO`, `HARD 显著更易`, `HARD 硬墙杀手`, `辛判定`, `Soflan`, `Mines`, etc.), `sr / sl / st` level range filter, and sticky detail sidebar.
-- **Upload / Drag-and-Drop Chart Analysis (100% Local in Browser)**: click **上传谱面分析** / **选择文件夹** or drag `.bms/.bme/.bml/.bmx` files anywhere onto the page. Everything runs locally in a Web Worker using the full 30-model V4.1 dual-head ensemble (`models/v41_weights.bin`, 2.14 MiB) — nothing is uploaded to any server.
+- The browser starts on **Stella**. Click **All charts** to search all 41,868 charts from 44 tables. **Reset** returns to Stella. Combine filters with **Filters**. Results must satisfy every checked option. Min and Max filter predicted ratings and start empty. Leave either blank for an open-ended range.
+- Desktop users can resize columns and choose **Columns** to change the visible fields. On a phone, tap a card to see the same chart details in a bottom sheet.
+- **Rating guide** explains the two gauges and the amber text used for predictions outside sr1–st12.
+- **Upload / Drag-and-Drop Chart Analysis (100% Local in Browser)**: click **Analyze files** / **Open folder** or drag `.bms/.bme/.bml/.bmx` files anywhere onto the page. Everything runs locally in a Web Worker using the full 30-model V4.1 dual-head ensemble (`models/v41_weights.bin`, 2.14 MiB) — nothing is uploaded to any server.
 
 ## Columns
 
@@ -24,9 +26,13 @@ node tools/serve.mjs          # http://127.0.0.1:4173/
 | **EASY** | 7K EASY / standard gauge difficulty on the canonical `sr / sl / st` scale (`st0 = 0`, `sl0 = -13`, `sr1 = -25`) |
 | **HARD** | All-chart LR2 HARD gauge ranking aligned back to the `st` scale (`#TOTAL >= 240` physically invariant; `#TOTAL < 240` and `#RANK 0..4` modeled; equal-level HARD requires roughly `+3` levels higher player ability than EASY) |
 | **H-E** | `HARD - EASY` offset: compare HARD ratings among charts with similar EASY ratings. Negative suggests a relatively approachable white lamp, positive a tougher one |
-| **Special** | Automatic chart property badges (`LN` / `MixLN`, `SCR`, `VIBRO`, `R0`/`R1`, `LowTOT`/`HiTOT`, `SOFLAN`, `MINE`) |
+| **Chart features** | LN note share or hold coverage, scratch share, estimated vibro share, timing, recovery, speed changes, stops and mines |
 | **Tables** | Official table-level memberships (click any table chip in the detail sidebar to filter) |
-| **Notes / Len** | Total playable notes and chart duration |
+| **Notes / Length** | Total playable notes and chart duration |
+
+**Optional fields.** Timing shows the timing strictness (#RANK 0–4). TOTAL / Gain shows the chart's TOTAL and its per-note value before input clipping. LR2IR (E / H) lists estimates derived from player histories, with player counts in the detail view. The count is not a clear count.
+
+**LN filtering.** Any LN includes any effective hold, even if it falls below badge thresholds. Web badges use note share / hold coverage thresholds of 20% / 40% for LN and 5% / 15% for mixed LN. Meeting either threshold is sufficient. The in-game LN routing uses 15% / 45%.
 
 ## Key Files
 
@@ -35,6 +41,7 @@ index.html              Single-page explorer, upload & Model/SDK download modal
 whitepaper.html         Player guide, model history and technical notes
 docs/WHITEPAPER_V1_TO_V41.md  Markdown article and illustrated examples
 src/styles.css          High-density dark theme, sticky headers & detail sidebar
+src/catalog.js          Display rules, gauge comparison and filter predicates
 src/app.js              Catalog filtering/sorting/detail panel + upload & SDK modal
 src/v41Parser.js        Pure-JS LR2-tolerant 7K BMS parser (incl. BPM/#STOP/mines & MD5)
 src/v41Features.js      Pure-JS V4.1 dual-physics & Vibro/Gachi feature extractor
@@ -45,7 +52,7 @@ models/latest.json      Stable release & auto-update manifest (version + SHA-256
 sdk/js/bms-diff.mjs     Zero-dependency Node.js 18+ CLI & ESM SDK (with --update)
 sdk/python/bms_diff.py  Standalone pure-NumPy Python CLI & SDK (no PyTorch, with --update)
 MODEL_SPEC.md           V41W binary container & cross-language porting specification
-data/charts.json        Precomputed V4.1 dataset (41,868 7K charts, 44 tables, 9.9 MiB)
+data/charts.json        Precomputed V4.1 dataset (41,868 7K charts, 44 tables, about 10 MiB)
 tools/serve.mjs         Zero-dependency local static server (http://127.0.0.1:4173/)
 LICENSE                 MIT License (code and model weights)
 ```
@@ -64,4 +71,3 @@ python sdk/python/bms_diff.py --update
 ```
 
 See [MODEL_SPEC.md](MODEL_SPEC.md), [sdk/js/README.md](sdk/js/README.md), and [sdk/python/README.md](sdk/python/README.md).
-

@@ -3,20 +3,28 @@
 const DATA_URL = "data/charts.json";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
-const RANK_LABELS = {
-    0: "VERY HARD (±8/24/40ms)",
-    1: "HARD (±15/30/60ms)",
-    2: "NORMAL (±18/40/100ms)",
-    3: "EASY (±21/60/120ms)",
-    4: "VERY EASY (±25/70/140ms)",
-};
+import { judge, ratio, fmtRatio, offset, outside, hasIr, pct, lnLabel, filters } from "./catalog.js";
+
+const mobile = matchMedia("(max-width: 860px)");
+const byId = id => document.getElementById(id);
+const prefsKey = "bms_diff_visible_v2";
+const defaultColumns = ["t", "e", "d", "he", "f", "bpm", "tbl", "n"];
+const mobileKeys = ["t", "e", "d", "he", "n", "tbl", "bpm"];
+const fixedColumns = ["t", "e", "d"];
+const selectedFilters = new Set();
+const allFilters = filters.flatMap(([, options]) => options);
+const visible = new Set(defaultColumns);
+const FILTER_CONFLICTS = [
+    ["outside", "regular"], ["hard_easier", "hard_harder"],
+    ["low_tot", "high_tot"], ["ln_any", "no_ln"], ["ln_heavy", "no_ln"],
+];
 
 const GROUP_LABELS = {
-    Main: "主流综合 / 现代发狂",
-    Special: "特殊键型 / LN / 癖谱",
-    Curated: "整合表 (不放逸)",
-    Mapper: "个人 / 精选表",
-    Archive: "大型聚合库",
+    Main: "Main tables",
+    Special: "Specialized tables",
+    Curated: "Curated collections",
+    Mapper: "Personal tables",
+    Archive: "Archives",
 };
 
 function fmtLevel(y) {
@@ -35,8 +43,7 @@ function parseLevelInput(str) {
     if (m) return parseFloat(m[1]) - 13;
     m = s.match(/^sr\s*(-?\d+(?:\.\d+)?)$/);
     if (m) return parseFloat(m[1]) - 26;
-    const v = parseFloat(s);
-    return Number.isFinite(v) ? v : null;
+    return /^-?\d+(?:\.\d+)?$/.test(s) ? Number(s) : null;
 }
 
 function fmtDur(sec) {
@@ -57,48 +64,176 @@ function el(tag, cls, text) {
     return node;
 }
 
-const COL_STORAGE_KEY = "bms_diff_col_widths_v1";
+const COL_STORAGE_KEY = "bms_diff_col_widths_v2";
 const COL_DEFS = [
-    { key: "t",   def: 255, min: 110, max: 720 },
-    { key: "a",   def: 135, min: 70,  max: 420 },
-    { key: "e",   def: 62,  min: 52,  max: 110 },
-    { key: "d",   def: 62,  min: 52,  max: 110 },
-    { key: "he",  def: 52,  min: 44,  max: 100 },
-    { key: "ir",  def: 118, min: 76,  max: 210 },
-    { key: "f",   def: 178, min: 90,  max: 420 },
-    { key: "bpm", def: 74,  min: 50,  max: 140 },
-    { key: "rat", def: 92,  min: 68,  max: 160 },
-    { key: "r",   def: 46,  min: 38,  max: 90  },
-    { key: "tbl", def: 230, min: 90,  max: 520 },
-    { key: "n",   def: 56,  min: 46,  max: 100 },
-    { key: "l",   def: 44,  min: 38,  max: 85  },
+    { key: "t",   def: 315, min: 125, max: 720 },
+    { key: "a",   def: 154, min: 85,  max: 420 },
+    { key: "e",   def: 84, min: 70,  max: 110 },
+    { key: "d",   def: 84, min: 70,  max: 110 },
+    { key: "he",  def: 70, min: 58,  max: 100 },
+    { key: "ir",  def: 154, min: 100,  max: 210 },
+    { key: "f",   def: 236, min: 92,  max: 420 },
+    { key: "bpm", def: 105, min: 72,  max: 140 },
+    { key: "rat", def: 153, min: 99,  max: 160 },
+    { key: "r",   def: 106, min: 90,  max: 144  },
+    { key: "tbl", def: 216, min: 105,  max: 520 },
+    { key: "n",   def: 78, min: 65,  max: 100 },
+    { key: "l",   def: 67, min: 54,  max: 85  },
 ];
 
 function buildSpecialBadges(c, mode = "table") {
     const frag = document.createDocumentFragment();
+    function add(name, cls, hint = "") {
+        const tag = el("span", "badge " + cls, name);
+        if (hint) tag.title = hint;
+        frag.appendChild(tag);
+    }
     const f = c.f || 0;
-    const detail = mode === "detail";
-    const items = [];
-    if (c._uploaded) items.push([detail ? "本地 V4.1 实测" : "LOCAL", "b-up"]);
-    if (f & 1) {
-        const pct = c.ln ? Math.round(c.ln[0]) : 0;
-        items.push([pct >= 60 ? (detail ? `Full LN (${pct}%)` : `FullLN ${pct}%`) : (detail ? `Heavy LN (${pct}%)` : `LN ${pct}%`), "b-ln"]);
-    } else if (f & 2) {
-        const pct = c.ln ? Math.round(c.ln[0]) : 0;
-        items.push([detail ? `Mixed LN (${pct}%)` : `MixLN ${pct}%`, "b-mln"]);
+    if (c._uploaded) add("Local", "b-up");
+    if (c.ln && ((f & 3) || mode === "detail" || selectedFilters.has("ln_any"))) {
+        add(lnLabel(c), f & 1 ? "b-ln" : "b-mln", `LN notes ${pct(c.ln[0])}, hold time ${pct(c.ln[1])}`);
     }
-    if (f & 4) items.push([detail ? `Scratch (${c.sc || 0}%)` : `SCR ${Math.round(c.sc || 0)}%`, "b-scr"]);
-    if (f & 8) items.push([detail ? `Vibro (${c.vb || 0}%)` : `VIBRO ${Math.round(c.vb || 0)}%`, "b-vib"]);
-    if (f & 64) items.push([c.r === 0 ? "R0" : "R1", "b-rk"]);
-    if (f & 16) items.push([detail ? `Low TOTAL (${c.rat})` : "LowTOT", "b-lt"]);
-    if (f & 32) items.push([detail ? `High TOTAL (${c.rat})` : "HiTOT", "b-ht"]);
-    if (f & 128) items.push(["SOFLAN", "b-sf"]);
-    if (f & 256) items.push([detail ? `Mines (${c.sf ? c.sf[2] : "20+"})` : "MINE", "b-mn"]);
-
-    for (let i = 0; i < items.length; i++) {
-        frag.appendChild(el("span", `badge ${items[i][1]}`, items[i][0]));
+    if (f & 4) add("Scratch " + pct(c.sc), "b-scr", "Share of all notes played on scratch");
+    if (f & 8) add("Vibro " + pct(c.vb), "b-vib", "Estimated share of key notes suited to vibration techniques");
+    if (c.r === 0 || c.r === 1) add(judge(c)[0] + " timing", "b-rk", judge(c).slice(1).join(" · "));
+    if (c._ratio != null && c._ratio < 0.14) add("Low gain", "b-lt", "Gain per note " + fmtRatio(c._ratio));
+    if (c._ratio > 0.45) add("High gain", "b-ht", "Gain per note " + fmtRatio(c._ratio));
+    if (f & 128) {
+        if (c.sf?.[0] >= 0.4) add("BPM shift", "b-sf");
+        if (c.sf?.[1] >= 5) add("Stops", "b-sf", c.sf[1] + " stops");
     }
+    if (f & 256) add("Mines", "b-mn", (c.sf?.[2] ?? "20+") + " mines");
     return frag;
+}
+
+function updateFilters() {
+    for (const box of byId("filterChoices").querySelectorAll("input")) {
+        box.checked = selectedFilters.has(box.value);
+    }
+    const active = byId("activeFilters");
+    active.replaceChildren();
+    for (const [key, label] of allFilters) {
+        if (!selectedFilters.has(key)) continue;
+        const btn = el("button", "filter-chip", label + " ×");
+        btn.setAttribute("aria-label", "Remove filter " + label);
+        btn.onclick = () => {
+            selectedFilters.delete(key);
+            updateFilters();
+        };
+        active.appendChild(btn);
+    }
+    applyFilters();
+}
+
+function initControls() {
+    const more = byId("more");
+    document.addEventListener("click", event => {
+        if (!event.target.closest("#more summary")) more.open = false;
+    });
+    for (const btn of document.querySelectorAll("[data-dialog]")) {
+        const panel = byId(btn.dataset.dialog);
+        btn.onclick = () => panel.showModal();
+        panel.onclick = event => { if (event.target === panel) panel.close(); };
+    }
+    byId("allCharts").onclick = () => {
+        dom.tableFilter.value = dom.tableFilter.value ? "" : stellaId();
+        applyFilters();
+    };
+    for (const [title, choices] of filters) {
+        const list = el("div", "choices");
+        byId("filterChoices").append(el("h3", "", title), list);
+        for (const [key, name] of choices) {
+            const label = el("label");
+            const box = el("input");
+            box.type = "checkbox";
+            box.value = key;
+            box.onchange = () => {
+                if (box.checked) {
+                    for (const pair of FILTER_CONFLICTS) {
+                        if (pair.includes(key)) selectedFilters.delete(pair.find(k => k !== key));
+                    }
+                    selectedFilters.add(key);
+                } else selectedFilters.delete(key);
+                updateFilters();
+            };
+            label.append(box, name);
+            list.appendChild(label);
+        }
+    }
+    byId("clearFilters").onclick = () => {
+        selectedFilters.clear();
+        updateFilters();
+    };
+    try {
+        const saved = JSON.parse(localStorage.getItem(prefsKey));
+        if (Array.isArray(saved)) {
+            visible.clear();
+            for (const key of [...fixedColumns, ...saved]) visible.add(key);
+        }
+    } catch {}
+    for (const th of dom.ths) {
+        const key = th.dataset.col;
+        const name = th.textContent;
+        th.tabIndex = 0;
+        th.onkeydown = onEnter;
+        const box = el("input");
+        box.type = "checkbox";
+        box.value = key;
+        box.disabled = fixedColumns.includes(key);
+        box.checked = visible.has(key);
+        box.onchange = () => {
+            if (box.checked) visible.add(key);
+            else visible.delete(key);
+            try { localStorage.setItem(prefsKey, JSON.stringify([...visible])); } catch {}
+            refreshColumns();
+        };
+        const label = el("label");
+        label.append(box, name);
+        byId("columnChoices").appendChild(label);
+        if (mobileKeys.includes(key)) {
+            for (const dir of ["↓", "↑"]) byId("mobileSort").add(new Option(name + " " + dir, key + dir));
+        }
+    }
+    byId("mobileSort").onchange = event => {
+        state.sortKey = event.target.value.slice(0, -1);
+        state.sortAsc = event.target.value.endsWith("↑");
+        sortFiltered();
+        state.page = 1;
+        renderTable();
+    };
+    mobile.onchange = () => {
+        closeDetail();
+        refreshColumns();
+    };
+    const sheet = byId("mobileSheet");
+    sheet.onclick = event => { if (event.target === sheet) closeDetail(); };
+    sheet.addEventListener("cancel", e => { e.preventDefault(); closeDetail(); });
+    document.addEventListener("keydown", e => {
+        if (e.key !== "Escape") return;
+        if (more.open) more.open = false;
+        else if (!document.querySelector("dialog[open]")) closeDetail();
+    });
+}
+
+function onEnter(e) {
+    if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.currentTarget.click();
+    }
+}
+
+function stellaId() {
+    return String(state.tables.find(t => t.key === "st")?.id ?? "");
+}
+
+function refreshColumns() {
+    if (mobile.matches ? !mobileKeys.includes(state.sortKey) : !visible.has(state.sortKey)) {
+        state.sortKey = "e";
+        state.sortAsc = false;
+        sortFiltered();
+    }
+    applyColWidths();
+    renderTable();
 }
 
 const state = {
@@ -184,6 +319,7 @@ function enrichRow(c) {
     }
     return {
         ...c,
+        _ratio: ratio(c),
         _he: Math.round((c.d - c.e) * 100) / 100,
         _tbSet: new Set(tb),
         _tvMap: tvMap,
@@ -261,7 +397,7 @@ function populateTableSelect(tables) {
         for (const t of list) {
             const opt = document.createElement("option");
             opt.value = String(t.id);
-            opt.textContent = `【${t.sym}】${t.name} (${t.count.toLocaleString()})`;
+            opt.textContent = `${t.name} · ${t.sym} (${t.count.toLocaleString()})`;
             og.appendChild(opt);
         }
         dom.tableFilter.appendChild(og);
@@ -269,34 +405,30 @@ function populateTableSelect(tables) {
 }
 
 function applyFilters() {
+
     const src = activeSource();
     const q = dom.filter.value.trim().toLowerCase();
     const tidStr = dom.tableFilter.value;
     const tid = (state.mode === "catalog" && tidStr !== "") ? Number(tidStr) : -1;
-    const sp = dom.specialFilter.value;
+    const rules = allFilters.filter(([key]) => selectedFilters.has(key));
     const rKey = dom.rangeTarget.value;
     const minV = parseLevelInput(dom.minLvl.value);
     const maxV = parseLevelInput(dom.maxLvl.value);
 
+    const hint = byId("rangeHint");
+    const invalid = (dom.minLvl.value.trim() && minV == null) || (dom.maxLvl.value.trim() && maxV == null);
+    const reversed = minV != null && maxV != null && minV > maxV;
+    hint.hidden = !invalid && !reversed;
+    hint.textContent = invalid ? "Enter a rating such as sr10, sl8 or st5." : reversed ? "Minimum cannot exceed maximum." : "";
+    byId("scope").hidden = state.mode !== "catalog";
+    dom.resetBtn.title = state.mode === "catalog" ? "Clear filters and return to Stella" : "Clear filters";
+    byId("allCharts").textContent = tid < 0 ? "Stella" : "All charts";
+    dom.specialFilter.textContent = selectedFilters.size ? "Filters (" + selectedFilters.size + ")" : "Filters";
     const out = [];
     for (let i = 0; i < src.length; i++) {
         const c = src[i];
         if (tid >= 0 && !c._tbSet.has(tid)) continue;
-        if (sp) {
-            const f = c.f || 0;
-            if (sp === "ln_heavy" && !(f & 1)) continue;
-            if (sp === "ln_any" && !(f & 3)) continue;
-            if (sp === "scr" && !(f & 4)) continue;
-            if (sp === "vibro" && !(f & 8)) continue;
-            if (sp === "hard_easier" && c._he > -1.2) continue;
-            if (sp === "hard_harder" && c._he < 1.2) continue;
-            if (sp === "rank_tight" && !(f & 64)) continue;
-            if (sp === "low_tot" && !(f & 16)) continue;
-            if (sp === "high_tot" && !(f & 32)) continue;
-            if (sp === "soflan" && !(f & 128)) continue;
-            if (sp === "mine" && !(f & 256)) continue;
-            if (sp === "has_ir" && !(c.ir && (c.ir[1] !== null || c.ir[2] !== null))) continue;
-        }
+        if (!rules.every(([, , test]) => test(c))) continue;
         if (minV !== null && c[rKey] < minV) continue;
         if (maxV !== null && c[rKey] > maxV) continue;
         if (q && !c._q.includes(q)) continue;
@@ -368,6 +500,7 @@ function sortFiltered() {
             if (ib === null) return -1;
             return ia !== ib ? dir * (ia - ib) : (b.e - a.e);
         }
+        if (k === "rat") return dir * (a._ratio - b._ratio) || b.e - a.e;
         if (k === "bpm") {
             const ba = Array.isArray(a.b) ? a.b[1] : (a.b || 0);
             const bb = Array.isArray(b.b) ? b.b[1] : (b.b || 0);
@@ -393,6 +526,7 @@ function updateSortHeaders() {
             th.appendChild(lbl);
             if (resizer) th.appendChild(resizer);
         }
+        th.setAttribute("aria-sort", k === state.sortKey ? (state.sortAsc ? "ascending" : "descending") : "none");
         const base = th.dataset.label;
         if (k === state.sortKey) {
             th.classList.add("active-sort");
@@ -406,15 +540,19 @@ function updateSortHeaders() {
 
 function renderTable() {
     updateSortHeaders();
+    byId("mobileSort").value = state.sortKey + (state.sortAsc ? "↑" : "↓");
     const src = activeSource();
     const total = state.filtered.length;
     const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
     state.page = Math.min(Math.max(1, state.page), totalPages);
     const start = (state.page - 1) * state.pageSize;
     const end = Math.min(total, start + state.pageSize);
+    if (state.selectedMd5 && !state.filtered.slice(start, end).some(c => c.h === state.selectedMd5)) closeDetail();
 
-    dom.count.textContent = `${total.toLocaleString()} / ${src.length.toLocaleString()} 首`;
-    dom.pageLabel.textContent = `第 ${state.page} / ${totalPages} 页`;
+    byId("empty").hidden = total !== 0;
+    byId("showMatches").textContent = "Show " + total.toLocaleString() + (total === 1 ? " chart" : " charts");
+    dom.count.textContent = `${total.toLocaleString()} / ${src.length.toLocaleString()} ${src.length === 1 ? "chart" : "charts"}`;
+    dom.pageLabel.textContent = `${state.page} / ${totalPages}`;
     dom.firstPage.disabled = dom.prevPage.disabled = state.page <= 1;
     dom.nextPage.disabled = dom.lastPage.disabled = state.page >= totalPages;
     dom.pager.hidden = total <= state.pageSize;
@@ -427,75 +565,64 @@ function renderTable() {
         if (c.h === state.selectedMd5) tr.classList.add("active");
         tr.addEventListener("click", () => openDetail(c, tr));
 
-        const tdChart = el("td");
-        tdChart.appendChild(el("span", "chart-title", c.t));
-        if (c.s) tdChart.appendChild(el("span", "chart-sub", c.s));
-        tdChart.title = `${c.t}${c.s ? " " + c.s : ""}${c._file ? " (" + c._file + ")" : ""}`;
-        tr.appendChild(tdChart);
-
-        const tdArt = el("td", "col-artist", c.a || "—");
-        if (c.a) tdArt.title = c.a;
-        tr.appendChild(tdArt);
-
-        tr.appendChild(el("td", "num val-easy", fmtLevel(c.e)));
-        tr.appendChild(el("td", "num val-hard", fmtLevel(c.d)));
-
+        tr.tabIndex = 0;
+        tr.onkeydown = onEnter;
+        tr.setAttribute("aria-label", `View ${c.t} ${c.s || ""}, EASY ${fmtLevel(c.e)}, HARD ${fmtLevel(c.d)}`);
+        const cell = (key, text = "", cls = "") => {
+            const td = el("td", cls, text);
+            td.dataset.key = key;
+            if (mobile.matches || visible.has(key)) tr.appendChild(td);
+            return td;
+        };
+        const chart = cell("t");
+        chart.appendChild(el("span", "chart-title", c.t));
+        if (c.s) chart.appendChild(el("span", "chart-sub", c.s));
+        chart.title = `${c.t} ${c.s || ""} ${c._file || ""}`.trim();
+        if (!mobile.matches && visible.has("a")) cell("a", c.a || "—", "col-artist").title = c.a || "";
+        for (const [key, lamp, cls] of [["e", "EASY", "val-easy"], ["d", "HARD", "val-hard"]]) {
+            const td = cell(key, fmtLevel(c[key]), "num " + cls);
+            td.dataset.lamp = lamp;
+            if (outside(c[key])) {
+                td.classList.add("extrapolated");
+                td.title = "Outside the sr1–st12 reference range. Use with caution.";
+            }
+        }
         const he = c._he;
-        const heCls = he <= -1.0 ? "he-neg" : he >= 1.0 ? "he-pos" : "he-mid";
-        tr.appendChild(el("td", `num ${heCls}`, `${he >= 0 ? "+" : ""}${he.toFixed(2)}`));
+        const [hint, heCls] = offset(he);
+        cell("he", (he > 0 ? "+" : "") + he.toFixed(2), "num " + heCls).title = hint + " compared with other charts in the same EASY tier";
 
-        // LR2IR (E / H)
-        const tdIr = el("td", "num");
-        if (c.ir && (c.ir[1] !== null || c.ir[2] !== null)) {
-            const eStr = c.ir[1] !== null ? fmtLevel(c.ir[1]).replace(/\.(\d)\d/, ".$1") : "—";
-            const hStr = c.ir[2] !== null ? fmtLevel(c.ir[2]).replace(/\.(\d)\d/, ".$1") : "—";
-            tdIr.className = "num col-ir";
-            tdIr.textContent = `${eStr} / ${hStr}`;
-            tdIr.title = `LR2IR 实测（${c.ir[0].toLocaleString()} 人）· E=${fmtLevel(c.ir[1])} · H=${fmtLevel(c.ir[2])}`;
-        } else if (c.ir && c.ir[0] > 0) {
-            tdIr.className = "num col-ir-dim";
-            tdIr.textContent = `(${c.ir[0]}人)`;
-            tdIr.title = `LR2IR 仅 ${c.ir[0]} 人，未达 IRT 置信阈值`;
-        } else {
-            tdIr.className = "num col-ir-dim";
-            tdIr.textContent = "—";
+        if (!mobile.matches && visible.has("ir")) {
+            const ir = cell("ir", "", "num col-ir");
+            if (hasIr(c)) {
+                ir.textContent = fmtLevel(c.ir[1]) + " / " + fmtLevel(c.ir[2]);
+                ir.title = `EASY / HARD estimates from ${c.ir[0].toLocaleString()} player records`;
+            } else {
+                ir.classList.add("col-ir-dim");
+                ir.textContent = c.ir?.[0] ? `${c.ir[0].toLocaleString()} players · Unrated` : "—";
+            }
         }
-        tr.appendChild(tdIr);
-
-        // Special (full, unclipped badges)
-        const tdSp = el("td");
-        tdSp.appendChild(buildSpecialBadges(c, "table"));
-        tr.appendChild(tdSp);
-
-        // BPM
-        const tdBpm = el("td", "num col-meta", fmtBpm(c.b));
-        tr.appendChild(tdBpm);
-
-        // TOTAL (ratio)
-        const totText = c.tot ? `${Math.round(c.tot)} (${c.rat.toFixed(2)})` : `(${c.rat.toFixed(2)})`;
-        const totCls = c.rat < 0.14 ? "num col-tot-lo" : c.rat > 0.45 ? "num col-tot-hi" : "num col-meta";
-        const tdTot = el("td", totCls, totText);
-        tdTot.title = `#TOTAL ${c.tot ?? "默认"} · ratio = ${c.rat.toFixed(3)}`;
-        tr.appendChild(tdTot);
-
-        // Rank
-        const tdRnk = el("td", c.r <= 1 ? "num col-rk-tight" : "num col-meta", `R${c.r}`);
-        tdRnk.title = RANK_LABELS[c.r] || `RANK ${c.r}`;
-        tr.appendChild(tdRnk);
-
-        // Tables (up to 5 chips, selected table highlighted first)
-        const tdTb = el("td");
-        for (const item of getDisplayTags(c, activeTid, 5)) {
-            tdTb.appendChild(el("span", item.current ? "t-chip current" : "t-chip", item.tag));
+        if (mobile.matches || visible.has("f")) cell("f").appendChild(buildSpecialBadges(c));
+        if (mobile.matches || visible.has("bpm")) cell("bpm", fmtBpm(c.b), "num col-meta");
+        if (!mobile.matches && visible.has("rat")) {
+            cell("rat", `${c.tot ?? "Default"} / ${fmtRatio(c._ratio)}`, "num col-meta").title = "TOTAL ÷ notes before model clipping";
         }
-        tr.appendChild(tdTb);
-
-        tr.appendChild(el("td", "num", c.n.toLocaleString()));
-        tr.appendChild(el("td", "num", fmtDur(c.l)));
+        if (!mobile.matches && visible.has("r")) {
+            const [rank, label, timing] = judge(c);
+            cell("r", rank, c.r <= 1 ? "col-rk-tight" : "col-meta").title = label + " · " + timing;
+        }
+        if (mobile.matches || visible.has("tbl")) {
+            const tags = cell("tbl");
+            for (const item of getDisplayTags(c, activeTid, mobile.matches ? 2 : 5)) {
+                tags.appendChild(el("span", item.current ? "t-chip current" : "t-chip", item.tag));
+            }
+        }
+        if (mobile.matches || visible.has("n")) cell("n", c.n.toLocaleString(), "num col-meta");
+        if (!mobile.matches && visible.has("l")) cell("l", fmtDur(c.l), "num col-meta");
 
         frag.appendChild(tr);
     }
     dom.tbody.replaceChildren(frag);
+    dom.results.parentElement.scrollTop = 0;
     dom.results.hidden = false;
 }
 
@@ -518,44 +645,42 @@ function openDetail(c, trEl) {
         : (c.a || "—");
 
     const he = c._he;
-    const heHint = he <= -1.5 ? "低TOTAL/尾杀 · HARD更易"
-        : he >= 1.5 ? "中段硬墙 · HARD杀手"
-        : Math.abs(he) <= 0.5 ? "EASY / HARD 均衡"
-        : he < 0 ? "HARD 略易" : "HARD 略难";
-    const heCls = he <= -1.0 ? "he-neg" : he >= 1.0 ? "he-pos" : "he-mid";
-
+    const [heHint, heCls] = offset(he);
     dom.detailHero.replaceChildren(
-        makeHero("EASY", fmtLevel(c.e), `raw ${c.e.toFixed(2)}`, "val-easy"),
-        makeHero("HARD", fmtLevel(c.d), "LR2 HARD 标尺", "val-hard"),
-        makeHero("H - E", `${he >= 0 ? "+" : ""}${he.toFixed(2)}`, heHint, heCls),
+        makeHero("EASY", fmtLevel(c.e), "Green lamp", "val-easy" + (outside(c.e) ? " extrapolated" : "")),
+        makeHero("HARD", fmtLevel(c.d), "White lamp", "val-hard" + (outside(c.d) ? " extrapolated" : "")),
+        makeHero("H−E", (he > 0 ? "+" : "") + he.toFixed(2), heHint, heCls),
     );
+    byId("lampNote").textContent = "H−E compares white lamps within the same EASY tier." +
+        (c.d >= 10 ? " HARD clears are scarce at this level." : "");
 
-    if (c.ir && c.ir[0] > 0) {
+    if (c.ir?.[0]) {
         dom.detailIr.hidden = false;
         const head = el("div", "ir-head");
-        head.appendChild(el("span", "", "LR2IR 历史人类实测参考"));
-        head.appendChild(el("span", "", `${c.ir[0].toLocaleString()} 人`));
+        head.append(el("span", "", "LR2IR estimates"), el("span", "", c.ir[0].toLocaleString() + " players"));
         const row = el("div", "ir-row");
-        if (c.ir[1] !== null) row.appendChild(el("span", "", `人类 EASY: ${fmtLevel(c.ir[1])}`));
-        if (c.ir[2] !== null) row.appendChild(el("span", "", `人类 HARD: ${fmtLevel(c.ir[2])}`));
-        if (c.ir[1] === null && c.ir[2] === null) row.appendChild(el("span", "", "样本未达 IRT 置信阈值"));
+        if (hasIr(c)) {
+            row.append(el("span", "", "EASY " + fmtLevel(c.ir[1])), el("span", "", "HARD " + fmtLevel(c.ir[2])));
+        } else row.textContent = "Not enough evidence to estimate a rating.";
         dom.detailIr.replaceChildren(head, row);
-    } else {
-        dom.detailIr.hidden = true;
-    }
+    } else dom.detailIr.hidden = true;
 
     dom.detailBadges.replaceChildren(buildSpecialBadges(c, "detail"));
-
+    const [, label, timing] = judge(c);
     const stats = [
-        ["Notes / 时长", `${c.n.toLocaleString()} · ${fmtDur(c.l)}`],
+        ["Notes / Length", c.n.toLocaleString() + " / " + fmtDur(c.l)],
         ["BPM", fmtBpm(c.b)],
-        ["#TOTAL / 回复率", `${c.tot ? c.tot : "默认"} (ratio ${c.rat.toFixed(3)})`],
-        ["#RANK 判定", RANK_LABELS[c.r] || `RANK ${c.r}`],
-        ["LN 占比 / 覆盖", c.ln ? `${c.ln[0]}% / ${c.ln[1]}%` : "0%"],
-        ["皿 / Vibro", `SCR ${c.sc || 0}% · Vibro ${c.vb || 0}%`],
+        ["TOTAL", String(c.tot ?? "Default")],
+        ["Gain per note", fmtRatio(c._ratio)],
+        ["LN notes / Hold time", c.ln ? pct(c.ln[0]) + " / " + pct(c.ln[1]) : "No long notes"],
+        ["Scratch / Vibro", pct(c.sc) + " / " + pct(c.vb)],
+        [label, timing],
     ];
     if (c.sf) {
-        stats.push(["变速 / 停顿 / 地雷", `span ${c.sf[0]} · stop ${c.sf[1]} · mine ${c.sf[2]}`]);
+        stats.push(["Stops / Mines", c.sf[1] + " / " + c.sf[2]]);
+    }
+    if (c._ratio != null && (c._ratio < 0.05 || c._ratio > 2.5)) {
+        stats.push(["Gain used by the model (clipped)", fmtRatio(c.rat)]);
     }
     const sFrag = document.createDocumentFragment();
     for (const [k, v] of stats) {
@@ -571,10 +696,11 @@ function openDetail(c, trEl) {
         const tm = state.tables[tid];
         if (!tm) continue;
         const lvlTag = c._tvMap.get(tid);
-        const label = (lvlTag && lvlTag !== tm.sym) ? `【${tm.sym}】${tm.name} · ${lvlTag}` : `【${tm.sym}】${tm.name}`;
-        const chip = el("span", "t-chip clickable", label);
-        chip.title = `点击筛选 ${tm.name}`;
+        const label = (lvlTag && lvlTag !== tm.sym) ? `${tm.name} · ${lvlTag}` : tm.name;
+        const chip = el("button", "t-chip clickable", label);
+        chip.title = `Filter by ${tm.name}`;
         chip.addEventListener("click", () => {
+            closeDetail();
             if (state.mode !== "catalog") switchToCatalog();
             dom.tableFilter.value = String(tid);
             applyFilters();
@@ -594,24 +720,43 @@ function openDetail(c, trEl) {
 
     const copyBtn = el("button", "ghost md5-btn", `MD5: ${c.h.slice(0, 10)}…`);
     copyBtn.type = "button";
-    copyBtn.title = `点击复制完整 MD5: ${c.h}`;
+    copyBtn.title = `Copy full MD5 • ${c.h}`;
     copyBtn.addEventListener("click", () => {
         navigator.clipboard?.writeText(c.h);
-        copyBtn.textContent = "已复制 MD5 ✓";
+        copyBtn.textContent = "MD5 copied";
         setTimeout(() => { copyBtn.textContent = `MD5: ${c.h.slice(0, 10)}…`; }, 1500);
     });
 
     dom.detailLinks.replaceChildren(bmsIr, lr2Ir, copyBtn);
+    for (const score of dom.detailHero.querySelectorAll(".extrapolated")) {
+        score.title = "Outside the sr1–st12 reference range. Use with caution.";
+    }
     dom.detail.hidden = false;
+    dom.detail.scrollTop = 0;
+    if (mobile.matches) {
+        const sheet = byId("mobileSheet");
+        sheet.appendChild(dom.detail);
+        if (!sheet.open) sheet.showModal();
+        sheet.scrollTop = 0;
+    }
+}
+
+function closeDetail() {
+    const sheet = byId("mobileSheet");
+    if (sheet.open) sheet.close();
+    if (dom.detail.parentElement === sheet) document.querySelector("main").appendChild(dom.detail);
+    dom.detail.hidden = true;
+    state.selectedMd5 = null;
+    for (const row of dom.tbody.querySelectorAll("tr.active")) row.classList.remove("active");
 }
 
 // ==================== CLIENT-SIDE UPLOAD & V4.1 WORKER ====================
 function ensureWorker() {
     if (state.worker) return state.worker;
-    const w = new Worker(new URL("./v41Worker.js?v=20261215b", import.meta.url), { type: "module" });
+    const w = new Worker(new URL("./v41Worker.js?v=20261215ui3", import.meta.url), { type: "module" });
     w.onmessage = (ev) => {
         const msg = ev.data;
-        if (!msg) return;
+        if (!msg || state.mode !== "uploaded" || state.worker !== w) return;
         if (msg.type === "status") {
             dom.uploadSummary.textContent = msg.text;
             return;
@@ -637,8 +782,8 @@ function ensureWorker() {
             updateUploadBanner();
             applyFilters();
             if (state.uploaded.length === 1 || state.pendingJobs === 0) {
-                const target = state.filtered.find((x) => x.h === row.h) || row;
-                openDetail(target, null);
+                const target = state.filtered.find((x) => x.h === row.h);
+                if (target && (state.uploaded.length === 1 || !mobile.matches)) openDetail(target, null);
             }
             return;
         }
@@ -650,8 +795,11 @@ function ensureWorker() {
         }
     };
     w.onerror = (err) => {
-        dom.uploadSummary.textContent = `本地推理引擎出错：${err.message || "Worker error"}`;
+        if (state.worker !== w || state.mode !== "uploaded") return;
+        dom.uploadSummary.textContent = `Analysis failed. ${err.message || "Worker error"}`;
         state.pendingJobs = 0;
+        w.terminate();
+        state.worker = null;
     };
     state.worker = w;
     return w;
@@ -659,13 +807,14 @@ function ensureWorker() {
 
 function updateUploadBanner() {
     dom.uploadBanner.hidden = false;
+    const chartCount = n => n + (n === 1 ? " chart" : " charts");
     const errSuffix = state.batchErrors.length
-        ? ` · 跳过 ${state.batchErrors.length} 首（${state.batchErrors.slice(0, 2).join("；")}${state.batchErrors.length > 2 ? "…" : ""}）`
+        ? ` · Skipped ${chartCount(state.batchErrors.length)} (${state.batchErrors.slice(0, 2).join(" · ")}${state.batchErrors.length > 2 ? "…" : ""})`
         : "";
     if (state.pendingJobs > 0) {
-        dom.uploadSummary.textContent = `本地 V4.1 推理中：${state.doneBatchJobs} / ${state.totalBatchJobs} 首（纯浏览器本地计算，不上传服务器）${errSuffix}`;
+        dom.uploadSummary.textContent = `Analyzing locally · ${state.doneBatchJobs} / ${chartCount(state.totalBatchJobs)}${errSuffix}`;
     } else {
-        dom.uploadSummary.textContent = `本地 V4.1 分析完成：共 ${state.uploaded.length} 首（纯浏览器本地推理，不上传服务器）${errSuffix}`;
+        dom.uploadSummary.textContent = `Local analysis complete · ${chartCount(state.uploaded.length)}${errSuffix}`;
     }
 }
 
@@ -673,21 +822,27 @@ async function handleFiles(fileList) {
     const files = [...fileList].filter((f) => BMS_EXT_RE.test(f.name));
     if (!files.length) {
         dom.uploadBanner.hidden = false;
-        dom.uploadSummary.textContent = "未发现 .bms / .bme / .bml / .bmx 谱面文件。";
+        dom.uploadSummary.textContent = "No .bms, .bme, .bml or .bmx files found.";
         return;
     }
 
     if (state.mode !== "uploaded") {
+        closeDetail();
+        state.catalogTable = dom.tableFilter.value;
         state.mode = "uploaded";
         dom.tableFilter.disabled = true;
         dom.filter.value = "";
-        dom.specialFilter.value = "";
         dom.minLvl.value = "";
         dom.maxLvl.value = "";
+        selectedFilters.clear();
+        updateFilters();
     }
-    state.batchErrors = [];
-    state.totalBatchJobs = files.length;
-    state.doneBatchJobs = 0;
+    if (!state.pendingJobs) {
+        state.batchErrors = [];
+        state.doneBatchJobs = 0;
+        state.totalBatchJobs = 0;
+    }
+    state.totalBatchJobs += files.length;
     state.pendingJobs += files.length;
     updateUploadBanner();
 
@@ -695,10 +850,11 @@ async function handleFiles(fileList) {
     for (const file of files) {
         try {
             const buf = await file.arrayBuffer();
+            if (worker !== state.worker || state.mode !== "uploaded") break;
             const id = ++state.jobSeq;
             worker.postMessage({ type: "analyze", id, filename: file.name, buffer: buf }, [buf]);
         } catch (err) {
-            state.batchErrors.push(`${file.name}: 读取失败`);
+            state.batchErrors.push(`${file.name}: Could not read file`);
             state.doneBatchJobs++;
             state.pendingJobs = Math.max(0, state.pendingJobs - 1);
             updateUploadBanner();
@@ -707,12 +863,19 @@ async function handleFiles(fileList) {
 }
 
 function switchToCatalog() {
+    closeDetail();
+    if (state.pendingJobs) {
+        state.worker?.terminate();
+        state.worker = null;
+        state.pendingJobs = 0;
+    }
     state.mode = "catalog";
     dom.uploadBanner.hidden = true;
     dom.tableFilter.disabled = false;
-    dom.detail.hidden = true;
-    state.selectedMd5 = null;
-    applyFilters();
+    dom.tableFilter.value = state.catalogTable ?? stellaId();
+    dom.filter.value = dom.minLvl.value = dom.maxLvl.value = "";
+    selectedFilters.clear();
+    updateFilters();
 }
 
 let colWidths = {};
@@ -737,12 +900,26 @@ function saveColWidths() {
 }
 
 function applyColWidths() {
+    // Shrink untouched columns to fit the sidebar. Explicit user widths win.
+    const defs = COL_DEFS.filter(c => visible.has(c.key));
+    const flex = c => colWidths[c.key] === c.def ? c.def - c.min : 0;
+    const natural = defs.reduce((sum, c) => sum + colWidths[c.key], 0);
+    const spare = defs.reduce((sum, c) => sum + flex(c), 0);
+    const viewport = dom.results.parentElement.clientWidth;
+    const shrink = spare ? Math.min(1, Math.max(0, natural - viewport) / spare) : 0;
     let total = 0;
-    for (const c of COL_DEFS) {
-        const w = colWidths[c.key] ?? c.def;
+    const cols = [];
+    for (const th of dom.ths) th.hidden = !visible.has(th.dataset.col);
+    for (const c of defs) {
+        cols.push(colEls.get(c.key));
+        const w = Math.floor(colWidths[c.key] - shrink * flex(c));
         total += w;
         const colEl = colEls.get(c.key);
         if (colEl) colEl.style.width = `${w}px`;
+    }
+    if (dom.colGroup.children.length !== cols.length ||
+        cols.some((col, i) => dom.colGroup.children[i] !== col)) {
+        dom.colGroup.replaceChildren(...cols);
     }
     dom.results.style.width = `${total}px`;
 }
@@ -750,16 +927,14 @@ function applyColWidths() {
 function initResizableColumns() {
     colWidths = loadColWidths();
     colEls = new Map();
-    const frag = document.createDocumentFragment();
     for (const c of COL_DEFS) {
         const col = document.createElement("col");
         col.dataset.col = c.key;
         colEls.set(c.key, col);
-        frag.appendChild(col);
     }
-    dom.colGroup.replaceChildren(frag);
     applyColWidths();
 
+    new ResizeObserver(applyColWidths).observe(dom.results.parentElement);
     const defByKey = new Map(COL_DEFS.map((c) => [c.key, c]));
     for (const th of dom.ths) {
         const key = th.dataset.col;
@@ -767,7 +942,7 @@ function initResizableColumns() {
         if (!def) continue;
 
         const handle = el("span", "col-resizer");
-        handle.title = "拖拽调整列宽（双击恢复默认）";
+        handle.title = "Drag to resize or double-click to reset";
         handle.addEventListener("click", (e) => e.stopPropagation());
         handle.addEventListener("dblclick", (e) => {
             e.stopPropagation();
@@ -781,7 +956,7 @@ function initResizableColumns() {
             e.preventDefault();
             e.stopPropagation();
             const startX = e.clientX;
-            const startW = colWidths[key] ?? def.def;
+            const startW = Math.round(th.getBoundingClientRect().width);
             handle.classList.add("active");
             document.body.classList.add("col-resizing");
 
@@ -808,7 +983,11 @@ function initResizableColumns() {
 
     dom.resetColsBtn?.addEventListener("click", () => {
         for (const c of COL_DEFS) colWidths[c.key] = c.def;
-        applyColWidths();
+        visible.clear();
+        for (const key of defaultColumns) visible.add(key);
+        for (const box of byId("columnChoices").querySelectorAll("input")) box.checked = visible.has(box.value);
+        try { localStorage.removeItem(prefsKey); } catch {}
+        refreshColumns();
         try { localStorage.removeItem(COL_STORAGE_KEY); } catch {}
     });
 }
@@ -820,18 +999,17 @@ function bindEvents() {
     dom.minLvl.addEventListener("input", debounced);
     dom.maxLvl.addEventListener("input", debounced);
     dom.tableFilter.addEventListener("change", applyFilters);
-    dom.specialFilter.addEventListener("change", applyFilters);
     dom.rangeTarget.addEventListener("change", applyFilters);
 
     dom.resetBtn.addEventListener("click", () => {
         dom.filter.value = "";
-        dom.tableFilter.value = "";
-        dom.specialFilter.value = "";
-        dom.minLvl.value = "";
-        dom.maxLvl.value = "";
+        dom.tableFilter.value = stellaId();
+        dom.rangeTarget.value = "e";
+        dom.minLvl.value = dom.maxLvl.value = "";
         state.sortKey = "e";
         state.sortAsc = false;
-        applyFilters();
+        selectedFilters.clear();
+        updateFilters();
     });
 
     // Upload buttons & inputs
@@ -854,18 +1032,18 @@ function bindEvents() {
                 if (r.ok) {
                     const m = await r.json();
                     const mb = ((m.size_bytes || 0) / 1048576).toFixed(2);
-                    dom.sdkTitle.textContent = `模型下载与本地接入 · v${m.latest}`;
-                    dom.sdkMeta.textContent = `${m.license || "MIT"} 协议 · 发布于 ${m.released} · 全 ${m.models_count || 30} 模型（${mb} MiB）· 纯本地零后端推理`;
+                    dom.sdkTitle.textContent = `Model and SDK downloads · v${m.latest}`;
+                    dom.sdkMeta.textContent = `${m.license || "MIT"} license · Released ${m.released} · ${m.models_count || 30} models (${mb} MiB) · Runs offline`;
                     if (m.weights_file) {
                         dom.dlWeightsLink.href = `models/${m.weights_file}`;
                         dom.dlWeightsLink.download = m.weights_file;
-                        dom.dlWeightsLink.textContent = `⬇ 下载权重 (${m.weights_file})`;
+                        dom.dlWeightsLink.textContent = `⬇ Download weights (${m.weights_file})`;
                     }
                     if (m.releases_page) dom.releasesLink.href = m.releases_page;
                     if (m.sha256) {
                         currentSha = m.sha256;
                         dom.copyShaBtn.textContent = `SHA-256: ${currentSha.slice(0, 12)}…`;
-                        dom.copyShaBtn.title = `点击复制完整 SHA-256: ${currentSha}`;
+                        dom.copyShaBtn.title = `Copy full SHA-256 • ${currentSha}`;
                     }
                 }
             } catch {}
@@ -876,7 +1054,7 @@ function bindEvents() {
     dom.copyShaBtn.addEventListener("click", () => {
         navigator.clipboard?.writeText(currentSha);
         const orig = dom.copyShaBtn.textContent;
-        dom.copyShaBtn.textContent = "已复制 SHA-256 ✓";
+        dom.copyShaBtn.textContent = "SHA-256 copied";
         setTimeout(() => { dom.copyShaBtn.textContent = orig; }, 1500);
     });
     for (const btn of document.querySelectorAll(".copy-snip")) {
@@ -884,8 +1062,8 @@ function bindEvents() {
             const pre = document.getElementById(btn.dataset.copy);
             if (!pre) return;
             navigator.clipboard?.writeText(pre.textContent);
-            btn.textContent = "已复制 ✓";
-            setTimeout(() => { btn.textContent = "复制"; }, 1400);
+            btn.textContent = "Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1400);
         });
     }
 
@@ -941,14 +1119,11 @@ function bindEvents() {
         state.page = 1;
         renderTable();
     });
-    dom.closeDetail.addEventListener("click", () => {
-        dom.detail.hidden = true;
-        state.selectedMd5 = null;
-        for (const row of dom.tbody.querySelectorAll("tr.active")) row.classList.remove("active");
-    });
+    dom.closeDetail.addEventListener("click", closeDetail);
 }
 
 async function init() {
+    initControls();
     initResizableColumns();
     bindEvents();
     try {
@@ -961,15 +1136,16 @@ async function init() {
         state.catalogByMd5 = new Map(state.catalog.map((c) => [c.h, c]));
 
         populateTableSelect(state.tables);
+        dom.tableFilter.value = stellaId();
+        if (state.mode !== "catalog") state.catalogTable = stellaId();
         const activeTableCount = state.tables.filter((t) => t.count > 0).length;
         const tcEl = document.getElementById("tableCountMeta");
         if (tcEl && activeTableCount > 0) tcEl.textContent = String(activeTableCount);
         dom.statusBar.hidden = true;
-        dom.footerInfo.textContent =
-            `${data.model || "Model V4.1"} · ${state.catalog.length.toLocaleString()} charts · ${activeTableCount} tables · updated ${(data.generated || "").slice(0, 10)}`;
+        dom.footerInfo.textContent = "V4.1 · " + state.catalog.length.toLocaleString() + " charts · " + activeTableCount + " tables · Updated " + data.generated.slice(0, 10);
         if (state.mode === "catalog") applyFilters();
     } catch (err) {
-        dom.statusBar.textContent = `加载数据失败：${err.message}（请确认已生成 data/charts.json）`;
+        dom.statusBar.textContent = location.protocol === "file:" ? "Open the site over HTTP to load the catalog." : `Could not load chart data. ${err.message} (check data/charts.json)`;
         dom.statusBar.style.color = "var(--danger)";
     }
 }
