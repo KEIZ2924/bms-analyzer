@@ -1,6 +1,6 @@
 // BMS Difficulty — 7K EASY & LR2 HARD Dual-Head Explorer + Local V4.1 Client-Side Analyzer
 
-const DATA_URL = "data/charts.json";
+const DATA_URL = "data/charts.json?v=vibro1";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
 import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, filters } from "./catalog.js?v=20261215ui6";
@@ -94,7 +94,7 @@ function buildSpecialBadges(c, mode = "table") {
         add(lnLabel(c), f & 1 ? "b-ln" : "b-mln", `LN notes ${pct(c.ln[0])}, hold time ${pct(c.ln[1])}`);
     }
     if (f & 4) add("Scratch " + pct(c.sc), "b-scr", "Share of all notes played on scratch");
-    if (f & 8) add("VIBRO", "b-vib", `Estimated share of key notes suited to vibration techniques: ${pct(c.vb)}`);
+    if (f & 8) add("VIBRO", "b-vib", `Fast fixed-shape repeats (5+ strikes per key at 170 BPM 16ths or faster): ${pct(c.vb ?? 0)}`);
     if (c.r === 0 || c.r === 1) {
         const [name, label, windows] = judge(c);
         add(name, "b-rk", label + " · " + windows);
@@ -687,7 +687,7 @@ function openDetail(c, trEl) {
         ["TOTAL", String(c.tot ?? "Default")],
         ["T/N (TOTAL ÷ notes)", `${fmtRatio(c._ratio)} · ${tnNote} (median ${fmtRatio(tn.med)}, normal ${fmtRatio(tn.low)}–${fmtRatio(tn.high)})`],
         ["LN notes / Hold time", c.ln ? pct(c.ln[0]) + " / " + pct(c.ln[1]) : "No long notes"],
-        ["Scratch / Vibro", pct(c.sc) + " / " + pct(c.vb)],
+        ["Scratch / Vibro", pct(c.sc) + " / " + pct(c.vb ?? 0)],
         [label, timing],
     ];
     if (c.sf) {
@@ -767,7 +767,7 @@ function closeDetail() {
 // ==================== CLIENT-SIDE UPLOAD & V4.1 WORKER ====================
 function ensureWorker() {
     if (state.worker) return state.worker;
-    const w = new Worker(new URL("./v41Worker.js?v=20261215ui6", import.meta.url), { type: "module" });
+    const w = new Worker(new URL("./v41Worker.js?v=20261215ui7", import.meta.url), { type: "module" });
     w.onmessage = (ev) => {
         const msg = ev.data;
         if (!msg || state.mode !== "uploaded" || state.worker !== w) return;

@@ -330,6 +330,30 @@ def _solve_hard_critical(
 
 
 # ==================== CHORD-MASK VIBRO / GACHI DECOMPOSITION ====================
+def _fast_repeat_share(times, lanes, masks, bpm=170):
+    """Display only. Five regular strikes of one key with a fixed chord shape."""
+    if len(times) < 5:
+        return 0.0
+    max_span = (60_000_000 + bpm - 1) // bpm
+    hits = 0
+    for lane in range(7):
+        ix = np.flatnonzero(lanes == lane)
+        if len(ix) < 5:
+            continue
+        ts = times[ix]
+        starts = np.flatnonzero(ts[4:] - ts[:-4] <= max_span)
+        if not len(starts):
+            continue
+        windows = starts[:, None] + np.arange(5)
+        chord = masks[ix[windows]]
+        gaps = np.diff(ts[windows], axis=1)
+        lo = gaps.min(axis=1)
+        valid = ((chord == chord[:, :1]).all(axis=1)
+                 & (lo > 0) & (gaps.max(axis=1) <= 1.2 * lo))
+        hits += np.unique(windows[valid]).size
+    return hits / len(times)
+
+
 def _analyze_chord_masks(t_us: np.ndarray, k: np.ndarray) -> dict[str, np.ndarray]:
     """Compute exact per-row & per-note 7-bit chord-mask Vibro / Gachi features."""
     n = len(t_us)
@@ -347,6 +371,7 @@ def _analyze_chord_masks(t_us: np.ndarray, k: np.ndarray) -> dict[str, np.ndarra
 
     if len(k_idx) < 2:
         return {
+            "vibro_share": 0.0,
             "row_t_s": np.zeros(0, dtype=np.float64),
             "row_m": np.zeros(0, dtype=np.int32),
             "row_c": np.zeros(0, dtype=np.int32),
@@ -486,6 +511,7 @@ def _analyze_chord_masks(t_us: np.ndarray, k: np.ndarray) -> dict[str, np.ndarra
     note_full67_same[k_idx] = f67_same[note_to_row].astype(np.float64)
 
     return {
+        "vibro_share": _fast_repeat_share(kt, kl, rm[note_to_row]),
         "row_t_s": rt_s,
         "row_m": rm,
         "row_c": rc,
@@ -1258,7 +1284,7 @@ def extract_chart_v4(
             "s_hard_raw": s_hard_raw,
             "s_hard_dof": s_hard_dof,
             "s_hard_nv": s_hard_nv,
-            "vib_frac": vib_note_frac_all,
+            "vib_frac": vm["vibro_share"],
             "chg_jack": chg_jack_all,
         },
     }

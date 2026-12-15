@@ -328,30 +328,7 @@ function solveHardCritical(load1s, load03s, notes1s, hardDamage, rankMult) {
 }
 
 // ==================== CHORD-MASK VIBRO / GACHI DECOMPOSITION ====================
-function analyzeChordMasks(tUs, k) {
-    const n = tUs.length;
-    const kIdx = [];
-    for (let i = 0; i < n; i++) if (k[i] < 7) kIdx.push(i);
-
-    const noteWVib1 = new Float64Array(n);
-    const noteWVib2 = new Float64Array(n);
-    const noteWVib = new Float64Array(n);
-    const noteDofScale = new Float64Array(n).fill(1.0);
-    const noteVibro67 = new Float64Array(n);
-    const noteHam = new Float64Array(n);
-    const noteChgJack = new Float64Array(n);
-    const noteFull67Same = new Float64Array(n);
-
-    if (kIdx.length < 2) {
-        return {
-            rowTS: new Float64Array(0), rowM: new Int32Array(0), rowC: new Int32Array(0),
-            rowRdt: new Float64Array(0), rowHam: new Float64Array(0), rowChgJack: new Float64Array(0),
-            rowJack: new Float64Array(0), rowF67Chg: new Float64Array(0), rowF67Same: new Float64Array(0),
-            rowWVib: new Float64Array(0), rowMaxRun: new Float64Array(0),
-            noteWVib1, noteWVib2, noteWVib, noteDofScale, noteVibro67, noteHam, noteChgJack, noteFull67Same,
-        };
-    }
-
+function groupKeyRows(tUs, k, kIdx) {
     const rowT = [], rowM = [], rowC = [];
     const noteToRow = new Int32Array(kIdx.length);
     let ct = tUs[kIdx[0]];
@@ -377,6 +354,76 @@ function analyzeChordMasks(tUs, k) {
     }
     rowT.push(ct); rowM.push(cm); rowC.push(cc);
 
+    return { rowT, rowM, rowC, noteToRow };
+}
+
+// Display diagnostic only. Keep the broader V4.1 repetition weights in the
+// trained input tensors. A 16th at 170 BPM takes 15,000,000 / 170 microseconds.
+export const VIBRO_BPM = 170;
+function fastRepeatShare(tUs, k, kIdx, rowM, noteToRow, bpm) {
+    const lanes = Array.from({ length: 7 }, () => []);
+    for (let i = 0; i < kIdx.length; i++) lanes[k[kIdx[i]]].push(i);
+    const maxSpanUs = Math.ceil(4 * 15_000_000 / bpm);
+    let hits = 0;
+    for (const lane of lanes) {
+        let lastHit = -1;
+        for (let i = 4; i < lane.length; i++) {
+            const end = lane[i], start = lane[i - 4];
+            if (tUs[kIdx[end]] - tUs[kIdx[start]] > maxSpanUs) continue;
+            // Compare the chord on successive strikes of this key, so a
+            // disjoint A/B trill counts at its true per-key rate, not twice it.
+            const mask = rowM[noteToRow[end]];
+            let lo = Infinity, hi = 0;
+            for (let j = i - 4; j < i; j++) {
+                if (rowM[noteToRow[lane[j]]] !== mask) { lo = 0; break; }
+                const dt = tUs[kIdx[lane[j + 1]]] - tUs[kIdx[lane[j]]];
+                lo = Math.min(lo, dt);
+                hi = Math.max(hi, dt);
+            }
+            if (lo <= 0 || hi > 1.2 * lo) continue;
+            hits += Math.min(5, i - lastHit); // count overlapping windows once
+            lastHit = i;
+        }
+    }
+    return hits / kIdx.length;
+}
+
+// Lightweight catalog rebuild without running the neural ensemble.
+export function vibroShare(notes, bpm = VIBRO_BPM) {
+    const tUs = Float64Array.from(notes, x => x[0]);
+    const k = Int32Array.from(notes, x => x[1]);
+    const kIdx = [];
+    for (let i = 0; i < k.length; i++) if (k[i] < 7) kIdx.push(i);
+    if (kIdx.length < 5) return 0;
+    const { rowM, noteToRow } = groupKeyRows(tUs, k, kIdx);
+    return fastRepeatShare(tUs, k, kIdx, rowM, noteToRow, bpm);
+}
+
+function analyzeChordMasks(tUs, k) {
+    const n = tUs.length;
+    const kIdx = [];
+    for (let i = 0; i < n; i++) if (k[i] < 7) kIdx.push(i);
+
+    const noteWVib1 = new Float64Array(n);
+    const noteWVib2 = new Float64Array(n);
+    const noteWVib = new Float64Array(n);
+    const noteDofScale = new Float64Array(n).fill(1.0);
+    const noteVibro67 = new Float64Array(n);
+    const noteHam = new Float64Array(n);
+    const noteChgJack = new Float64Array(n);
+    const noteFull67Same = new Float64Array(n);
+
+    if (kIdx.length < 2) {
+        return {
+            vibroShare: 0, rowTS: new Float64Array(0), rowM: new Int32Array(0), rowC: new Int32Array(0),
+            rowRdt: new Float64Array(0), rowHam: new Float64Array(0), rowChgJack: new Float64Array(0),
+            rowJack: new Float64Array(0), rowF67Chg: new Float64Array(0), rowF67Same: new Float64Array(0),
+            rowWVib: new Float64Array(0), rowMaxRun: new Float64Array(0),
+            noteWVib1, noteWVib2, noteWVib, noteDofScale, noteVibro67, noteHam, noteChgJack, noteFull67Same,
+        };
+    }
+
+    const { rowT, rowM, rowC, noteToRow } = groupKeyRows(tUs, k, kIdx);
     const R = rowT.length;
     const rtS = new Float64Array(R);
     const rdt = new Float64Array(R);
@@ -483,6 +530,7 @@ function analyzeChordMasks(tUs, k) {
     }
 
     return {
+        vibroShare: fastRepeatShare(tUs, k, kIdx, rowM, noteToRow, VIBRO_BPM),
         rowTS: rtS, rowM: rm, rowC: rc, rowRdt: rdt, rowHam,
         rowChgJack: chgJackRow, rowJack: jackRow, rowF67Chg: f67Chg, rowF67Same: f67Same,
         rowWVib: wVib, rowMaxRun,
@@ -1378,7 +1426,7 @@ function extractSinglePhase(notes, meta, offset, skipEvtGlob, shared) {
 
     return {
         T, E, secCommon, secEasy, evtCommon, evtEasy, globCommon, globEasy,
-        diag: { ratio, vibFrac: vibNoteFracAll, bpmSpanLog, rank: rankF, stops: nStops, mines: nMines },
+        diag: { ratio, vibFrac: vm.vibroShare, bpmSpanLog, rank: rankF, stops: nStops, mines: nMines },
     };
 }
 

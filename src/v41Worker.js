@@ -1,7 +1,7 @@
 // Web Worker running the full 30-model V4.1 Dual-Head (EASY + HARD) ensemble locally in the browser.
 
 import { parseV41, md5Hex } from "./v41Parser.js?v=20261215ui3";
-import { extractV41Bundle } from "./v41Features.js";
+import { extractV41Bundle } from "./v41Features.js?v=vibro1";
 import { V41Ensemble } from "./v41Model.js";
 import { tnBand } from "./catalog.js?v=20261215ui6";
 

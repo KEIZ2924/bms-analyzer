@@ -30,6 +30,8 @@ node tools/serve.mjs          # http://127.0.0.1:4173/
 | **Tables** | Official table-level memberships (click any table chip in the detail sidebar to filter) |
 | **Notes / Length** | Total playable notes and chart duration |
 
+**VIBRO** marks charts where at least 12% of non-scratch notes belong to steady runs of five or more hits on the same key with the same chord shape. The cutoff is 170 BPM in 16ths (11.33 hits/s per key). It is a heuristic for the badge and SDK `vibroFrac`. V4.1 still uses its original, broader repetition features for EASY and HARD.
+
 **TOTAL(T/N)** is visible by default. The value in parentheses is TOTAL divided by the note count, before model clipping. Sorting uses T/N.
 
 **Optional fields.** Judge shows the judgement setting (#RANK 0–4). LR2IR (E / H) lists estimates derived from player histories, with player counts in the detail view. The count is not a clear count.
