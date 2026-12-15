@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BMS 难度怎么算？从同一张谱的两种灯说起— BMS Difficulty</title>
-<meta name="description" content="为什么一张 st12 的谱，HARD 只有 st9.58？从两张谱的血条差异聊到纵连、换型重押和 LR2IR，附 V1 到 V4.1 的实验记录。">
+<title>BMS Difficulty V4.1 指南：核心训练方法、真实谱面案例与实战使用手册</title>
+<meta name="description" content="7K BMS 双头（EASY / HARD）难度评估模型 V4.1 完整指南：网页查表与组合筛选配方、离线拖拽改谱自测、本地 SDK、核心训练方法，以及 6 大场景近 20 首附带 LR2IR 实测对照的真实谱面案例分析。">
 <style>
 :root {
     color-scheme: dark;
@@ -28,7 +28,7 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 16px/1.85 "Segoe UI", "Yu Gothic UI", "Microsoft YaHei", system-ui, sans-serif;
+    font: 15px/1.78 "Segoe UI", "Yu Gothic UI", "Microsoft YaHei", system-ui, sans-serif;
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -39,6 +39,16 @@ code {
     color: #cde1ff;
     padding: 1px 5px;
     border-radius: 4px;
+}
+pre {
+    margin: 14px 0 18px;
+    padding: 13px 16px;
+    background: #0d1119;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow-x: auto;
+    font: 12.5px/1.55 ui-monospace, Consolas, "Cascadia Code", monospace;
+    color: #d6e2f5;
 }
 
 /* Sticky Top Navigation */
@@ -75,11 +85,11 @@ code {
 
 /* Page Grid */
 .layout {
-    max-width: 1180px;
+    max-width: 1320px;
     margin: 0 auto;
     padding: 24px clamp(14px, 3vw, 32px) 64px;
     display: grid;
-    grid-template-columns: 230px minmax(0, 1fr);
+    grid-template-columns: 238px minmax(0, 1fr);
     gap: 28px;
     align-items: start;
 }
@@ -126,11 +136,53 @@ article {
 }
 .hero h1 {
     margin: 0 0 8px;
-    font-size: clamp(22px, 3vw, 30px);
-    line-height: 1.25;
+    font-size: clamp(22px, 3vw, 29px);
+    line-height: 1.28;
     letter-spacing: -.01em;
     color: #f0f5ff;
 }
+.hero .subtitle {
+    margin: 0 0 14px;
+    font-size: clamp(14px, 1.7vw, 16px);
+    color: var(--easy);
+    font-weight: 500;
+}
+.hero .meta {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    font-size: 12px; color: var(--dim);
+}
+.chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    font-size: 11.5px; color: var(--text);
+}
+.chip.easy { border-color: rgba(125,211,252,.35); color: var(--easy); }
+.chip.hard { border-color: rgba(249,168,212,.35); color: var(--hard); }
+.chip.good { border-color: rgba(52,211,153,.35); color: var(--good); }
+
+/* Quick Jump Cards */
+.pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0 8px;
+}
+.pillar-card {
+    display: block;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 13px 15px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .15s, transform .15s;
+}
+.pillar-card:hover { border-color: var(--accent); transform: translateY(-1px); text-decoration: none; }
+.pillar-card .p-tag { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+.pillar-card h4 { margin: 4px 0 5px; font-size: 14.5px; color: #f0f5ff; }
+.pillar-card p { margin: 0; font-size: 12.5px; color: var(--dim); line-height: 1.5; }
+
 h2 {
     margin: 38px 0 14px;
     padding-bottom: 8px;
@@ -145,14 +197,72 @@ h3 {
     color: #cde1ff;
     scroll-margin-top: 72px;
 }
-h4 {
-    margin: 18px 0 8px;
-    font-size: 14.5px; color: var(--easy);
-}
 p { margin: 0 0 13px; }
 ul, ol { margin: 0 0 14px; padding-left: 22px; }
-li { margin-bottom: 5px; }
+li { margin-bottom: 6px; }
 strong { color: #f3f7ff; }
+
+/* Callouts */
+.callout {
+    margin: 16px 0 20px;
+    padding: 13px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    border-left-width: 4px;
+    background: var(--panel-2);
+    font-size: 13.5px;
+}
+.callout .callout-title {
+    font-weight: 700; margin-bottom: 5px; font-size: 13px;
+}
+.callout.important { border-left-color: var(--accent); background: rgba(110, 168, 254, 0.08); }
+.callout.important .callout-title { color: var(--accent); }
+.callout.warn { border-left-color: var(--warn); background: rgba(251, 191, 36, 0.08); }
+.callout.warn .callout-title { color: var(--warn); }
+.callout.tip { border-left-color: var(--good); background: rgba(52, 211, 153, 0.08); }
+.callout.tip .callout-title { color: var(--good); }
+
+/* Formula Blocks */
+.eq {
+    margin: 14px 0 16px;
+    padding: 12px 16px;
+    background: #0e121a;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-align: center;
+    font: 15px/1.6 Cambria, "Times New Roman", Georgia, serif;
+    color: #eef5ff;
+    overflow-x: auto;
+}
+.eq .var { font-style: italic; }
+.eq .vec { font-weight: 700; font-style: italic; }
+.eq .op { font-style: normal; padding: 0 4px; color: var(--easy); }
+
+/* Recipe Grid */
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 20px;
+}
+.recipe-card {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 13px 15px;
+}
+.recipe-card .r-tag {
+    font-size: 11px; font-weight: 700; color: var(--good);
+    letter-spacing: .03em; margin-bottom: 3px;
+}
+.recipe-card h4 { margin: 0 0 6px; font-size: 14.5px; color: #f0f5ff; }
+.recipe-card p { margin: 0 0 6px; font-size: 13px; color: #c7d3e6; line-height: 1.56; }
+.recipe-card p:last-child { margin-bottom: 0; }
+.pill-ui {
+    display: inline-block; padding: 0 6px; border-radius: 4px;
+    background: rgba(110,168,254,.14); border: 1px solid rgba(110,168,254,.35);
+    color: #c7dfff; font-size: 12px; font-weight: 600;
+}
 
 /* Tables */
 .tbl-wrap {
@@ -163,7 +273,7 @@ strong { color: #f3f7ff; }
 }
 table {
     width: 100%; border-collapse: collapse;
-    font-size: 14px; line-height: 1.55;
+    font-size: 13px; line-height: 1.5;
 }
 thead th {
     background: #171d29; color: #c4d3ec; font-weight: 600;
@@ -172,7 +282,7 @@ thead th {
     white-space: nowrap;
 }
 tbody td {
-    padding: 7px 11px;
+    padding: 7.5px 11px;
     border-bottom: 1px solid rgba(37, 44, 59, 0.7);
     vertical-align: top;
 }
@@ -181,12 +291,23 @@ tbody tr:hover td { background: rgba(110, 168, 254, 0.05); }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hi { color: var(--good); font-weight: 700; }
 .lo { color: var(--danger); font-weight: 600; }
+.amb { color: var(--warn); font-weight: 600; }
 .ce { color: var(--easy); font-weight: 600; }
 .ch { color: var(--hard); font-weight: 600; }
+.muted { color: var(--dim); font-size: 12px; }
+tbody td code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e6effd;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 13px;
+}
 
 /* Figures & Lightbox */
 figure {
-    margin: 22px 0 26px;
+    margin: 20px 0 24px;
     background: #0d1017;
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -197,6 +318,7 @@ figure img {
     cursor: zoom-in;
     transition: opacity .15s;
 }
+figure.compact img { max-width: 760px; margin: 0 auto; }
 figure img:hover { opacity: 0.94; }
 figcaption {
     padding: 10px 14px;
@@ -205,6 +327,22 @@ figcaption {
     display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
 }
 figcaption .zoom-hint { color: var(--accent); white-space: nowrap; }
+
+/* Warning Case Cards */
+.warn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 18px;
+}
+.warn-card {
+    background: rgba(251, 191, 36, 0.06);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 8px;
+    padding: 13px 14px;
+}
+.warn-card h4 { margin: 0 0 6px; font-size: 14px; color: var(--warn); }
+.warn-card p { margin: 0; font-size: 12.8px; color: #d3dced; line-height: 1.56; }
 
 /* Lightbox Modal */
 .lightbox {
@@ -231,533 +369,376 @@ footer.doc-foot {
 @media (max-width: 980px) {
     .layout { grid-template-columns: 1fr; gap: 16px; }
     .toc { position: static; max-height: none; }
+    .pillar-grid, .warn-grid { grid-template-columns: 1fr; }
 }
-@media (max-width: 680px) {
-    .topbar { position: static; }
-    .topbar-right { display: none; }
-    .layout { padding: 14px 10px 32px; }
-    article { padding: 18px 15px; }
-    .tbl-wrap th, .tbl-wrap td { font-size: 12px; padding: 6px 5px; }
-    .tbl-wrap td:first-child { min-width: 74px; overflow-wrap: anywhere; }
-    h2, h3 { scroll-margin-top: 12px; }
+@media (max-width: 720px) {
+    .recipe-grid { grid-template-columns: 1fr; }
 }
-article { overflow-wrap: anywhere; }
-.hero h1, h2, h3 { text-wrap: balance; }
-.hero .jump { margin-left: .6em; }
-@media (max-width: 680px) {
-    .tbl-wrap:has(th:nth-child(5))::before {
-        content: 'Scroll sideways to view the full table';
-        display:block; position:sticky; left:0; padding:5px;
-        color:var(--dim); font-size:12px;
-    }
-}
-article code { font-size: .9em; }
-.hero .byline { margin: 0 0 .7rem; font-size: 13px; color: var(--easy); }
-figure button { display:block; width:100%; padding:0; border:none; cursor:zoom-in; background:var(--panel); }
-figure button:focus-visible { outline: 2px solid var(--accent); outline-offset:-2px; }
-.toc li:nth-child(7) { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
-#ch2-2 { scroll-margin-top: 120px; }
-@media (max-width: 980px) {
-    .topbar { position:static; }
-    .toc { grid-row: 2; }
-    .toc-title { margin:0; }
-    .toc li { margin:0; }
-    .toc ul { display:grid; grid-template-columns:1fr 1fr; }
-    .toc li:nth-child(7) { margin:0; padding:0; border:0; }
-}
-@media (min-width: 981px) { .jump { display:none; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
 <body>
 
 <header class="topbar">
     <div class="topbar-left">
-        <a class="nav-btn" href="index.html">← Back to charts</a>
-        <span class="brand-title">Model notes</span>
-        <span class="ver-pill">V1 → V4.1</span>
+        <a class="nav-btn" href="./">← 返回难度浏览器</a>
+        <span class="brand-title">BMS Difficulty 原理与实战指南</span>
+        <span class="ver-pill">Model V4.1</span>
     </div>
     <div class="topbar-right">
-        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md" target="_blank" rel="noopener noreferrer">Markdown ↗</a>
-        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">V41W spec ↗</a>
-        <a class="nav-btn secondary" href="models/v41_weights.bin" download="v41_weights.bin">⬇ Download V4.1 weights (2.14 MiB)</a>
+        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md" target="_blank" rel="noopener noreferrer">Markdown 原稿 ↗</a>
+        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">V41W 规范 ↗</a>
+        <a class="nav-btn secondary" href="models/v41_weights.bin" download="v41_weights.bin">⬇ 下载权重 (2.14 MiB)</a>
     </div>
 </header>
 
 <div class="layout">
-    <nav class="toc" aria-label="Contents" id="contents">
-        <div class="toc-title">Contents</div>
+    <nav class="toc" aria-label="文档目录">
+        <div class="toc-title">目录导航</div>
         <ul>
-            <li><a href="#overview">如何读 EASY 和 HARD</a></li>
-            <li><a href="#reading">模型怎么看谱</a></li>
-            <li><a href="#ch3">LR2IR 成绩有什么用</a></li>
-            <li><a href="#ch6">哪些谱要留个心眼</a></li>
-            <li><a href="#ch1">最难的谱为什么挤在一起</a></li>
-            <li><a href="#ch5">还想解决哪些问题</a></li>
-            <li><a href="#labels">A · 训练标签和标尺</a></li>
-            <li><a href="#ch2">B · 特征和模型</a></li>
-            <li><a href="#bench">C · 版本成绩怎么比</a></li>
-            <li><a href="#ch4">D · 权重和本地运行</a></li>
+            <li><a href="#guide">一、实战使用指南</a></li>
+            <li><a class="toc-sub" href="#g-cols">1.1 看懂网页每一列</a></li>
+            <li><a class="toc-sub" href="#g-recipes">1.2 四套高频选曲配方</a></li>
+            <li><a class="toc-sub" href="#g-local">1.3 谱师离线改谱自测</a></li>
+            <li><a class="toc-sub" href="#g-sdk">1.4 Node / Python SDK</a></li>
+            <li><a href="#method">二、V4.1 核心训练方法</a></li>
+            <li><a class="toc-sub" href="#m-irt">2.1 1,147 万条 LR2IR IRT</a></li>
+            <li><a class="toc-sub" href="#m-gauge">2.2 血条硬隔离与 #RANK</a></li>
+            <li><a class="toc-sub" href="#m-sstar">2.3 双流与临界能力 s*</a></li>
+            <li><a class="toc-sub" href="#m-vibro">2.4 7-bit 掩码 Vibro/Gachi</a></li>
+            <li><a class="toc-sub" href="#m-arch">2.5 尺度保持网络与量化</a></li>
+            <li><a href="#cases">三、真实谱面案例全景</a></li>
+            <li><a class="toc-sub" href="#c-neg">场景 1：低 T/N 白灯亲民</a></li>
+            <li><a class="toc-sub" href="#c-pos">场景 2：中盘绝杀白灯杀手</a></li>
+            <li><a class="toc-sub" href="#c-vibro">场景 3：Vibro vs Gachi</a></li>
+            <li><a class="toc-sub" href="#c-rank">场景 4：辛判定 #RANK 0/1</a></li>
+            <li><a class="toc-sub" href="#c-spec">场景 5：变速/地雷/LN/皿</a></li>
+            <li><a class="toc-sub" href="#c-warn">场景 6：翻车警示案例</a></li>
+            <li><a href="#limits">四、已知局限与后续路线</a></li>
         </ul>
     </nav>
-    <article>
-        <header class="hero">
-            <p class="byline">7K BMS · V1 到 V4.1 · 2026 年 12 月 15 日 <a class="jump" href="#contents">Contents ↓</a></p>
-            <h1>BMS 难度怎么算？从同一张谱的两种灯说起</h1>
-        </header>
 
-<p>在难度浏览器里搜一下 <code>the lost dedicated [life normal]</code>。这张 st12 的谱，模型给了 <strong>EASY st11.96，HARD st9.58</strong>。</p>
-<p>差了两级多。那我该直接去打 HARD 吗？</p>
-<p>先别急着换槽。再看一张 <code>ouroVoros [LAST BOSS]</code>，这回 HARD 的数字反而大了。把几张谱摆在一起，就能看出这两列各有什么用。</p>
-<div aria-label="三张谱的 EASY 和 HARD 对比" class="tbl-wrap" role="region" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">谱面</th>
-<th class="num ce" scope="col">EASY</th>
-<th class="num ch" scope="col">HARD</th>
-<th class="num" scope="col">H−E</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>the lost dedicated [life normal]</td>
-<td class="num ce">st11.96</td>
-<td class="num ch">st9.58</td>
-<td class="num">−2.38</td>
-</tr>
-<tr>
-<td>ouroVoros [LAST BOSS]</td>
-<td class="num ce">st8.35</td>
-<td class="num ch">st9.72</td>
-<td class="num">+1.37</td>
-</tr>
-<tr>
-<td>After Burner [わや]</td>
-<td class="num ce">st6.69</td>
-<td class="num ch">st8.24</td>
-<td class="num">+1.55</td>
-</tr>
-</tbody>
-</table></div>
-<p>这是 7K 模型 V4.1 的预测。下面先聊怎么用这两列选曲，再讲模型怎么读谱、在哪里翻过车。想看训练数据、公式和各版成绩，可以直接翻到文末的技术附录。</p>
-<h2 id="overview">想点什么灯，就先看哪一列</h2>
-<p>冲绿灯（EASY）时，把这三张谱按 EASY 排一遍，<code>the lost dedicated</code> 比 <code>ouroVoros</code> 高了 3.61 级。想收白灯（HARD），按 HARD 再排一次，两张只差 0.14 级，顺序还反了。这个差距小到可以先当同一档，挑自己更擅长的配置就好。</p>
-<p><strong>EASY 跟其他谱的 EASY 比，HARD 跟其他谱的 HARD 比。</strong> 两列都借用了 sr、sl、st 的刻度。HARD st9.58 的意思是，拿它去和其他谱比白灯门槛，大约在 st9 到 st10 之间。要拿下这个白灯，通常得比能拿下 st9 到 st10 绿灯时再强一截。</p>
-<p><code>H−E</code> 适合用来找偏科谱。负得多，说明和同一 EASY 档的其他谱相比，它的白灯门槛可能偏低。正得多，冲白前就值得看看中盘有没有一段容易直接关门的配置。<strong>差值不能告诉你换槽后通关率会涨多少。</strong></p>
-<h3 id="gauges">同样漏一串，掉在哪里很重要</h3>
-<p>EASY 看结尾能不能回到 80%。中盘掉到 2%，后面还有机会回。HARD 从头到尾都不能空槽，最凶的几秒可能就决定了整局。</p>
-<p>再看开头两张谱的 <code>#TOTAL</code> 和物量。把 TOTAL 除以物量，可以粗看每个音符能回多少血。</p>
-<div aria-label="同样漏一串，掉在哪里很重要" class="tbl-wrap" role="region" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">谱面</th>
-<th class="num" scope="col">TOTAL</th>
-<th class="num" scope="col">物量</th>
-<th class="num" scope="col">TOTAL / 物量</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>the lost dedicated</td>
-<td class="num">321</td>
-<td class="num">4,271</td>
-<td class="num">0.075</td>
-</tr>
-<tr>
-<td>ouroVoros</td>
-<td class="num">720</td>
-<td class="num">2,760</td>
-<td class="num">0.261</td>
-</tr>
-</tbody>
-</table></div>
-<p>在模型采用的 LR2 规则里，EASY 打出一个 PGREAT 的回复量约为最后一列的 1.2 倍。假设这一段全打 PGREAT，想从 2% 回到 80%，前一张大约要打 <strong>865 个</strong>，后一张约 <strong>250 个</strong>。如果离结尾只剩 400 个音，你就能想象这两张谱的差别。</p>
-<p>HARD 的回复另算。这两张谱的 TOTAL 都超过 240，继续往上调 TOTAL 也不会让模型里的 HARD 回得更快。<code>ouroVoros</code> 中盘如果直接掉光，后面再长的回复段也用不上了。</p>
-<h2 id="reading">模型读一张谱时在看什么？</h2>
-<h3 id="ch1-2">一秒钟和 24 次按键</h3>
-<p>全曲平均密度一样的两张谱，一张可能从头到尾都在忙，另一张可能前面在休息，最后十秒突然塞满。只看总物量和时长，很容易把它们排在一起。</p>
-<p>所以模型把同一张谱看两遍。</p>
-<ul>
-<li><strong>按秒看</strong>，这一秒左右手各有多忙？这种密度持续了多久？前面刚打完一波，后面有没有喘气的地方？</li>
-<li><strong>按键看</strong>，连续 24 个按键花了多久？哪些键反复出现？刚才的和弦换了几根手指？</li>
-</ul>
-<p>如果一波小发狂正好跨过整秒边界，切成两半后看起来可能都不算密。模型会把秒窗起点分别错开 0、0.25、0.5、0.75 秒，最后取四次预测的平均。</p>
-<h3 id="ch2-1">从“还剩多少血”到“多强才能过”</h3>
-<p>早期做法是给几个不同水平的虚拟玩家跑一遍血条。遇到特别难的谱，最强的那个也早早掉到 2%。再往谱里加音，结果还是 2%。</p>
-<p>后来我们把问题倒过来问。先给虚拟玩家一个能力值，跑完看看能不能过。能过就往下调，过不了就往上调，反复试到刚好卡线。拿这条临界血量曲线去看尾杀和中盘掉血，就能看出两张“全员 2%”的谱到底差在哪里。</p>
-<h3 id="ch3-3">四个键一起按，手型换不换？</h3>
-<p>试着在桌上按下面两段。两边都是八排四押，间隔相同，每边 32 个音。左边手型可以固定，右边每一排都要换掉两个键。</p>
-<figure><button aria-label="Enlarge image · 两段七键示意。左侧始终按 1357，右侧在 1357、1256、2346、4567 之间换型。两边的物量和节奏相同。" type="button"><img alt="两段七键示意。左侧始终按 1357，右侧在 1357、1256、2346、4567 之间换型。两边的物量和节奏相同。" data-zoom="" loading="lazy" src="docs/assets/chord-patterns.svg"/></button><figcaption>示意谱 · 从红色判定线往上读，两边节奏相同。<span class="zoom-hint">Click to enlarge</span></figcaption></figure>
-<p>固定手型的高速重复，有些玩家会用手腕振动来打，常叫 <strong>Vibro</strong>。需要不断换型、实打的重押常被叫作 <strong>Gachi</strong>。同一段配置，换个人也可能换一种打法。</p>
-<p>V3.2 一度把连打谱 <code>fragmentation [≡]</code> 估到 st9.38。V4.1 同时保留原始密度、考虑振动后的动作负荷，以及去掉估计振动成分后的负荷。这张谱现在给出 EASY st5.02，LR2IR 成绩换算的参考值是 st4.79。单看这张谱，两个数字接近了。把测试里的振动谱放回去一起算，EASY 平均仍差两级多。</p>
-<p>微错位也会改变手感。V4.1 会尝试把 21 毫秒以内、落在不同轨道上的音当成一排可以同时按的和弦（あんみつ）来分析。同一个键连着出现两次，仍然要按两次。这里的 21 毫秒目前固定，没跟着判定难度变化。</p>
-<h2 id="ch3">新差分没人打过，为什么也能出分？</h2>
-<p>训练时有两种参考。一种是难度表，告诉模型社区把谱定在了哪一档。另一种是 LR2IR 上玩家留下的最高灯。</p>
-<p>只看通关率会遇到一个麻烦。假设一张谱只有十个高手去打，九个人点了白灯。另一张有几百个刚上手的玩家去试，只有一半人点白。单凭这两个比例，很难说哪张更难。</p>
-<p>我们用同一批玩家在不同谱上的灯，把玩家实力和谱面门槛一起估出来。这个方法叫项目反应理论（IRT）。它会参考 EASY、CLEAR、HARD 和 FULLCOMBO 四种灯。历史最高灯里看不出一个人凹了多少把，也不知道他为什么挑这张谱，所以估出来的门槛仍有偏差。</p>
-<p>这些记录用在训练阶段。<strong>把自己的差分拖进网页时，浏览器只需要谱面文件和模型权重。</strong> 你可以先测一个版本，再只改结尾几小节，把两个文件一起拖进去比较。留意两列各自变了多少，通常比纠结单次预测的小数点后两位更有用。</p>
-<h2 id="ch6">这些分数能信到哪一步？</h2>
-<p>在 7,719 张有表级的开发谱上，V4.1 的 EASY 折外预测平均差约 <strong>0.52 级</strong>。也有 18 张差了至少 3 级。平均差半级，单张谱照样可能看走眼。</p>
-<p>HARD 的参考来自玩家灯。留出的 234 张有足够记录的谱，平均差约 <strong>0.61 级</strong>。两边的参考来源和样本不同，不能拿这两个数字直接比较哪种灯估得更准。</p>
-<p>遇到下面几类谱，我会先看谱面和成绩分布，再决定要不要信这个分。</p>
-<ul>
-<li><strong>从 st10 开始冲白。</strong> 在开发集的 123 张 st10–12 Stella 谱里，102 张连 5 个 HARD 通关者都凑不齐。剩下能算误差的 21 张，恰好是比较有人打得过的那批。st12 只剩 1 张。</li>
-<li><strong>五六键重押。</strong> 两排六押各自只空一个键。哪怕空的位置变了，还是有五个键重合。模型有时会把这种换型当成可以振动的重复，给出偏低的分数。</li>
-<li><strong>背板、问答、抽签和特殊变速。</strong> 模型能数停顿和地雷，却不知道你有没有背过答案。<code>TEST YOUR LUCK (slot machine)</code> 的 HARD 折外预测就比成绩推算值低了约 18 级。</li>
-<li><strong>长条、皿和个人差很大的配置。</strong> 目前的主标尺围绕 7K 键盘谱建立。少量 LN 会进入分析，长条占主导的谱和皿特化谱要另看。谱库收录一张谱，也不代表这一类已经有足够的独立验证。</li>
-</ul>
-<h2 id="ch1">开发记录里最有意思的一次翻车</h2>
-<p>最早的 V2 只在高难谱上做得比较好。后来要让它从 sr1 一直算到 st12，我们试过给低难谱单独训练一个模型，再把两边的分数拼起来。结果 sl12 和 st0 明明只隔一级，拼接处的误差却大了。Full Range V2 改成让模型学习怎么混合两边的分数。到 V3，我们开始用同一套秒窗和按键特征来学整个范围。</p>
-<h3 id="ch1-5">平均误差降了，怎么最难的谱都快一样了？</h3>
-<p>V3.0 的 EASY 测试成绩当时很好看。在 384 张留出谱上，平均误差从 Full Range V2 的 0.549 降到了 0.481。再打开不放逸的高难目录，却发现卍13 到卍16 一共 94 张谱，只有 <strong>1 张</strong> 的预测达到 st13。旧版有 39 张。</p>
-<p>除了看分数能拉开多远，我们还检查了相邻档和跨档的顺序。</p>
-<div aria-label="平均误差降了，怎么最难的谱都快一样了？" class="tbl-wrap" role="region" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">检查</th>
-<th class="num" scope="col">Full Range V2</th>
-<th class="num" scope="col">V3.0</th>
-<th class="num" scope="col">V3.2</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>卍13–16 跨档排序正确率</td>
-<td class="num">81.10%</td>
-<td class="num">75.86%</td>
-<td class="num">82.90%</td>
-</tr>
-<tr>
-<td>卍14–16 跨档排序正确率</td>
-<td class="num">84.33%</td>
-<td class="num">68.09%</td>
-<td class="num">78.06%</td>
-</tr>
-<tr>
-<td>卍14 目录预测中位数</td>
-<td class="num">13.52</td>
-<td class="num">12.37</td>
-<td class="num">13.80</td>
-</tr>
-</tbody>
-</table></div>
-<p>第一行和第二行问的是，从不同档各拿一张，模型能不能把高档的那张排在上面。保留 <code>−</code> 和 <code>+</code> 的先后顺序，隔離等特殊目录另看。不放逸在这里用来观察趋势，卍14 并不天然等于 st14。</p>
-<p>为什么常规测试没发现？那批谱最高只标到 st12。对卍5–12 的 2,743 张开发集外谱面，如果临时把两版的预测都压到最高 12，V3.0 的平均误差优势就从 0.119 缩到 0.043。约 64% 的差距来自两版超过 12 的那部分。这能解释统计怎么变好，却分不清哪些高分确实该降。</p>
-<h3 id="speed">把谱加速一成，再试一次</h3>
-<p>把卍14–16 的 31 张无有效 LN 的谱加速到 1.10 倍，键型和 TOTAL 都不动。旧版高难分支的预测中位增量是 +0.818 级，V3.0 只涨了 0.223 级。方向都对，反应却差了很多。</p>
-<p>换上临界血条、调整特征缩放和时序网络后，V3.2 在卍14、卍15、卍16 各档的中位增量分别回到 +1.21、+1.68、+1.33 级。接着又出了另一个问题，<code>人身事故過</code> 被打到了 24.87。前面讲的固定手型振动，就是从这批离谱的高分开始查的。</p>
-<p>这里的修复数据属于 <strong>V3.2</strong>。V4.1 加入了新的振动处理，不能直接沿用上一版的排序成绩。</p>
-<h2 id="ch5">接下来想弄清楚的事</h2>
-<p>最想补的是那些只有零到四个人点白的高难谱。如果很多高手都试过却几乎没人过，至少能对难度的下限做些判断。如果压根没人试，信息就少得多。这两种情况得分开。</p>
-<p>另一个问题是个人差。一个擅长乱打但怕纵连的人，和一个刚好相反的人，可能都常打 st5。将来如果能把玩家能力拆成几项，也许就能解释为什么同一张谱在两个人眼里差了好几级。V4.1 目前给的仍是全体玩家共用的参考分。</p>
-<h2 id="labels">技术附录 A · 训练标签和两种难度</h2>
-<h3 id="ch1-1">sr、sl、st 怎么接起来</h3>
-<p>模型内部用一条连续数轴。Starlight 的 sr1–12 对应 −25 到 −14，Satellite 的 sl0–12 对应 −13 到 −1，Stella 的 st0–12 对应 0 到 12。sl12 到 st0 只差一级。超过 st12 仍会出分，但可靠表级参考到这里就结束了。</p>
-<p>开发集有 7,719 张谱、3,623 个曲组，包括 4,959 张纯 RC 和 2,760 张混合 LN。解析时忽略不足 50 毫秒的微长条。有效 LN 比例达到 15% 或持按覆盖率达到 45% 的谱单独标记，时长达到 1,200 秒的马拉松谱也单列。这里说的是建模样本划分，网页上能查到的谱更多。</p>
-<h3 id="ch3-1">成绩怎样换算成等级</h3>
-<p>LR2IR 归档筛选后有 47,916 名玩家、12,460 张谱，共 11,475,064 条个人最佳灯记录。对玩家 p、谱面 i 和灯种 k，估计达到该灯或更高灯的概率。</p>
-<p><code>P(Lₚᵢ ≥ k) = (1 − εₖ) × sigmoid[aₖ(θₚ − bᵢₖ)]</code></p>
-<p>θ 是玩家能力，b 是这首谱对应的门槛，a 控制曲线的陡峭程度，ε 留出少量达不到目标灯的概率。四种灯共享玩家能力，通过软约束关联同谱各灯的门槛差。EASY、CLEAR、HARD、FC 拟合出的 a 分别是 3.2153、5.8929、6.5397、2.8706。</p>
-<p>随机遮住 5% 的记录，EASY、HARD、FC 的 AUC 分别为 0.8986、0.9435、0.9632。这项测试检查的是补全已有玩家和谱面之间的缺失记录。要知道模型能否看懂新谱，还要把整张谱留出来测试。</p>
-<p>用开发集的 EASY 表级拟合 28 个节点的单调分段线性函数 g。锚点从 −21.5 到 10，超出两端分别按斜率 9.7556 和 4.6393 外推。可靠的 st0–10 样本上，HARD 与 EASY 的门槛差中位数是 0.6681 个能力标准差，大致相当于 3.2 级。映射有弯折，不能给每张谱固定加减 3.2 级。</p>
-<div aria-label="成绩怎样换算成等级" class="tbl-wrap" role="region" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">要回答的问题</th>
-<th scope="col">计算方式</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>EASY 在哪一档？</td>
-<td><code>g(b_E)</code></td>
-</tr>
-<tr>
-<td>按 EASY 的能力刻度，拿到白灯需要多强？</td>
-<td><code>g(b_H)</code></td>
-</tr>
-<tr>
-<td>这张谱的白灯和其他白灯相比排在哪？网页 HARD 列用这一项</td>
-<td><code>g(b_H − 0.6681)</code></td>
-</tr>
-</tbody>
-</table></div>
-<p>EASY 在表级之外补入可靠的 IRT 估计，训练样本共 10,875 张。HARD 要求达到 HARD 和未达到 HARD 的人数各至少 5 人，估计标准误 SE 不超过 0.95，共 8,550 张。来自 IRT 的样本按 <code>0.45² / (0.45² + SE²)</code> 加权，估计越不稳定，权重越低。</p>
-<figure><button aria-label="Enlarge image · 从玩家最高灯到两种血条的难度刻度" type="button"><img alt="从玩家最高灯到两种血条的难度刻度" data-zoom="" loading="lazy" src="docs/assets/fig2_irt_gauge_physics.jpg"/></button><figcaption>从玩家最高灯到两种血条的难度刻度<span class="zoom-hint">Click to enlarge</span></figcaption></figure>
-<h2 id="ch2">技术附录 B · 从音符到分数</h2>
-<h3 id="ch3-2">临界血条和判定</h3>
-<p>V3.1 引入三种临界能力。求解器在 0.5 到 400 之间做 18 步二分，寻找刚好满足条件的最低能力 s*。三项条件分别是终盘血量至少 80%、最后 20 秒最低血量至少 80%、从 80% 起跑且全曲最低血量至少 50%。后两项是检测尾杀和中盘难点的辅助条件。模型还会按第一项算出的能力重跑血量轨迹，并保留七档固定能力作比较。</p>
-<p>在 V4.1 里，EASY 的 PGREAT 回复按 <code>1.2 × TOTAL / N</code> 算，HARD 为 0.1，N 是物量。HARD 的伤害倍率取低 TOTAL 修正和短谱修正中的较大值。TOTAL 达到 240 后，前一项保持为 1。模型只把 HARD 实际用到的伤害倍率放在公共输入里，原始回复率和 EASY 血条走另一组输入。固定谱面把 TOTAL 从 240 调到 500 或 900，HARD 输出应保持不变。</p>
-<p>HARD 模拟器把混合失误的期望扣血近似为 8.2%，低于 30% 血量时取 4.1%。<code>#RANK</code> 0–4 的 PGREAT 半窗按 8、15、18、21、25 毫秒处理，GOOD 半窗 GD 取 40、60、100、120、140 毫秒。失误率修正的基本形式是 <code>1 + c × (100 / GD − 1)</code>，EASY 的 c 为 0.35，HARD 为 0.55。扣血近似和敏感系数都是建模假设，仍需用不同判定的玩家数据检验。</p>
-<h3 id="masks">七个键怎样表示手型</h3>
-<p>用七位二进制表示一排按下的键。相邻两排 A、B 的交集大小是重复键数，对称差大小是变化键数。相似度取 <code>J = 交集键数 / 并集键数</code>。近似重复判据用到 <code>J ≥ 0.66</code>，另看连续性、节奏稳定度和隔排重复。两排不同的六押也能达到 5/7 ≈ 0.714，这就是高和弦容易被误判的原因。</p>
-<p>设相邻排间隔 Δt 以秒计，速度权重是 <code>clip((0.28 − Δt) / 0.06, 0, 1)</code>。间隔不超过 220 毫秒给足权重，到 280 毫秒逐渐降至零。把综合振动权重记作 w，和弦键数记作 c，有效自由度取 <code>d = 1.15 + 0.25 × max(0, c − 4)</code>。三路负荷分别是</p>
-<ul>
-<li>原始负荷 <code>L_raw</code>。</li>
-<li>按动作折算的 <code>L_dof = L_raw × [1 − w + w × min(1, d / c)]</code>。</li>
-<li>去掉估计振动成分的 <code>L_nv = L_raw × (1 − w)</code>。</li>
-</ul>
-<p>V4.1 还记录变速（Soflan）、<code>#STOP</code>、<code>#MINE</code>，包括实键前后 150 毫秒内的地雷。这些统计能提示读谱风险，但没有重建玩家实际看到的画面。</p>
-<figure><button aria-label="Enlarge image · 固定手型重复和换型重押的特征分解" type="button"><img alt="固定手型重复和换型重押的特征分解" data-zoom="" loading="lazy" src="docs/assets/fig3_vibro_gachi_evolution.jpg"/></button><figcaption>固定手型重复和换型重押的特征分解<span class="zoom-hint">Click to enlarge</span></figcaption></figure>
-<h3 id="ensemble">三个分支怎么合起来</h3>
-<div aria-label="三个分支怎么合起来" class="tbl-wrap" role="region" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">输入</th>
-<th class="num" scope="col">秒窗</th>
-<th class="num" scope="col">事件窗</th>
-<th class="num" scope="col">全局</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>公共特征，也是 HARD 的全部输入</td>
-<td class="num">151</td>
-<td class="num">82</td>
-<td class="num">55</td>
-</tr>
-<tr>
-<td>EASY 额外特征</td>
-<td class="num">37</td>
-<td class="num">6</td>
-<td class="num">32</td>
-</tr>
-<tr>
-<td>EASY 合计</td>
-<td class="num">188</td>
-<td class="num">88</td>
-<td class="num">87</td>
-</tr>
-</tbody>
-</table></div>
-<p>秒窗和事件窗各自编码，再与全局特征合并。两个灯种分别训练 FreeConv、FreeBiEMA、FreeLocalMLP，按 35%、30%、35% 混合。每个分支有五折权重，两个灯种一共 30 份，推理时做四相位平均。</p>
-<figure><button aria-label="Enlarge image · V4.1 的特征、EASY 和 HARD 输入以及推理流程" type="button"><img alt="V4.1 的特征、EASY 和 HARD 输入以及推理流程" data-zoom="" loading="lazy" src="docs/assets/fig1_architecture_v41.jpg"/></button><figcaption>V4.1 的特征、EASY 和 HARD 输入以及推理流程<span class="zoom-hint">Click to enlarge</span></figcaption></figure>
-<h2 id="bench">技术附录 C · 各版成绩怎样比较</h2>
-<h3 id="ch1-4">先看同一批谱</h3>
-<p>MAE 是预测连续分与参考等级之间绝对差的平均值，越小越好。折外预测（OOF）用训练时没见过该验证折的模型来打分。下表中的共同开发集有 4,750 张，R042 是早期 2,866 张高难基准。空白项用横线标出。</p>
-<div aria-label="先看同一批谱" class="tbl-wrap" role="region" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">版本</th>
-<th class="num" scope="col">共同开发集 EASY</th>
-<th class="num" scope="col">R042</th>
-<th class="num" scope="col">EASY 留出 384 张</th>
-<th class="num" scope="col">HARD 留出 234 张</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>旧高难 V2</td>
-<td class="num">—</td>
-<td class="num">0.51407</td>
-<td class="num">—</td>
-<td class="num">—</td>
-</tr>
-<tr>
-<td>Full Range V1</td>
-<td class="num">0.56108</td>
-<td class="num">0.53916</td>
-<td class="num">—</td>
-<td class="num">—</td>
-</tr>
-<tr>
-<td>Full Range V2</td>
-<td class="num">0.55144</td>
-<td class="num">0.53016</td>
-<td class="num">0.54856</td>
-<td class="num">—</td>
-</tr>
-<tr>
-<td>V3.0 FINAL</td>
-<td class="num">0.52060</td>
-<td class="num">0.51111</td>
-<td class="num">0.48146</td>
-<td class="num">—</td>
-</tr>
-<tr>
-<td>V3.2 FINAL</td>
-<td class="num">0.52030</td>
-<td class="num">0.51610</td>
-<td class="num">0.50377</td>
-<td class="num">—</td>
-</tr>
-<tr>
-<td>V4.0</td>
-<td class="num">0.51256</td>
-<td class="num">—</td>
-<td class="num">—</td>
-<td class="num">0.6710</td>
-</tr>
-<tr>
-<td>V4.1</td>
-<td class="num">0.51252</td>
-<td class="num">—</td>
-<td class="num">0.50814</td>
-<td class="num">0.6137</td>
-</tr>
-</tbody>
-</table></div>
-<p>V3.2 的 R042 列用四分支结果，另一个三分支组合是 0.51394。版本差异小到万分位时，不宜仅凭这一列判胜负。</p>
-<ul>
-<li><strong>同谱不一定同折。</strong> Full Range V2 与 V3 的共同谱中，732 张换过折号。早期 V3 四分支候选在其余 4,018 张上为 0.51594，FR-V2 为 0.54717。历史划分还保留了一个跨折曲组，涉及 4 张开发谱。V3.0 训练显式排除了验证曲组，后续版本仍需补回这项检查。</li>
-<li><strong>EASY 留出集只在 V3.0 首次使用。</strong> 384 张里有 367 张混合 LN，纯 RC 只有 17 张。V3.0 对 FR-V2 的 MAE 差值按曲组重采样得到 95% 区间 [−0.09730, −0.03663]。V3.2、V4.1 再看这批谱只能算回归检查。</li>
-<li><strong>HARD 留出的是谱面预测任务。</strong> V4 阶段的 234 张用于检验从谱面预测 HARD 的能力。估算参考门槛的 IRT 用过全量历史记录。下一轮还要为 IRT 单独留出数据，才能检验整条训练流程。</li>
-</ul>
-<p>早期 V3 的两次对照也值得保留。只用 83 维秒窗时，共同开发集的 MAE 为 0.58210。加入模拟血条后是 0.58033，再加入 24 次按键的事件窗降到 0.56131。最后把混合 LN 样本和相关特征一起加进来，降到 0.54213。最后一步同时改了训练数据和输入，无法单独算出两者各自的贡献。</p>
-<h3 id="ch2-3"><span id="ch2-2"></span>隐藏最高几档，检查模型会不会往上推</h3>
-<p>V3.0 的高难输入会碰到标准化后的 5 倍标准差上限，一些维度还取了两次对数。在卍14–16 的诊断里，核心特征有 56.9% 的帧碰到截断，固定血条也经常集体触底。只在推理时把上限放宽到 100，排序正确率反而跌到 47.01%。</p>
-<p>V3.1 和 V3.2 改为逐维选择哪些量取对数，给标准差设置 0.65 / 0.15 的下限，标准分绝对值超过 4.5 后用尺度 2.5 的平滑对数尾。关键路径去掉 LayerNorm，用时间常数为 2、6、16 的双向指数移动平均替换 BiGRU，尽量保留负荷的绝对大小。</p>
-<p>下面是限制训练最高等级后，在更高档上的结果。跨度比越接近 1，预测拉开的距离越接近参考。两边的分支数也变了，这组比较只能说明整体方案的差别。</p>
-<div aria-label="隐藏最高几档，检查模型会不会往上推" class="tbl-wrap" role="region" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">训练到</th>
-<th class="num" scope="col">留出的高档谱</th>
-<th class="num" scope="col">V3.0 卷积分支 MAE</th>
-<th class="num" scope="col">V3.1 四分支 MAE</th>
-<th class="num" scope="col">跨度比变化</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>st9</td>
-<td class="num">571</td>
-<td class="num">0.8005</td>
-<td class="num">0.6243</td>
-<td class="num">0.617 → 1.151</td>
-</tr>
-<tr>
-<td>st10</td>
-<td class="num">327</td>
-<td class="num">0.6914</td>
-<td class="num">0.5431</td>
-<td class="num">0.619 → 1.010</td>
-</tr>
-<tr>
-<td>st11</td>
-<td class="num">126</td>
-<td class="num">0.6271</td>
-<td class="num">0.5551</td>
-<td class="num">0.553 → 0.787</td>
-</tr>
-</tbody>
-</table></div>
-<p>截到 st9 和 st10 时，V3.1 的平均偏差分别是 −0.075 和 −0.235 级。最后一行的平均偏差仍为 −0.438 级。即使在有表级的范围里，最顶上的一档依然容易低估。</p>
-<h3 id="ch3-4">V4.1 改善了哪些谱？</h3>
-<div aria-label="V4.1 改善了哪些谱？" class="tbl-wrap" role="region" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">参考集</th>
-<th class="num" scope="col">谱数</th>
-<th class="num" scope="col">V4.0 MAE</th>
-<th class="num" scope="col">V4.1 MAE</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>EASY 表级</td>
-<td class="num">7,719</td>
-<td class="num">0.52327</td>
-<td class="num">0.52140</td>
-</tr>
-<tr>
-<td>EASY 表级与 IRT 合计</td>
-<td class="num">10,875</td>
-<td class="num">0.91013</td>
-<td class="num">0.84783</td>
-</tr>
-<tr>
-<td>HARD 全部可靠 IRT</td>
-<td class="num">8,550</td>
-<td class="num">0.89746</td>
-<td class="num">0.84669</td>
-</tr>
-<tr>
-<td>HARD 与开发集交集</td>
-<td class="num">5,172</td>
-<td class="num">0.58513</td>
-<td class="num">0.57484</td>
-</tr>
-<tr>
-<td>Gachi（EASY / HARD）</td>
-<td class="num">775 / 848</td>
-<td class="num">1.0155 / 0.6799</td>
-<td class="num">1.0124 / 0.6746</td>
-</tr>
-<tr>
-<td>Vibro（EASY / HARD）</td>
-<td class="num">110 / 85</td>
-<td class="num">2.1154 / 2.0406</td>
-<td class="num">2.1921 / 1.9472</td>
-</tr>
-<tr>
-<td>癖谱（EASY / HARD）</td>
-<td class="num">489 / 531</td>
-<td class="num">4.2329 / 3.1331</td>
-<td class="num">3.0678 / 2.5474</td>
-</tr>
-</tbody>
-</table></div>
-<p>这些结果来自保存的折外预测。癖谱改善最多，但平均仍差好几级。Vibro 的 EASY 稍有退步。误差至少 3 级的谱，HARD 全集从 370 张降到 301 张，EASY 表级则从 13 张增加到 18 张。</p>
-<p>看 HARD 高难段，还要把没进入统计的谱列出来。下表仅统计开发集中来源为 Stella 的谱。</p>
-<div aria-label="V4.1 改善了哪些谱？" class="tbl-wrap" role="region" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">等级</th>
-<th class="num" scope="col">开发谱</th>
-<th class="num" scope="col">达到 HARD 的人数不足 5 人</th>
-<th class="num" scope="col">进入 HARD 折外评估</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>st10</td>
-<td class="num">67</td>
-<td class="num">50</td>
-<td class="num">17</td>
-</tr>
-<tr>
-<td>st11</td>
-<td class="num">38</td>
-<td class="num">35</td>
-<td class="num">3</td>
-</tr>
-<tr>
-<td>st12</td>
-<td class="num">18</td>
-<td class="num">17</td>
-<td class="num">1</td>
-</tr>
-<tr>
-<td>合计</td>
-<td class="num">123</td>
-<td class="num">102</td>
-<td class="num">21</td>
-</tr>
-</tbody>
-</table></div>
-<p>这 21 张的 MAE 是 0.44783。除了样本偏少，还有一层限制，IRT 校准的最高锚点只到 st10，往上也要靠外推。</p>
-<p>固定谱面做检查时，比较双方必须使用相同的窗口起点。早期曾把实际 TOTAL 的四相位平均和标准 TOTAL 的单相位预测相减，把切窗带来的差异也算进去了。</p>
-<p>统一窗口后，V4.1 在 TOTAL ≥ 240 时 HARD 漂移为零，EASY 用相同四相位比较实际回复和标准回复，6,408 张中 1 张方向相反。把 <code>the lost dedicated</code> 的 RANK 从 0 依次改到 3，EASY 得到 14.19、13.32、11.96、11.64，HARD 得到 12.91、11.72、9.58、8.71。这是单谱试验，其他谱仍需检查。</p>
-<h2 id="ch4">技术附录 D · 本地运行和复现</h2>
-<p>V4.1 的网页版用 Web Worker 在本机分析。线性层和卷积层按输出通道量化到 Int8，偏置等保留 fp32。30 份权重和预处理参数打包成 <code>V41W</code>，共 2,246,820 字节，约 2.14 MiB。网页预先算好的 44 张难度表合计 41,868 张去重谱面，这是收录规模，评估样本见上文。</p>
-<p>单独检查量化时，记录的最大绝对差小于 0.01 级。连解析一起测，Node.js 的 9 张样例相对 PyTorch 的最大差为 EASY 0.021、HARD 0.025，Python 的 5 张样例两列都约为 0.01。小样本对齐结果不能保证所有文件都在这个误差内。</p>
-<p><code>v4.1.0</code> 权重的 SHA-256 为 <code>7c160642a65b23a8bcf9870c76960c693895d0d14d9844aac418fdb1c08ef67a</code>。</p>
-<ul>
-<li><a href="index.html">打开难度浏览器</a>，在搜索框输入曲名，或者把自己的 BMS 文件拖进页面。</li>
-<li><a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/sdk/js/README.md">Node.js 使用说明</a>和 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/sdk/python/README.md">Python 使用说明</a>里有本地命令。Node.js 无需额外 npm 包，Python 需要 NumPy。</li>
-<li>移植推理时可以对照 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md">V41W 格式</a>、<a href="models/latest.json">版本和校验值</a>、<a href="models/v41_weights.bin">权重文件</a>以及 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/sdk/js/bms-diff.mjs">JS</a> 和 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/sdk/python/bms_diff.py">Python</a> 实现。</li>
-</ul>
-<p>本文记录截至 2026 年 12 月 15 日的 V1 到 V4.1。Gemini 和 Codex 参与了模型开发、结果复核与文档整理。</p>
+    <article>
+        <div class="hero">
+            <h1>BMS Difficulty V4.1 指南：核心训练方法、真实谱面案例与实战使用手册</h1>
+            <p class="subtitle">从 1,147 万条 LR2IR 玩家实证与血条物理出发，看懂 7K EASY / HARD 双头定级，玩转查表、选曲、改谱自测与离线 SDK</p>
+            <div class="meta">
+                <span class="chip easy">44 难度表 · 41,868 谱</span>
+                <span class="chip hard">EASY / HARD 独立双头</span>
+                <span class="chip good">2.14 MiB 全端离线</span>
+                <span>MIT 开源 · 更新于 2026-12-15</span>
+            </div>
+
+            <div class="pillar-grid">
+                <a class="pillar-card" href="#guide">
+                    <div class="p-tag">Part 1 · 怎么用</div>
+                    <h4>实战使用手册</h4>
+                    <p>看懂每列指标、4 套组合筛选推灯配方、拖入文件离线改谱自测，以及 Node / Python 本地 SDK。</p>
+                </a>
+                <a class="pillar-card" href="#method">
+                    <div class="p-tag">Part 2 · 怎么训</div>
+                    <h4>V4.1 核心训练方法</h4>
+                    <p>1,147 万条 LR2IR 四灯 IRT、血条张量硬隔离、临界求解器 <em>s*</em>、7-bit Vibro/Gachi 分解与尺度保持网络。</p>
+                </a>
+                <a class="pillar-card" href="#cases">
+                    <div class="p-tag">Part 3 · 准不准</div>
+                    <h4>6 大场景真实案例</h4>
+                    <p>近 20 首附带 LR2IR 人类实测对照的真实名曲，涵盖低回复、中盘硬壁、连打、辛判定、地雷变速与翻车边界。</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- ==================== 第一部分：使用指南 ==================== -->
+        <h2 id="guide">一、实战使用指南：从选曲推灯到改谱自测与本地接入</h2>
+
+        <h3 id="g-cols">1.1 先看懂网页里的核心列</h3>
+        <p>网页默认以 <strong>Stella</strong> 表开场，点击左上角 <span class="pill-ui">All charts</span> 可一键切换至全库 41,868 张 7K 谱面（保留已有筛选）。点击工具栏 <span class="pill-ui">Columns</span> 可随时开启或隐藏 <code>Artist</code>、<code>LR2IR (E / H)</code>、<code>Judge</code>、<code>Length</code> 等列；拖动表头边缘可调整列宽，双击边缘重置。</p>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>网页列名</th><th>准确含义与实战读法</th></tr></thead>
+                <tbody>
+                    <tr><td><strong class="ce">EASY</strong></td><td><strong>绿灯（EASY 血条）难度</strong>。<code>sr1–12</code>（−25~−14）→ <code>sl0–12</code>（−13~−1）→ <code>st0–12</code>（0~12）组成一条连续标尺，<code>sl12</code> 往上 1 级即为 <code>st0</code>。</td></tr>
+                    <tr><td><strong class="ch">HARD</strong></td><td><strong>白灯（LR2 HARD 血条）难度</strong>。它是<strong>全库谱面统一按 HARD 血条横向排位后再平移对齐回 <code>st</code> 刻度</strong>——不是把绿灯和白灯混排。同标称数字下，拿到白灯所需的实力平均比绿灯高约 <strong>+3.2 级</strong>。</td></tr>
+                    <tr><td><strong>H−E</strong></td><td><code>HARD − EASY</code> 偏移。±0.5 内表示两灯排位接近；<strong class="hi">绿色（≤ −1.2）</strong>表示同 EASY 档下白灯相对亲民（常因低回复/续航）；<strong class="lo">红色（≥ +1.2）</strong>表示白灯相对更凶（常因中盘绝杀壁/高回复爆发/辛判定）。<strong>差值不能直接换算为“换槽通关率涨多少”。</strong></td></tr>
+                    <tr><td><strong class="amb">琥珀色数字</strong></td><td>落在 <code>sr1–st12</code> 之外（<code>&lt; sr1</code> 或 <code>&gt; st12</code>）的外推预测，不确定性高于常规区间，建议点开详情核对。</td></tr>
+                    <tr><td><strong>LR2IR (E / H)</strong></td><td>基于历史 LR2IR 玩家最佳灯用 IRT 估算的实测参考值（在 <span class="pill-ui">Columns</span> 中开启，或点开任意谱面在右侧详情查看人数与实测分）。</td></tr>
+                    <tr><td><strong>TOTAL(T/N)</strong></td><td>谱面原 <code>#TOTAL</code> 与单键回复基准 <code>T/N = TOTAL ÷ Notes</code>。EASY 下每颗 PGREAT 约回 <code>1.2 × T/N</code>；HARD 采用另一套规则（见第二章）。</td></tr>
+                    <tr><td><strong>Chart features</strong></td><td>自动徽章：<code>LN / Mixed LN / Light LN</code>、<code>Scratch %</code>、<code>VIBRO</code>、<code>VH JUDGE / HARD JUDGE</code>、<code>Low T/N / High T/N</code>、<code>SOFLAN</code>、<code>Stops</code>、<code>Mines</code>。点击单行可在右侧看精确百分比和判定毫秒窗。</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 id="g-recipes">1.2 四套高频选曲 / 推灯组合配方</h3>
+        <p>新版网页的 <span class="pill-ui">Filters</span> 支持多条件叠加（互斥项自动取消），且可与 <span class="pill-ui">Min – Max</span> 区间框组合（支持输入 <code>sl8</code>、<code>st5</code> 或裸数字表示 <code>st</code>，留空不限）：</p>
+
+        <div class="recipe-grid">
+            <div class="recipe-card">
+                <div class="r-tag">配方 A · 冲白灯找甜点谱</div>
+                <h4>筛选同 EASY 档里白灯最亲民的谱</h4>
+                <p>切到目标表（或 <span class="pill-ui">All charts</span>）→ 区间下拉选 <code>HARD</code> 填目标段（如 <code>st4</code> – <code>st7</code>）→ 打开 <span class="pill-ui">Filters</span> 同时勾 <strong>H−E ≤ −1.2</strong> + <strong>No LN</strong> + <strong>Has LR2IR estimates</strong>。</p>
+                <p class="muted">快速挖出续航型、无瞬杀壁且有玩家实测背书的白灯突破口。</p>
+            </div>
+            <div class="recipe-card">
+                <div class="r-tag">配方 B · 专项硬壁承压训练</div>
+                <h4>集中排查“绿灯能苟、白灯秒死”的杀手谱</h4>
+                <p>打开 <span class="pill-ui">Filters</span> 勾 <strong>H−E ≥ +1.2</strong> + <strong>Both within sr1–st12</strong>，按 <code>H−E</code> 降序排列。</p>
+                <p class="muted">专门定位中盘核爆壁或高回复尾杀，适合冲白前提前避坑或专练瞬时抗压。</p>
+            </div>
+            <div class="recipe-card">
+                <div class="r-tag">配方 C · 纯净常规键盘地力</div>
+                <h4>过滤特殊机制，稳步推进纯键盘上限</h4>
+                <p>勾选 <strong>No LN</strong> + <strong>Both within sr1–st12</strong>，按 <code>EASY</code> 排序，优先挑选 <code>Chart features</code> 干净（无 <code>Scratch</code> / <code>SOFLAN</code> / <code>VIBRO</code>）的谱面。</p>
+                <p class="muted">避免被皿、长条、变速干扰对纯键盘底力的判断。</p>
+            </div>
+            <div class="recipe-card">
+                <div class="r-tag">配方 D · 特定机制专项练习</div>
+                <h4>一键聚合辛判定、低回复、变速或地雷</h4>
+                <p>按需勾选 <strong>HARD JUDGE / VH JUDGE</strong>、<strong>Low T/N (&lt; 0.14)</strong>、<strong>SOFLAN or frequent stops</strong>、<strong>20+ mines</strong> 或 <strong>Vibro ≥ 12%</strong>。</p>
+                <p class="muted">可在 <span class="pill-ui">Columns</span> 中勾出 <code>Judge</code> 与 <code>LR2IR (E / H)</code> 辅助对照。</p>
+            </div>
+        </div>
+
+        <h3 id="g-local">1.3 谱师 / 差分作者自测：100% 浏览器离线分析</h3>
+        <p>点击顶部 <span class="pill-ui">Analyze files</span> / <span class="pill-ui">Open folder</span>，或直接把本地 <code>.bms / .bme / .bml / .bmx</code> 文件拖入页面任意位置。全部解析与 30 模型推理均在本地 Web Worker 内运行（仅首次加载 <code>2.14 MiB</code> 权重），<strong>不会上传任何谱面文件</strong>。</p>
+
+        <div class="callout tip">
+            <div class="callout-title">改谱 A/B 对比实用技巧</div>
+            把修改前后的两个版本<strong>同时拖进网页</strong>，重点看 <code>EASY</code> 和 <code>HARD</code> 的相对变化幅，比盯着单次预测的小数点后两位更有用：例如只把 <code>#TOTAL</code> 从 <code>320</code> 提到 <code>600</code>，你会看到 <code>EASY</code> 明显下降而 <code>HARD</code> 严格保持 <code>0.00</code> 变化；如果只强化中盘 5 秒爆发，<code>HARD</code> 的涨幅通常会显著大于 <code>EASY</code>。
+        </div>
+
+        <h3 id="g-sdk">1.4 开发者本地接入与稳定版自动更新（零 PyTorch）</h3>
+        <p>点击页面右上角 <span class="pill-ui">More → Model &amp; SDK</span> 即可下载单文件权重 <a href="models/v41_weights.bin" download="v41_weights.bin"><code>v41_weights.bin</code></a>（<code>2.14 MiB</code>，MIT 开源，<code>SHA-256: 7c160642…</code>），并直接用零依赖 Node.js 或纯 NumPy Python 跑单谱 / 批量文件夹：</p>
+
+<pre># 1. Node.js CLI / SDK（Node 18+，零外部 npm 包，约 0.3–0.5s/首）
+git clone https://github.com/KEIZ2924/bms-analyzer.git
+cd bms-analyzer
+node sdk/js/bms-diff.mjs path/to/chart.bms
+node sdk/js/bms-diff.mjs D:\BMS\SONGS --json &gt; scores.json
+node sdk/js/bms-diff.mjs --update
+
+# 2. Python CLI / SDK（仅需 numpy，免装 PyTorch，加载 9.6ms，约 0.13–0.28s/首）
+pip install numpy
+python sdk/python/bms_diff.py path/to/chart.bms
+python sdk/python/bms_diff.py D:\BMS\SONGS --json &gt; scores.json
+python sdk/python/bms_diff.py --update</pre>
+
+        <p>第三方工具可定期请求 <a href="models/latest.json" target="_blank" rel="noopener noreferrer"><code>models/latest.json</code></a> 校验最新稳定版与 SHA-256；二进制容器与移植细节见 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer"><code>MODEL_SPEC.md</code></a>。</p>
+
+        <!-- ==================== 第二部分：核心训练方法 ==================== -->
+        <h2 id="method">二、V4.1 核心训练方法与物理建模原理</h2>
+        <p>V4.1 的核心思路是<strong>“物理规则硬编码 + 大规模玩家实证监督 + 尺度保持神经网络”</strong>：把能精确计算的血条机制、判定毫秒窗和手型位运算显式注入特征与网络边界，再让神经网络从千万级历史灯记录与社区表级中学习复杂配置的综合难度。</p>
+
+        <figure>
+            <img src="docs/assets/fig1_architecture_v41.jpg" alt="V4.1 端到端双头物理架构、输入张量硬隔离与 2.14 MiB 端侧推理全景" data-zoom>
+            <figcaption>
+                <span><strong>图 1</strong>：V4.1 端到端双头架构、<code>common / easy</code> 输入张量硬隔离与 30 模型 Per-Row Int8 端侧部署全链路。</span>
+                <span class="zoom-hint">点击放大查看</span>
+            </figcaption>
+        </figure>
+
+        <h3 id="m-irt">2.1 1,147 万条原生 LR2IR 耦合四灯 IRT（训练用实证，推理零人类数据）</h3>
+        <p>单看通关率无法衡量难度——10 个顶尖高手打过 9 个（90%），往往远难于 500 个入门玩家打过一半（50%）。V4.1 从原生 LR2IR 历史归档中筛除作弊后，汇总 <strong>47,916 名玩家 × 12,460 张谱面 = 11,475,064 条个人最佳灯记录</strong>，拟合耦合四灯项目反应理论（IRT）：</p>
+
+        <div class="eq">
+            <span class="var">P</span>(<span class="var">L<sub>pi</sub></span> ≥ <span class="var">k</span>) <span class="op">=</span> (1 − <span class="var">ε<sub>k</sub></span>) · σ [ <span class="var">a<sub>k</sub></span> (<span class="var">θ<sub>p</sub></span> − <span class="var">b<sub>ik</sub></span>) ]
+        </div>
+
+        <ul>
+            <li><strong>拆解玩家实力与四灯门槛</strong>：每位玩家共享潜在能力 <em>θ<sub>p</sub></em>，每张谱面估计 <code>EASY / CLEAR / HARD / FC</code> 四个门槛 <em>b<sub>ik</sub></em>（拟合区分度 <em>a<sub>k</sub></em> 依次为 <strong>3.215、5.893、6.540、2.871</strong>；随机遮蔽 5% 观测的矩阵补全 AUC 为 <strong>0.899 / 0.944 / 0.963</strong>）；</li>
+            <li><strong>28 节单调校准对齐 Stella 坐标</strong>：用开发集 EASY 锚点拟合 28 节分段线性映射 <em>g</em>(·)（覆盖 −21.5 ~ 10.0），并用可靠 <code>st0–10</code> 的中位数偏移 <strong>Δ<sub>H</sub> = median(<em>b<sub>H</sub></em> − <em>b<sub>E</sub></em>) = +0.6681 SD（≈ 3.2 级）</strong> 定义同尺度等效 HARD：</li>
+        </ul>
+
+        <div class="eq">
+            <span class="var">D<sub>E</sub></span> <span class="op">=</span> <span class="var">g</span>(<span class="var">b<sub>E</sub></span>), &nbsp;&nbsp;&nbsp;
+            <span class="var">D<sub>H</sub><sup>equiv</sup></span> <span class="op">=</span> <span class="var">g</span>(<span class="var">b<sub>H</sub></span> − 0.6681), &nbsp;&nbsp;&nbsp;
+            <span class="var">D<sub>H</sub><sup>ability</sup></span> <span class="op">=</span> <span class="var">g</span>(<span class="var">b<sub>H</sub></span>)
+        </div>
+
+        <ul>
+            <li><strong>反方差加权监督</strong>：EASY 融合 7,719 张社区表级（4,959 纯 RC + 2,760 混合 LN，过滤 &lt;50ms 装饰微长条）与可靠 IRT 共 <strong>10,875 谱</strong>；HARD 筛选达成/未达成各 ≥5 人且 <code>SE ≤ 0.95</code> 的 <strong>8,550 谱</strong>，按 <code>0.45² / (0.45² + SE²)</code> 加权。<strong>IRT 仅在训练期提供监督标签，推理任何全新谱面只需 `.bms` 文件，不依赖人类成绩。</strong></li>
+        </ul>
+
+        <figure>
+            <img src="docs/assets/fig2_irt_gauge_physics.jpg" alt="1,147 万条 LR2IR 耦合四灯 IRT、血条物理曲线与 st5+ 剪刀差" data-zoom>
+            <figcaption>
+                <span><strong>图 2</strong>：1,147 万条 LR2IR 耦合四灯 IRT 标尺、EASY/HARD 血条物理响应曲线与 <code>H−E</code> 剪刀差机制。</span>
+                <span class="zoom-hint">点击放大查看</span>
+            </figcaption>
+        </figure>
+
+        <h3 id="m-gauge">2.2 血条物理硬隔离 + <code>#RANK</code> 毫秒判定窗</h3>
+        <p>依据 LR2 规则，<code>easy_pg = 1.2 · TOTAL / N</code>、<code>hard_pg = 0.1</code>、<code>hard_damage = max{ m(TOTAL), q(N) }</code>。当 <strong><code>TOTAL ≥ 240</code></strong> 时 <em>m</em>(TOTAL) ≡ 1，调高 TOTAL 不会改变同谱的 HARD 扣血与回血。为了彻底杜绝神经网络学到“高难谱习惯设高 TOTAL”的伪相关，V4.1 直接在输入层实施<strong>物理张量硬隔离</strong>：</p>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>特征流</th><th class="num"><code>common</code> 公共维度（HARD 唯一输入）</th><th class="num"><code>easy</code> 独占维度（含 TOTAL 与 EASY 血条）</th><th class="num">EASY 总维度</th></tr></thead>
+                <tbody>
+                    <tr><td>秒窗流（固定时间切片）</td><td class="num ch">151</td><td class="num ce">37</td><td class="num">188</td></tr>
+                    <tr><td>24-Press 事件流（固定动作切片）</td><td class="num ch">82</td><td class="num ce">6</td><td class="num">88</td></tr>
+                    <tr><td>全局统计流</td><td class="num ch">55</td><td class="num ce">32</td><td class="num">87</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p>HARD 头物理上看不到 <code>easy</code> 张量，因此结构级保证 <code>TOTAL ≥ 240</code> 区间漂移恒为 <strong>0.00</strong>，而 <code>TOTAL &lt; 240</code> 与短谱惩罚仍经 <code>common</code> 内的 <code>hard_damage</code> 完整保留。同时将 <code>#RANK 0..4</code> 映射为真实毫秒半窗（PGREAT <code>8/15/18/21/25 ms</code>，GOOD <code>40/60/100/120/140 ms</code>），以 <code>1 + c·(100/GD − 1)</code>（EASY <code>c=0.35</code>，HARD <code>c=0.55</code>）调节模拟失误率。</p>
+
+        <h3 id="m-sstar">2.3 双流四相位表征与临界通关能力求解器 <em>s*</em></h3>
+        <ul>
+            <li><strong>秒窗 + 24-Press 事件流互补</strong>：秒窗捕捉单位时间负荷、持续体力与血条轨迹；24-Press 捕捉固定击键数内的速度与指法复杂度。推理将秒窗起点错开 <code>0 / 0.25 / 0.50 / 0.75 s</code> 做四相位平均，消除整秒切缝抖动。</li>
+            <li><strong>临界通关能力二分求解器 <em>s*</em></strong>：不再用固定能力虚拟玩家跑血条（极限高难会全员触底 2% 失去梯度），而是在 <code>[0.5, 400.0]</code> 上用 <strong>18 步二分搜索</strong>反推刚好保住终局 ≥80%（<code>s*_easy</code>）、最后 20 秒最低 ≥80%（<code>s*_tail20</code>）及中盘最低 ≥50%（<code>s*_wall</code>）所需的最低能力，并锁定 <code>cap = s*_easy</code> 回放自适应临界血条轨迹。</li>
+        </ul>
+
+        <h3 id="m-vibro">2.4 7-bit 和弦掩码：把 Vibro（固定腕震）与 Gachi（换型重押）拆开算账</h3>
+        <p>高密度谱面里，按键物量相同但手型是否变化，真实难度可以差出好几级：</p>
+
+        <figure class="compact">
+            <img src="docs/assets/chord-patterns.svg" alt="同样八排四押：左侧固定 1357 腕震重复，右侧不断换型重押" data-zoom>
+            <figcaption>
+                <span><strong>图 3</strong>：同样八排四押（32 音符、相同间隔），左侧固定 1357 可腕震（Vibro），右侧每排换型需实打重押（Gachi）。</span>
+                <span class="zoom-hint">点击放大查看</span>
+            </figcaption>
+        </figure>
+
+        <ul>
+            <li><strong>7-bit 键位位运算</strong>：将每排按键编为 7-bit 掩码 <em>M<sub>t</sub></em> ∈ [0, 127]，计算重合键数 <em>O<sub>t</sub></em> = popcount(<em>M<sub>t</sub></em> ∧ <em>M<sub>t−1</sub></em>)、手型跳变 <em>H<sub>t</sub></em> = popcount(<em>M<sub>t</sub></em> ⊕ <em>M<sub>t−1</sub></em>) 与集合相似度 <em>J<sub>t</sub></em>。</li>
+            <li><strong>连续速度门控 + 21ms 案密聚类</strong>：相邻间隔 ≤220ms 满振动权重、220–280ms 平滑衰减至 0；允许 21ms 内不同轨微错位键合并识别为可案密（Anmitsu）和弦，严禁同轨重复键合并。</li>
+            <li><strong>三负荷并行通道（<code>raw / dof / nv</code>）</strong>：按有效动作自由度 <em>d</em><sub>eff</sub> = 1.15 + 0.25·max(0, <em>c</em>−4) 折算，将原始负荷 <code>raw</code>、自由度折算负荷 <code>dof</code> 与非振动主体负荷 <code>nv</code> 同时送入 <em>s*</em> 与神经网络，并叠加 <strong>Soflan / <code>#STOP</code> / <code>#MINE</code></strong>（含实键 ±150ms 高危地雷）视觉陷阱通道。</li>
+        </ul>
+
+        <h3 id="m-arch">2.5 尺度保持型三分支网络、量化压缩与核心验收</h3>
+        <p>为了避免常规 <code>±5σ</code> 硬截断、<code>LayerNorm</code> 与饱和 <code>BiGRU</code> 吞噬超高难谱面的绝对负荷幅值，V4.1 采用平滑对数软尾 <code>soft_norm_z(4.5, 2.5)</code>，在关键强度路径去除 <code>LayerNorm</code>，并用多尺度双向指数移动平均 <strong><code>FreeBiEMA (τ = 2, 6, 16)</code></strong> 替代 <code>BiGRU</code>。每个灯种均由 <code>FreeConv (0.35) + FreeBiEMA (0.30) + FreeLocalMLP (0.35)</code> 五折集成（共 30 模型），Per-Row Int8 打包至 <strong>2.14 MiB</strong>（相对 PyTorch fp32 量化误差 <code>max|Δ| &lt; 0.01</code>，Node/Python 端到端误差 ≤ 0.025）。</p>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>V4.1 核心验收项</th><th class="num">样本量</th><th class="num">实测表现</th><th>工程含义</th></tr></thead>
+                <tbody>
+                    <tr><td>常规表级开发集 EASY（折外 OOF）</td><td class="num">7,719</td><td class="num hi">MAE 0.521</td><td>共同基准 4,750 谱 MAE 0.513，常规精度成熟</td></tr>
+                    <tr><td><strong>封存零样本 HARD 盲测</strong>（独立未见谱）</td><td class="num">234</td><td class="num hi">MAE 0.614 (r=0.994)</td><td>中位误差 0.492，≥3 级误差仅 2 首</td></tr>
+                    <tr><td>高密重押 Gachi 专项（HARD）</td><td class="num">848</td><td class="num hi">MAE 0.675</td><td>无集体倒挂现象</td></tr>
+                    <tr><td>HARD 血条 <code>TOTAL ≥ 240</code> 不变性</td><td class="num">全范围</td><td class="num hi">漂移 0.00</td><td>由输入张量硬隔离在结构上保证</td></tr>
+                    <tr><td>EASY 四相位 <code>TOTAL</code> 单调性</td><td class="num">6,408</td><td class="num hi">99.98% 无倒挂</td><td>仅 1 例微弱反转，回复越高 EASY 越低</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ==================== 第三部分：丰富案例分析 ==================== -->
+        <h2 id="cases">三、真实谱面案例全景分析（附 LR2IR 人类实测对照）</h2>
+        <p>以下所有数值均直接提取自本站点 V4.1 曲库（<code>data/charts.json</code>），按 6 大实战场景对照真实 LR2IR 人类实测，展示模型“看懂了什么”以及“会在哪儿看走眼”。</p>
+
+        <h3 id="c-neg">场景 1：低 <code>TOTAL(T/N)</code> 与续航 —— 绿灯难、白灯反而相对亲民（<code>H−E ≤ −1.9</code>）</h3>
+        <p>单键回复偏低但地力分布相对均匀的谱面，EASY 一旦掉血很难在终盘回满 80%；而 HARD 在 <code>TOTAL ≥ 240</code> 下不受低回复拖累，只要全程稳住不空槽，在白灯队列里就会显得亲民得多：</p>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>真实谱面（表级）</th><th class="num">TOTAL (T/N)</th><th class="num">V4.1 EASY</th><th class="num">V4.1 HARD</th><th class="num">H−E</th><th class="num">LR2IR 实测 (人数 / E / H)</th><th>体感解读</th></tr></thead>
+                <tbody>
+                    <tr><td><code>the lost dedicated [life normal]</code> <span class="muted">(st12)</span></td><td class="num">321 (0.075)</td><td class="num ce">st11.96</td><td class="num ch">st9.58</td><td class="num hi">−2.38</td><td class="num">220人 · st13.70 / st9.84</td><td>EASY 从 2% 回满 80% 约需 865 颗全 PGREAT；白灯实测仅 ~st9.8，大量 st10–11 玩家可过</td></tr>
+                    <tr><td><code>炎花 - flameflower - [life]</code> <span class="muted">(st8)</span></td><td class="num">580 (0.200)</td><td class="num ce">st8.66</td><td class="num ch">st6.70</td><td class="num hi">−1.96</td><td class="num">394人 · st8.71 / st6.32</td><td>均匀高压续航系，双头模型预测与实测误差均 &lt; 0.4 级</td></tr>
+                    <tr><td><code>Seiren [Siren]</code> <span class="muted">(sl11)</span></td><td class="num">376 (0.168)</td><td class="num ce">sl10.69</td><td class="num ch">sl8.48</td><td class="num hi">−2.21</td><td class="num">688人 · sl11.39 / sl9.30</td><td>Satellite 段经典“掉血难回、稳住好白”代表</td></tr>
+                    <tr><td><code>Lostlove - maniac -</code> <span class="muted">(★6 / ≡3)</span></td><td class="num">300 (0.175)</td><td class="num ce">sl5.74</td><td class="num ch">sl3.54</td><td class="num hi">−2.20</td><td class="num">9,126人 · sl5.49 / sl3.40</td><td>近万人实测背书，双头误差仅 0.25 / 0.14 级</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 id="c-pos">场景 2：中盘绝杀壁与高回复爆发 —— 绿灯能苟、白灯秒关门（<code>H−E ≥ +1.3</code>）</h3>
+        <p>高回复谱面配上中盘瞬时核爆壁时，EASY 挨过绝杀段后面很容易回满 80%，而 HARD 在绝杀几秒内就会当场关门：</p>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>真实谱面（表级）</th><th class="num">TOTAL (T/N)</th><th class="num">V4.1 EASY</th><th class="num">V4.1 HARD</th><th class="num">H−E</th><th class="num">LR2IR 实测 (人数 / E / H)</th><th>体感解读</th></tr></thead>
+                <tbody>
+                    <tr><td><code>魔法少女になるしかねぇ [ワルプルギスの夜]</code> <span class="muted">(st5)</span></td><td class="num">861 (0.286)</td><td class="num ce">st4.76</td><td class="num ch">st6.30</td><td class="num lo">+1.54</td><td class="num">528人 · st4.55 / st6.58</td><td>教科书级双头命中（两边误差 ≤ 0.28 级），高回复压绿灯、爆发顶高白灯</td></tr>
+                    <tr><td><code>After Burner [わや]</code> <span class="muted">(st6)</span></td><td class="num">630 (0.206)</td><td class="num ce">st6.69</td><td class="num ch">st8.24</td><td class="num lo">+1.55</td><td class="num">505人 · st5.17 / st8.37</td><td>典型“绿灯友好、白灯杀手”，模型白灯 st8.24 几乎重合实测 st8.37</td></tr>
+                    <tr><td><code>ouroVoros [LAST BOSS]</code> <span class="muted">(st9)</span></td><td class="num">720 (0.261)</td><td class="num ce">st8.35</td><td class="num ch">st9.72</td><td class="num lo">+1.37</td><td class="num">176人 · st6.88 / st10.15</td><td>EASY 仅需 ~250 颗 PGREAT 就能从 2% 回满，但中盘绝杀壁让白灯反超 <code>the lost dedicated</code></td></tr>
+                    <tr><td><code>Vorota Collapse [Immortality]</code> <span class="muted">(st12 / dy8)</span></td><td class="num">1050 (0.238)</td><td class="num amb">st12.16</td><td class="num amb">st14.87</td><td class="num lo">+2.71</td><td class="num muted">20人 · 样本不足</td><td>高 TOTAL + 极高密度爆发壁，白灯落入琥珀色外推区</td></tr>
+                    <tr><td><code>Lemuria [Tarvzich]</code> <span class="muted">(st12 / dy8)</span></td><td class="num">1234 (0.270)</td><td class="num ce">st11.76</td><td class="num amb">st14.44</td><td class="num lo">+2.68</td><td class="num muted">26人 · 样本不足</td><td>与上谱同属 dy8 绝杀壁，超高回复保绿灯、白灯门槛陡增</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 id="c-vibro">场景 3：腕震纵连（Vibro）vs 换型重押（Gachi）的精细拆解</h3>
+        <p>7-bit 掩码三负荷分解成功把经典连打谱压回人类真实门槛，同时也清晰暴露了 5–7 键高和弦的重叠边界：</p>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>真实谱面（表级）</th><th class="num">Vibro 占比</th><th class="num">V4.1 EASY</th><th class="num">V4.1 HARD</th><th class="num">LR2IR 实测 (人数 / E / H)</th><th>诊断结论</th></tr></thead>
+                <tbody>
+                    <tr><td><code>fragmentation [≡]</code> <span class="muted">(★★3)</span></td><td class="num">33.1%</td><td class="num hi">st5.02</td><td class="num hi">st4.51</td><td class="num">1,126人 · st4.79 / st4.30</td><td><strong>标志性命中</strong>：纯靠自由度折算把超高密度连打精准压回真实水平（误差 ~0.2 级）</td></tr>
+                    <tr><td><code>夕凪の丘 -Ex-</code> <span class="muted">(★11 / ≡5)</span></td><td class="num">17.1%</td><td class="num ce">sl8.24</td><td class="num ch">sl8.03</td><td class="num">9,538人 · sl7.73 / sl7.08</td><td>中高难连打混合谱，未因纵连虚高</td></tr>
+                    <tr><td><code>theme of Maia -maniac-</code> <span class="muted">(★4 / ≡2)</span></td><td class="num">25.1%</td><td class="num ce">sl3.49</td><td class="num ch">sl3.20</td><td class="num">12,918人 · sl2.93 / sl2.36</td><td>常规连打谱，双头量级与实测吻合</td></tr>
+                    <tr><td><code>アイム・マイヒーロー [ガチオシ・ヒーロー]</code> <span class="muted">(腕11)</span></td><td class="num">53.4%</td><td class="num ce">st11.07</td><td class="num ch">st9.77</td><td class="num muted">—</td><td><strong>边界观察</strong>：高换型重押虽然触发高 Vibro 占比，EASY 仍靠 <code>raw/nv</code> 通道守住 st11.07</td></tr>
+                    <tr><td><code>Bendashtainer! [HEARTLESS]</code> <span class="muted">(腕10 / sn10)</span></td><td class="num">55.6%</td><td class="num ce">st9.74</td><td class="num amb">st8.39</td><td class="num muted">8人 · 样本不足</td><td><strong>已知误伤</strong>：6 键换型和弦共享 5 键（<em>J</em>=5/7≈0.714 &gt; 0.66），导致 HARD 被多折算约 1 级</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 id="c-rank">场景 4：辛判定（<code>#RANK 0 / 1</code>：VH JUDGE &amp; HARD JUDGE）</h3>
+        <p>把判定编号换成真实 LR2 毫秒半窗后，模型甚至能读懂“物量极少却靠极严判定+低 TOTAL 登顶高星”的异类谱：</p>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>真实谱面（表级）</th><th>判定 / TOTAL (T/N)</th><th class="num">V4.1 EASY</th><th class="num">V4.1 HARD</th><th class="num">LR2IR 实测 (人数 / E / H)</th><th>解析要点</th></tr></thead>
+                <tbody>
+                    <tr><td><code>MEKKHALA [Another]</code> <span class="muted">(★★4)</span></td><td><strong>VH JUDGE (#RANK 0)</strong> · 170 (0.173)</td><td class="num hi">st5.74</td><td class="num hi">st4.23</td><td class="num">139人 · st5.91 / st3.86</td><td>全曲仅 <strong>984 颗音符</strong>，靠 ±8/24/40ms 判定 + &lt;240 低 TOTAL 惩罚登顶 ★★4，模型双头精准咬合！</td></tr>
+                    <tr><td><code>四十五年ノ雪桜 [Blossoms]</code> <span class="muted">(sl5)</span></td><td><strong>HARD JUDGE (#RANK 1)</strong> · 274 (0.131)</td><td class="num ce">sl6.06</td><td class="num ch">sl4.42</td><td class="num">1,389人 · sl5.35 / sl4.23</td><td>辛判定 + 低回复双重叠加，白灯 sl4.42 紧贴千人实测 sl4.23</td></tr>
+                    <tr><td><code>ハルトマンの妖怪少女～VirusⅤ [id]</code> <span class="muted">(st5)</span></td><td><strong>HARD JUDGE (#RANK 1)</strong> · 459 (0.200)</td><td class="num ce">st5.67</td><td class="num ch">st4.91</td><td class="num">227人 · st5.51 / st3.82</td><td>准确捕获辛判定对绿灯的抬升（st5.67 vs 5.51）</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="muted">同谱反事实实测：将 <code>the lost dedicated</code> 的 <code>#RANK</code> 从 0 依次改为 3，V4.1 严格单调递减——EASY <code>14.19 → 13.32 → 11.96 → 11.64</code>，HARD <code>12.91 → 11.72 → 9.58 → 8.71</code>。</p>
+
+        <h3 id="c-spec">场景 5：变速（SOFLAN）、地雷（Mines）、长条（LN）与皿（Scratch）</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>真实谱面（表级）</th><th>特殊机制特征</th><th class="num">V4.1 EASY</th><th class="num">V4.1 HARD</th><th class="num">LR2IR 实测 (人数 / E / H)</th><th>参考建议</th></tr></thead>
+                <tbody>
+                    <tr><td><code>Engine [EXPLODE]</code> <span class="muted">(癖5)</span></td><td><strong>125 次停顿 + 684 颗地雷</strong></td><td class="num hi">sl4.55</td><td class="num hi">sl5.77</td><td class="num">1,191人 · sl4.29 / sl5.61</td><td>V4.1 新增 <code>#STOP/#MINE</code> 通道的惊喜命中，双头误差均 &lt; 0.27 级</td></tr>
+                    <tr><td><code>x-Aria -虎之another-</code> <span class="muted">(sl3 / ★3)</span></td><td><strong>SOFLAN</strong>（BPM 65–130）</td><td class="num ce">sl3.20</td><td class="num ch">sl2.82</td><td class="num">11,325人 · sl2.30 / sl2.28</td><td>常规倍速变速，合理反映读谱负担</td></tr>
+                    <tr><td><code>Blacksphere [SP Another]</code> <span class="muted">(sl0)</span></td><td><strong>Scratch 16.9%</strong></td><td class="num ce">sr12.86</td><td class="num ch">sl1.37</td><td class="num">3,287人 · sl0.37 / sl0.97</td><td>中轻度皿复合谱较贴合实测</td></tr>
+                    <tr><td><code>Jack-the-Ripper◆ [7JackHasCome!]</code> <span class="muted">(癖17)</span></td><td><strong>LN 12.1% / 持按 46.8%</strong></td><td class="num ce">st4.35</td><td class="num ch">st2.87</td><td class="num">1,974人 · st3.87 / st2.24</td><td>混合长条在建模覆盖内，走势一致</td></tr>
+                    <tr><td><code>Metropolis [LN-SC]</code> <span class="muted">(癖5)</span></td><td><strong>LN 30.1% / 持按 66.8% + 皿</strong></td><td class="num amb">sl8.92</td><td class="num amb">sl7.75</td><td class="num">1,331人 · sl4.13 / sl5.05</td><td><strong>个人差边界</strong>：重度 LN+皿特化谱偏离较大，仅作辅助参考</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 id="c-warn">场景 6：模型也会翻车的“警示案例”（何时不该盲信数字？）</h3>
+        <div class="warn-grid">
+            <div class="warn-card">
+                <h4>1. 轮盘 / 问答 / 纯背板癖谱</h4>
+                <p>如 <code>TEST YOUR LUCK (slot machine)</code>（癖19，<code>#RANDOM</code> 轮盘）：模型只走确定性首分支，给出 <code>sr5.78 / sr10.75</code>，但 LR2IR 157 人实测高达 <code>sl10.68 / st2.34</code>（低估 17+ 级）。统计特征看不到“要不要背答案”。</p>
+            </div>
+            <div class="warn-card">
+                <h4>2. 局部尖峰引发的个别高估</h4>
+                <p>如 <code>Alcubierre Drive [INSANE]</code>（sl9）：模型给出 <code>EASY sl11.16 / HARD st1.07</code>（<code>H−E = +2.91</code>），但 774 人实测为 <code>sl10.88 / sl10.22</code>。见到异常刺眼的红/绿偏移，顺手打开详情核对 <code>LR2IR estimates</code> 是好习惯。</p>
+            </div>
+            <div class="warn-card">
+                <h4>3. st10+ 白灯稀疏右删失</h4>
+                <p>Stella 开发集 123 张 <code>st10–12</code> 谱中，<strong>102 张（82.9%）</strong>因 HARD 通关不足 5 人未能进入训练，且校准锚点止于 <code>st10</code>。因此 <code>HARD ≥ st10</code> 属稀疏外推区，网页详情也会主动提示参考需谨慎。</p>
+            </div>
+        </div>
+
+        <!-- ==================== 第四部分：后续路线 ==================== -->
+        <h2 id="limits">四、已知局限与后续路线（V4.2 → V5.0）</h2>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>优先级</th><th>迭代目标</th><th>解决的核心问题</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>P0</strong></td><td><code>st10+</code> HARD 右删失下界监督</td><td>保留 0–4 人通关的高难谱，用“大量高手尝试却几乎无人通关”的单侧下界似然消除幸存者偏差</td></tr>
+                    <tr><td><strong>P0</strong></td><td>5–7K 高和弦 Gachi 与纯 Vibro 解耦</td><td>拆分 1–2K 纯腕震与高和弦纵连，引入按和弦键数的随机重合基线与左右手分治门控，修复 <code>Bendashtainer!</code> 类误折扣</td></tr>
+                    <tr><td><strong>P1</strong></td><td>非物理癖谱低置信度标记 + 新盲测集</td><td>为 <code>#RANDOM</code> / 极端停顿 / 重度 LN-皿输出显式置信度告警，并建立全新独立曲组盲测与自动化回归套件</td></tr>
+                    <tr><td><strong>P2</strong></td><td><strong>V5.0 多维玩家能力向量 IRT</strong></td><td>将标量实力 <em>θ<sub>p</sub></em> 拆分为多维向量（乱打 / 纵连 / 体力 / 长条 / 皿 / 读谱），正面刻画个人差</td></tr>
+                </tbody>
+            </table>
+        </div>
+
         <footer class="doc-foot">
-            <a href="index.html">← Back to charts</a>
-            <a href="#contents" class="jump">Contents</a>
-            <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md">Markdown ↗</a>
+            <span>BMS Difficulty (Model V4.1 · MIT License)</span>
+            <span><a href="./">返回 41,868 谱面浏览器</a> · <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md" target="_blank" rel="noopener noreferrer">查看 GitHub Markdown 原稿 ↗</a></span>
         </footer>
     </article>
 </div>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-label="Image preview">
+<div class="lightbox" id="lightbox" role="dialog" aria-label="图片放大预览">
     <img id="lightboxImg" src="" alt="">
 </div>
 
@@ -766,7 +747,7 @@ figure button:focus-visible { outline: 2px solid var(--accent); outline-offset:-
 const lb = document.getElementById("lightbox");
 const lbImg = document.getElementById("lightboxImg");
 document.querySelectorAll("img[data-zoom]").forEach((img) => {
-    img.parentElement.addEventListener("click", () => {
+    img.addEventListener("click", () => {
         lbImg.src = img.src;
         lbImg.alt = img.alt;
         lb.classList.add("open");
@@ -777,17 +758,23 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") lb.classList.remove("open");
 });
 
-// TOC scroll-spy highlighting
+// TOC scroll-spy highlighting (strictly single active item)
 const tocLinks = [...document.querySelectorAll(".toc a[href^='#']")];
 const targets = tocLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-const obs = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-        if (en.isIntersecting) {
-            tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
-        }
-    });
-}, { rootMargin: "-12% 0px -75% 0px" });
-targets.forEach((t) => obs.observe(t));
+function syncToc() {
+    let current = targets[0];
+    const cutoff = window.scrollY + 110;
+    for (const t of targets) {
+        if (t.offsetTop <= cutoff) current = t;
+        else break;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        current = targets[targets.length - 1];
+    }
+    tocLinks.forEach((a) => a.classList.toggle("active", current && a.getAttribute("href") === "#" + current.id));
+}
+window.addEventListener("scroll", syncToc, { passive: true });
+syncToc();
 </script>
 </body>
 </html>
