@@ -2,7 +2,8 @@
 
 7K BMS dual-head difficulty explorer (**EASY** & **LR2 HARD**) covering **41,868** unique 7K charts across **44** difficulty tables (`Stella`, `Satellite`, `Starlight`, `Dystopia`, `発狂BMS`, `Overjoy`, `Luminous (LN)`, `連打難易度表(第二期)`, `腕ガチ難易度表`, `gachimijoy`, `ディレイjoy`, `皿難易度表(3rd)`, `癖譜面ライブラリー`, `不放逸`, `発狂難易度DB`, `Stella Uploader`, etc.), plus **100% client-side browser analysis** for any uploaded `.bms / .bme / .bml / .bmx` chart.
 
-**Live site: <https://keiz2924.github.io/bms-analyzer/>**
+**Live site: <https://keiz2924.github.io/bms-analyzer/>**  
+**Model Whitepaper (V1 → V4.1): [Online Reader](https://keiz2924.github.io/bms-analyzer/whitepaper.html) · [Markdown Source](docs/WHITEPAPER_V1_TO_V41.md)**
 
 ```bash
 node tools/serve.mjs          # http://127.0.0.1:4173/
@@ -29,6 +30,8 @@ node tools/serve.mjs          # http://127.0.0.1:4173/
 
 ```text
 index.html              Single-page explorer, upload & Model/SDK download modal
+whitepaper.html         Standalone V1 → V4.1 model methodology whitepaper reader
+docs/WHITEPAPER_V1_TO_V41.md  Full technical whitepaper (Markdown + 3 architecture/physics figures)
 src/styles.css          High-density dark theme, sticky headers & detail sidebar
 src/app.js              Catalog filtering/sorting/detail panel + upload & SDK modal
 src/v41Parser.js        Pure-JS LR2-tolerant 7K BMS parser (incl. BPM/#STOP/mines & MD5)

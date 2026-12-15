@@ -58,6 +58,7 @@ h1 { margin: 0; font-size: 16.5px; letter-spacing: .01em; line-height: 1.2; }
     cursor: pointer;
     font: 600 11.5px/1.3 inherit;
     display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none;
     transition: background .12s, border-color .12s, color .12s;
 }
 .upload-btn:hover { background: rgba(110, 168, 254, 0.22); border-color: var(--accent); color: #fff; }
