@@ -189,7 +189,7 @@ main:has(.detail:not([hidden])) {
 .results tbody tr.active { background: var(--panel-2); }
 
 .chart-title { color: var(--text); font-weight: 400; font-size: inherit; }
-.chart-sub { color: #94a3b8; font-weight: 400; font-size: inherit; margin-left: 4px; }
+.chart-sub { color: inherit; font: inherit; margin-left: 4px; }
 .col-artist { color: var(--dim); }
 
 .val-easy { color: var(--easy); font-weight: 600; }
