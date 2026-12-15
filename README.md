@@ -3,7 +3,7 @@
 7K BMS dual-head difficulty explorer (**EASY** & **LR2 HARD**) covering **41,868** unique 7K charts across **44** difficulty tables (`Stella`, `Satellite`, `Starlight`, `Dystopia`, `発狂BMS`, `Overjoy`, `Luminous (LN)`, `連打難易度表(第二期)`, `腕ガチ難易度表`, `gachimijoy`, `ディレイjoy`, `皿難易度表(3rd)`, `癖譜面ライブラリー`, `不放逸`, `発狂難易度DB`, `Stella Uploader`, etc.), plus **100% client-side browser analysis** for any uploaded `.bms / .bme / .bml / .bmx` chart.
 
 **Live site: <https://keiz2924.github.io/bms-analyzer/>**  
-[How the ratings work (中文)](https://keiz2924.github.io/bms-analyzer/guide.html) · [Read the Markdown version](docs/GUIDE.md)
+[How the ratings work (中文)](https://keiz2924.github.io/bms-analyzer/guide.html) · [Read the Markdown version](docs/GUIDE.md) · [VIBRO / Gachi handoff (中文)](docs/VIBRO_HANDOFF.md)
 
 Why does *the lost dedicated [life normal]* show EASY st11.96 and HARD st9.58? Compare green lamps with other green lamps and white lamps with other white lamps. A lower HARD rating means this chart ranks lower among HARD clears. It can still take more skill to get the white lamp.
 
