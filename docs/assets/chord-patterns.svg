@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 404" width="768" height="404" role="img" aria-labelledby="title desc">
+  <title id="title">同样的八排四押，两种手型</title>
+  <desc id="desc">从判定线往上读。左侧固定 1357。右侧按 1357、1256、2346、4567 的顺序重复两次。</desc>
+  <defs>
+    <pattern id="lanes" width="88" height="34" patternUnits="userSpaceOnUse">
+      <rect width="88" height="34" fill="#182336"/>
+      <rect x="44" width="44" height="34" fill="#0b111d"/>
+      <path d="M0 0V34 M44 0V34 M0 0H88" stroke="#394961" fill="none"/>
+    </pattern>
+    <g id="field">
+      <rect width="308" height="272" fill="url(#lanes)" stroke="#42516b"/>
+      <path d="M0 136H308" stroke="#55647a"/>
+      <path d="M0 272H308" stroke="#ff777e" stroke-width="3"/>
+      <text y="302" fill="#c8d6ea" font-size="19" x="22 66 110 154 198 242 286">1234567</text>
+    </g>
+    <rect id="note" width="40" height="10" rx="2"/>
+  </defs>
+  <rect width="768" height="404" rx="14" fill="#101725"/>
+  <g font-family="Segoe UI,Microsoft YaHei,sans-serif" text-anchor="middle">
+    <g transform="translate(36 68)" fill="#78d8ff">
+      <text x="154" y="-25" font-size="24" font-weight="bold">固定四押</text>
+      <use href="#field"/>
+      <g transform="translate(0 250)"><use href="#note" x="2"/><use href="#note" x="90"/><use href="#note" x="178"/><use href="#note" x="266"/></g>
+      <g transform="translate(0 216)"><use href="#note" x="2"/><use href="#note" x="90"/><use href="#note" x="178"/><use href="#note" x="266"/></g>
+      <g transform="translate(0 182)"><use href="#note" x="2"/><use href="#note" x="90"/><use href="#note" x="178"/><use href="#note" x="266"/></g>
+      <g transform="translate(0 148)"><use href="#note" x="2"/><use href="#note" x="90"/><use href="#note" x="178"/><use href="#note" x="266"/></g>
+      <g transform="translate(0 114)"><use href="#note" x="2"/><use href="#note" x="90"/><use href="#note" x="178"/><use href="#note" x="266"/></g>
+      <g transform="translate(0 80)"><use href="#note" x="2"/><use href="#note" x="90"/><use href="#note" x="178"/><use href="#note" x="266"/></g>
+      <g transform="translate(0 46)"><use href="#note" x="2"/><use href="#note" x="90"/><use href="#note" x="178"/><use href="#note" x="266"/></g>
+      <g transform="translate(0 12)"><use href="#note" x="2"/><use href="#note" x="90"/><use href="#note" x="178"/><use href="#note" x="266"/></g>
+    </g>
+    <g transform="translate(424 68)" fill="#ffb685">
+      <text x="154" y="-25" font-size="24" font-weight="bold">换型四押</text>
+      <use href="#field"/>
+      <g transform="translate(0 250)"><use href="#note" x="2"/><use href="#note" x="90"/><use href="#note" x="178"/><use href="#note" x="266"/></g>
+      <g transform="translate(0 216)"><use href="#note" x="2"/><use href="#note" x="46"/><use href="#note" x="178"/><use href="#note" x="222"/></g>
+      <g transform="translate(0 182)"><use href="#note" x="46"/><use href="#note" x="90"/><use href="#note" x="134"/><use href="#note" x="222"/></g>
+      <g transform="translate(0 148)"><use href="#note" x="134"/><use href="#note" x="178"/><use href="#note" x="222"/><use href="#note" x="266"/></g>
+      <g transform="translate(0 114)"><use href="#note" x="2"/><use href="#note" x="90"/><use href="#note" x="178"/><use href="#note" x="266"/></g>
+      <g transform="translate(0 80)"><use href="#note" x="2"/><use href="#note" x="46"/><use href="#note" x="178"/><use href="#note" x="222"/></g>
+      <g transform="translate(0 46)"><use href="#note" x="46"/><use href="#note" x="90"/><use href="#note" x="134"/><use href="#note" x="222"/></g>
+      <g transform="translate(0 12)"><use href="#note" x="134"/><use href="#note" x="178"/><use href="#note" x="222"/><use href="#note" x="266"/></g>
+    </g>
+  </g>
+</svg>

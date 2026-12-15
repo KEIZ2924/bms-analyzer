@@ -14,7 +14,7 @@
             <span class="ver-pill" id="modelBadge">Model V4.1</span>
         </div>
         <p class="sub" id="subtitle">
-            7K BMS 双头难度浏览器：独立 <strong>EASY</strong> 与 LR2 <strong>HARD</strong> 标尺（含 TOTAL/RANK 物理、Vibro/Gachi 分解、LN/皿/变速标签），覆盖 <span id="tableCountMeta">44</span> 张难度表；支持拖入本地 <code>.bms/.bme/.bml</code> 在浏览器离线实时分析。
+            在 <span id="tableCountMeta">44</span> 张难度表里查 7K 谱的 <strong>EASY</strong> 和 <strong>HARD</strong>，也可以拖入自己的差分。谱面在浏览器里分析，不会上传。
         </p>
     </div>
     <div class="upload-box">
@@ -23,7 +23,7 @@
         <button id="uploadBtn" type="button" class="upload-btn" title="选择或拖拽 .bms/.bme/.bml 文件在浏览器本地分析，不上传服务器">⬆ 上传谱面分析</button>
         <button id="uploadDirBtn" type="button" class="upload-btn secondary" title="选择一个谱面文件夹批量分析其中的 7K BMS 文件">选择文件夹</button>
         <button id="sdkBtn" type="button" class="upload-btn secondary" title="下载 V4.1 离线权重、查看 Node.js / Python 本地接入与稳定版自动更新">⬇ 模型 / SDK</button>
-        <a id="whitepaperLink" class="upload-btn secondary" href="whitepaper.html" target="_blank" rel="noopener noreferrer" title="阅读 V1 → V4.1 模型研发白皮书（含架构图解、物理约束与 1,147 万条 LR2IR 实证）">📖 算法白皮书</a>
+        <a id="whitepaperLink" class="upload-btn secondary" href="whitepaper.html" target="_blank" rel="noopener noreferrer" title="为什么同一张谱有两个难度？看看 EASY 和 HARD 怎么算，哪些分数要留个心眼。">📖 算法原理与开发记录</a>
     </div>
 </header>
 
@@ -81,8 +81,8 @@
                     <th data-col="t" data-sort="t">Chart</th>
                     <th data-col="a" data-sort="a">Artist</th>
                     <th data-col="e" data-sort="e" class="num active-sort" title="7K EASY 血条难度（统一 sr / sl / st 标尺）">EASY ↓</th>
-                    <th data-col="d" data-sort="d" class="num" title="全谱面按 LR2 HARD 血条横向排名并对齐回 st 标尺（TOTAL ≥ 240 物理不变；同级 HC 所需实力约比 EC 高 +3 级）">HARD</th>
-                    <th data-col="he" data-sort="he" class="num" title="HARD − EASY 偏移：负值表示低 TOTAL / 续航等使 HARD 相对更易，正值表示瞬杀硬墙 / 辛判定使 HARD 更难">H-E</th>
+                    <th data-col="d" data-sort="d" class="num" title="用其他谱的白灯门槛作参照。HARD 数字比 EASY 小，不代表白灯更容易拿。">HARD</th>
+                    <th data-col="he" data-sort="he" class="num" title="和 EASY 同档的其他谱相比，负值表示白灯相对容易，正值表示白灯相对难。">H-E</th>
                     <th data-col="ir" data-sort="ir" class="num" title="LR2IR 历史人类实测 IRT（EASY / HARD），悬停查看样本人数">LR2IR (E/H)</th>
                     <th data-col="f" data-sort="f" title="特殊键型与机制徽章（完整展示不截断）">Special</th>
                     <th data-col="bpm" data-sort="bpm" class="num" title="谱面 BPM 或变速区间">BPM</th>
@@ -144,7 +144,7 @@
         <a id="releasesLink" class="link-btn" href="https://github.com/KEIZ2924/bms-analyzer/releases" target="_blank" rel="noopener noreferrer">稳定版 Releases ↗</a>
         <a class="link-btn" href="models/latest.json" target="_blank" rel="noopener noreferrer">latest.json ↗</a>
         <a class="link-btn" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">格式规范 ↗</a>
-        <a class="link-btn" href="whitepaper.html" target="_blank" rel="noopener noreferrer">算法白皮书 ↗</a>
+        <a class="link-btn" href="whitepaper.html" target="_blank" rel="noopener noreferrer">算法原理与开发记录 ↗</a>
         <button id="copyShaBtn" type="button" class="ghost md5-btn" title="点击复制完整 SHA-256">SHA-256: 7c160642…</button>
     </div>
 

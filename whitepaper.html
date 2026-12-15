@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7K BMS 难度评估模型研发白皮书（V1 → V4.1）— BMS Difficulty</title>
+<title>BMS 难度怎么算？从同一张谱的两种灯说起— BMS Difficulty</title>
+<meta name="description" content="为什么一张 st12 的谱，HARD 只有 st9.58？从两张谱的血条差异聊到纵连、换型重押和 LR2IR，附 V1 到 V4.1 的实验记录。">
 <style>
 :root {
     color-scheme: dark;
@@ -27,7 +28,7 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 14.5px/1.72 "Segoe UI", "Yu Gothic UI", "Microsoft YaHei", system-ui, sans-serif;
+    font: 16px/1.85 "Segoe UI", "Yu Gothic UI", "Microsoft YaHei", system-ui, sans-serif;
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -74,7 +75,7 @@ code {
 
 /* Page Grid */
 .layout {
-    max-width: 1320px;
+    max-width: 1180px;
     margin: 0 auto;
     padding: 24px clamp(14px, 3vw, 32px) 64px;
     display: grid;
@@ -130,26 +131,6 @@ article {
     letter-spacing: -.01em;
     color: #f0f5ff;
 }
-.hero .subtitle {
-    margin: 0 0 12px;
-    font-size: clamp(14.5px, 1.8vw, 17px);
-    color: var(--easy);
-    font-weight: 500;
-}
-.hero .meta {
-    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
-    font-size: 12.5px; color: var(--dim);
-}
-.chip {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 9px; border-radius: 999px;
-    background: var(--panel-2); border: 1px solid var(--line);
-    font-size: 11.5px; color: var(--text);
-}
-.chip.easy { border-color: rgba(125,211,252,.35); color: var(--easy); }
-.chip.hard { border-color: rgba(249,168,212,.35); color: var(--hard); }
-.chip.good { border-color: rgba(52,211,153,.35); color: var(--good); }
-
 h2 {
     margin: 38px 0 14px;
     padding-bottom: 8px;
@@ -173,51 +154,6 @@ ul, ol { margin: 0 0 14px; padding-left: 22px; }
 li { margin-bottom: 5px; }
 strong { color: #f3f7ff; }
 
-/* Callouts */
-.callout {
-    margin: 16px 0 20px;
-    padding: 13px 16px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-    border-left-width: 4px;
-    background: var(--panel-2);
-    font-size: 13.5px;
-}
-.callout .callout-title {
-    font-weight: 700; margin-bottom: 5px; font-size: 13px;
-    display: flex; align-items: center; gap: 6px;
-}
-.callout.important { border-left-color: var(--accent); background: rgba(110, 168, 254, 0.08); }
-.callout.important .callout-title { color: var(--accent); }
-.callout.warn { border-left-color: var(--warn); background: rgba(251, 191, 36, 0.08); }
-.callout.warn .callout-title { color: var(--warn); }
-.callout.tip { border-left-color: var(--good); background: rgba(52, 211, 153, 0.08); }
-.callout.tip .callout-title { color: var(--good); }
-.callout.note { border-left-color: var(--dim); background: rgba(138, 151, 173, 0.08); }
-.callout.note .callout-title { color: #c4d0e3; }
-
-/* Formula Blocks */
-.eq {
-    margin: 14px 0 16px;
-    padding: 12px 16px;
-    background: #0e121a;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    text-align: center;
-    font: 15px/1.6 Cambria, "Times New Roman", Georgia, serif;
-    color: #eef5ff;
-    overflow-x: auto;
-}
-.eq .var { font-style: italic; }
-.eq .vec { font-weight: 700; font-style: italic; }
-.eq .op { font-style: normal; padding: 0 3px; color: var(--easy); }
-.frac {
-    display: inline-flex; flex-direction: column; vertical-align: middle;
-    text-align: center; margin: 0 3px; font-size: 0.92em; line-height: 1.25;
-}
-.frac > span:first-child { border-bottom: 1px solid #9ab0d1; padding: 0 4px 2px; }
-.frac > span:last-child { padding: 2px 4px 0; }
-
 /* Tables */
 .tbl-wrap {
     margin: 14px 0 18px;
@@ -227,7 +163,7 @@ strong { color: #f3f7ff; }
 }
 table {
     width: 100%; border-collapse: collapse;
-    font-size: 13px; line-height: 1.48;
+    font-size: 14px; line-height: 1.55;
 }
 thead th {
     background: #171d29; color: #c4d3ec; font-weight: 600;
@@ -270,37 +206,6 @@ figcaption {
 }
 figcaption .zoom-hint { color: var(--accent); white-space: nowrap; }
 
-/* SVG Flow Diagram Container */
-.flow-box {
-    margin: 16px 0 22px;
-    padding: 16px 14px;
-    background: #0d1119;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow-x: auto;
-}
-.flow-box svg { display: block; width: 100%; min-width: 720px; height: auto; }
-
-/* Lesson Cards */
-.lesson-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 14px 0 18px;
-}
-.lesson-card {
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 13px 15px;
-}
-.lesson-card .l-num {
-    font-size: 11px; font-weight: 700; color: var(--accent);
-    letter-spacing: .04em; text-transform: uppercase; margin-bottom: 3px;
-}
-.lesson-card h4 { margin: 0 0 6px; font-size: 14px; color: #f0f5ff; }
-.lesson-card p { margin: 0; font-size: 13px; color: #c4d0e3; line-height: 1.58; }
-
 /* Lightbox Modal */
 .lightbox {
     position: fixed; inset: 0; z-index: 100;
@@ -328,540 +233,526 @@ footer.doc-foot {
     .toc { position: static; max-height: none; }
 }
 @media (max-width: 680px) {
-    .lesson-grid { grid-template-columns: 1fr; }
+    .topbar { position: static; }
+    .topbar-right { display: none; }
+    .layout { padding: 14px 10px 32px; }
+    article { padding: 18px 15px; }
+    .tbl-wrap th, .tbl-wrap td { font-size: 12px; padding: 6px 5px; }
+    .tbl-wrap td:first-child { min-width: 74px; overflow-wrap: anywhere; }
+    h2, h3 { scroll-margin-top: 12px; }
 }
+article { overflow-wrap: anywhere; }
+.hero h1, h2, h3 { text-wrap: balance; }
+.hero .jump { margin-left: .6em; }
+@media (max-width: 680px) {
+    .tbl-wrap:has(th:nth-child(5))::before {
+        content: '可左右滑动查看整张表';
+        display:block; position:sticky; left:0; padding:5px;
+        color:var(--dim); font-size:12px;
+    }
+}
+article code { font-size: .9em; }
+.hero .byline { margin: 0 0 .7rem; font-size: 13px; color: var(--easy); }
+figure button { display:block; width:100%; padding:0; border:none; cursor:zoom-in; background:var(--panel); }
+figure button:focus-visible { outline: 2px solid var(--accent); outline-offset:-2px; }
+.toc li:nth-child(7) { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+#ch2-2 { scroll-margin-top: 120px; }
+@media (max-width: 980px) {
+    .topbar { position:static; }
+    .toc { grid-row: 2; }
+    .toc-title { margin:0; }
+    .toc li { margin:0; }
+    .toc ul { display:grid; grid-template-columns:1fr 1fr; }
+    .toc li:nth-child(7) { margin:0; padding:0; border:0; }
+}
+@media (min-width: 981px) { .jump { display:none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
 <body>
 
 <header class="topbar">
     <div class="topbar-left">
-        <a class="nav-btn" href="./">← 返回难度浏览器</a>
-        <span class="brand-title">BMS Difficulty 技术白皮书</span>
+        <a class="nav-btn" href="index.html">← 返回难度浏览器</a>
+        <span class="brand-title">算法原理与开发记录</span>
         <span class="ver-pill">V1 → V4.1</span>
     </div>
     <div class="topbar-right">
-        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md" target="_blank" rel="noopener noreferrer">GitHub Markdown 原稿 ↗</a>
+        <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a>
         <a class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">V41W 格式规范 ↗</a>
         <a class="nav-btn secondary" href="models/v41_weights.bin" download="v41_weights.bin">⬇ 下载 V4.1 权重 (2.14 MiB)</a>
     </div>
 </header>
 
 <div class="layout">
-    <nav class="toc" aria-label="文档目录">
-        <div class="toc-title">目录导航</div>
+    <nav class="toc" aria-label="文章目录" id="contents">
+        <div class="toc-title">文章目录</div>
         <ul>
-            <li><a href="#overview">导览：全链路与跨代总表</a></li>
-            <li><a href="#ch1">一、V1/V2 → V3.0 与两次评审</a></li>
-            <li><a class="toc-sub" href="#ch1-1">1.1 38 档统一标尺与 FR-V1/V2</a></li>
-            <li><a class="toc-sub" href="#ch1-2">1.2 v3-foundation 与双流序列</a></li>
-            <li><a class="toc-sub" href="#ch1-4">1.4 独立评审：TOTAL 漏洞</a></li>
-            <li><a class="toc-sub" href="#ch1-5">1.5 极限评审：st12+ 四重饱和</a></li>
-            <li><a href="#ch2">二、V3.1 / V3.2 去饱和改造</a></li>
-            <li><a class="toc-sub" href="#ch2-1">2.1 临界通关能力求解器 s*</a></li>
-            <li><a class="toc-sub" href="#ch2-2">2.2 尺度保持序列架构</a></li>
-            <li><a class="toc-sub" href="#ch2-3">2.3 截断上界外推基准</a></li>
-            <li><a href="#ch3">三、V4.0 → V4.1 物理与实证融合</a></li>
-            <li><a class="toc-sub" href="#ch3-1">3.1 1,147 万条 LR2IR 四灯 IRT</a></li>
-            <li><a class="toc-sub" href="#ch3-2">3.2 血条硬隔离与 #RANK</a></li>
-            <li><a class="toc-sub" href="#ch3-3">3.3 7-bit 掩码 Vibro/Gachi</a></li>
-            <li><a class="toc-sub" href="#ch3-4">3.4 V4.1 全量与盲测验收</a></li>
-            <li><a href="#ch4">四、2.14 MiB 跨端零依赖落地</a></li>
-            <li><a href="#ch5">五、六条普适建模教训</a></li>
-            <li><a href="#ch6">六、已知局限与 V4.2/V5.0 路线</a></li>
+            <li><a href="#overview">如何读 EASY 和 HARD</a></li>
+            <li><a href="#reading">模型怎么看谱</a></li>
+            <li><a href="#ch3">LR2IR 成绩有什么用</a></li>
+            <li><a href="#ch6">哪些谱要留个心眼</a></li>
+            <li><a href="#ch1">最难的谱为什么挤在一起</a></li>
+            <li><a href="#ch5">还想解决哪些问题</a></li>
+            <li><a href="#labels">A · 训练标签和标尺</a></li>
+            <li><a href="#ch2">B · 特征和模型</a></li>
+            <li><a href="#bench">C · 版本成绩怎么比</a></li>
+            <li><a href="#ch4">D · 权重和本地运行</a></li>
         </ul>
     </nav>
-
     <article>
-        <div class="hero">
-            <h1>7K BMS 难度评估模型研发白皮书（V1 → V4.1）</h1>
-            <p class="subtitle">从谱面统计回归到物理约束与 1,147 万条 LR2IR 玩家实证联合建模</p>
-            <div class="meta">
-                <span class="chip">Gemini × Codex (gpt-6.3-astra) 联合撰写</span>
-                <span class="chip easy">EASY v1_dev MAE 0.5125</span>
-                <span class="chip hard">HARD Blind MAE 0.6137 (r=0.994)</span>
-                <span class="chip good">HARD TOTAL≥240 零漂移</span>
-                <span>更新日期：2026-12-15 · MIT 开源</span>
-            </div>
-        </div>
-
-        <div class="callout important">
-            <div class="callout-title">证据分级声明</div>
-            本白皮书由 Gemini（主研发、V4.1 全量训练、反事实验证与跨端部署）与 Codex <code>gpt-6.3-astra</code>（只读代码审计、冻结 OOF 独立复算与方法论审校）联合完成。全文严格区分三类证据：
-            <strong>(1) 冻结文件复算指标</strong>（直接由落盘 OOF CSV、原始分割表与 IRT 汇总表复核）；
-            <strong>(2) 实时验证与端侧测试指标</strong>（由 V4.1 实时反事实脚本与跨平台端到端推理基准测得）；
-            <strong>(3) 代码结构不变量与启发式假设</strong>（明确区分由输入张量硬隔离保证的数学性质，以及有待进一步实证校准的物理近似参数）。
-        </div>
-
-        <!-- 导览 -->
-        <h2 id="overview">导览：全链路研发闭环与跨代演进总览</h2>
-        <p>7K BMS 难度评估的核心挑战在于：模型在<strong>实际推理新谱面时完全没有人类通关成绩</strong>，仅凭一份静态谱面文件（<code>.bms / .bme / .bml</code>），就必须同时预测玩家在 <strong class="ce">EASY 血条（终局回复博弈）</strong> 与 <strong class="ch">HARD 血条（全程容错生存）</strong> 下的真实通关门槛，且不能在 <code>sr1</code>（入门）至 <code>st12+</code> / <code>卍16</code>（超越人类极限）近 <strong>40 级跨度</strong>内发生饱和、标尺断裂或物理倒挂。</p>
-
-        <div class="flow-box" aria-label="V4.1 端到端训练与推理流程图">
-            <svg viewBox="0 0 960 225" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
-                <defs>
-                    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#6ea8fe"/>
-                    </marker>
-                    <marker id="arr-p" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f9a8d4"/>
-                    </marker>
-                    <marker id="arr-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
-                    </marker>
-                </defs>
-                <!-- Row 1: Forward Inference Pipeline -->
-                <rect x="8" y="24" width="128" height="62" rx="8" fill="#161c28" stroke="#3b4963" stroke-width="1.3"/>
-                <text x="72" y="49" fill="#eef4ff" font-size="12.5" font-weight="700" text-anchor="middle">BMS 原文件</text>
-                <text x="72" y="69" fill="#8a97ad" font-size="11" text-anchor="middle">.bms / .bme / .bml</text>
-
-                <line x1="136" y1="55" x2="162" y2="55" stroke="#6ea8fe" stroke-width="1.6" marker-end="url(#arr)"/>
-
-                <rect x="164" y="18" width="174" height="74" rx="8" fill="#161c28" stroke="#45608f" stroke-width="1.3"/>
-                <text x="251" y="42" fill="#cde1ff" font-size="12.5" font-weight="700" text-anchor="middle">LR2 物理特征提取</text>
-                <text x="251" y="60" fill="#8a97ad" font-size="10.5" text-anchor="middle">7-bit 掩码 · 21ms 案密 · #RANK</text>
-                <text x="251" y="76" fill="#7dd3fc" font-size="10.5" text-anchor="middle">s* 二分临界求解 + Soflan/Mine</text>
-
-                <line x1="338" y1="42" x2="374" y2="38" stroke="#f9a8d4" stroke-width="1.6" marker-end="url(#arr-p)"/>
-                <line x1="338" y1="70" x2="374" y2="86" stroke="#6ea8fe" stroke-width="1.6" marker-end="url(#arr)"/>
-
-                <rect x="376" y="10" width="166" height="50" rx="8" fill="#211827" stroke="#f9a8d4" stroke-width="1.3"/>
-                <text x="459" y="31" fill="#f9a8d4" font-size="12" font-weight="700" text-anchor="middle">common 公共张量</text>
-                <text x="459" y="48" fill="#d7b9cc" font-size="10.5" text-anchor="middle">151 / 82 / 55 维（无 TOTAL）</text>
-
-                <rect x="376" y="70" width="166" height="46" rx="8" fill="#132230" stroke="#7dd3fc" stroke-width="1.3"/>
-                <text x="459" y="90" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">easy 独占张量</text>
-                <text x="459" y="106" fill="#9bc2db" font-size="10.5" text-anchor="middle">37 / 6 / 32 维（含回复/血条）</text>
-
-                <!-- Tensor routing into Heads -->
-                <line x1="542" y1="35" x2="584" y2="35" stroke="#f9a8d4" stroke-width="1.6" marker-end="url(#arr-p)"/>
-                <path d="M 542 46 C 562 46, 562 84, 584 84" fill="none" stroke="#6ea8fe" stroke-width="1.5" marker-end="url(#arr)"/>
-                <line x1="542" y1="96" x2="584" y2="96" stroke="#7dd3fc" stroke-width="1.6" marker-end="url(#arr)"/>
-
-                <rect x="586" y="10" width="162" height="50" rx="8" fill="#231624" stroke="#f9a8d4" stroke-width="1.4"/>
-                <text x="667" y="31" fill="#fce7f3" font-size="12" font-weight="700" text-anchor="middle">HARD 预测头（15 模型）</text>
-                <text x="667" y="48" fill="#f9a8d4" font-size="10.5" text-anchor="middle">TOTAL ≥ 240 严格零漂移</text>
-
-                <rect x="586" y="68" width="162" height="50" rx="8" fill="#132333" stroke="#7dd3fc" stroke-width="1.4"/>
-                <text x="667" y="89" fill="#e0f2fe" font-size="12" font-weight="700" text-anchor="middle">EASY 预测头（15 模型）</text>
-                <text x="667" y="106" fill="#7dd3fc" font-size="10.5" text-anchor="middle">Conv + BiEMA + LocalMLP</text>
-
-                <line x1="748" y1="35" x2="788" y2="54" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-g)"/>
-                <line x1="748" y1="93" x2="788" y2="74" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-g)"/>
-
-                <rect x="790" y="24" width="162" height="78" rx="8" fill="#122320" stroke="#34d399" stroke-width="1.4"/>
-                <text x="871" y="47" fill="#a7f3d0" font-size="12" font-weight="700" text-anchor="middle">V41W 2.14 MiB Int8</text>
-                <text x="871" y="65" fill="#9bc2b8" font-size="10.5" text-anchor="middle">Web Worker 离线分析</text>
-                <text x="871" y="82" fill="#9bc2b8" font-size="10.5" text-anchor="middle">Node CLI / 纯 NumPy SDK</text>
-
-                <!-- Row 2: Training-only IRT Supervision -->
-                <rect x="164" y="150" width="224" height="58" rx="8" fill="#191b24" stroke="#fbbf24" stroke-dasharray="5,4" stroke-width="1.3"/>
-                <text x="276" y="173" fill="#fde68a" font-size="12" font-weight="700" text-anchor="middle">1,147 万条原生 LR2IR 历史 PB</text>
-                <text x="276" y="192" fill="#b8a878" font-size="10.5" text-anchor="middle">47,916 玩家 × 12,460 谱面</text>
-
-                <line x1="388" y1="179" x2="430" y2="179" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,3"/>
-
-                <rect x="432" y="150" width="234" height="58" rx="8" fill="#191b24" stroke="#fbbf24" stroke-dasharray="5,4" stroke-width="1.3"/>
-                <text x="549" y="173" fill="#fde68a" font-size="12" font-weight="700" text-anchor="middle">耦合四灯 IRT + 28 节单调校准</text>
-                <text x="549" y="192" fill="#b8a878" font-size="10.5" text-anchor="middle">仅训练期监督（推理零人类数据依赖）</text>
-
-                <path d="M 666 179 L 696 179 L 696 122" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4,3"/>
-                <text x="706" y="160" fill="#fbbf24" font-size="10.5">训练期教师信号</text>
-                <text x="706" y="176" fill="#8a97ad" font-size="10">(EASY 10,875 / HARD 8,550)</text>
-            </svg>
-        </div>
-
-        <h3>跨代同口径核心指标总览</h3>
-        <p>在共同的 <code>FR-V1</code> 历史开发集（<code>n = 4,750</code>，实际 <code>TOTAL</code> 口径）与关键里程碑测试集上，四代模型的完整演进轨迹如下：</p>
-
-        <div class="tbl-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>世代</th>
-                        <th>代表版本</th>
-                        <th class="num">v1_dev (4,750)<br>EASY MAE</th>
-                        <th class="num">R042 (2,866)<br>MAE</th>
-                        <th class="num">blind_test (384)<br>EASY MAE</th>
-                        <th class="num">HARD blind (234)<br>MAE</th>
-                        <th class="num">卍13–16<br>跨档排序</th>
-                        <th>核心突破与遗留瓶颈</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>基准</td>
-                        <td>旧高难 V2 (R042)</td>
-                        <td class="num">—</td>
-                        <td class="num">0.51407</td>
-                        <td class="num">—</td>
-                        <td class="num">—</td>
-                        <td class="num">—</td>
-                        <td>高难强基准，但无法覆盖低密度区间</td>
-                    </tr>
-                    <tr>
-                        <td>1 代</td>
-                        <td>FR-V1</td>
-                        <td class="num">0.56108</td>
-                        <td class="num">0.53916</td>
-                        <td class="num">—</td>
-                        <td class="num">—</td>
-                        <td class="num">—</td>
-                        <td>建立 <code>sr/sl/st</code> 38 档统一坐标；暴露 <code>sl12/st0</code> 拼接断裂 (0.68488)</td>
-                    </tr>
-                    <tr>
-                        <td>1 代</td>
-                        <td>FR-V2</td>
-                        <td class="num">0.55144</td>
-                        <td class="num">0.53016</td>
-                        <td class="num">0.54856</td>
-                        <td class="num">—</td>
-                        <td class="num">81.10%</td>
-                        <td>四相位秒窗 + 332d 核岭 + 学习门控；仍落后旧高难 V2</td>
-                    </tr>
-                    <tr>
-                        <td>2 代</td>
-                        <td><strong>V3.0 FINAL</strong></td>
-                        <td class="num">0.52060</td>
-                        <td class="num hi">0.51111</td>
-                        <td class="num hi">0.48146（首开）</td>
-                        <td class="num">—</td>
-                        <td class="num lo">75.86%</td>
-                        <td>双流序列 + 混合 LN + TOTAL 零倒挂；<strong>st12+ 严重饱和</strong></td>
-                    </tr>
-                    <tr>
-                        <td>3 代</td>
-                        <td><strong>V3.2 FINAL</strong></td>
-                        <td class="num">0.52030</td>
-                        <td class="num">0.51394</td>
-                        <td class="num">0.50377（后验）</td>
-                        <td class="num">—</td>
-                        <td class="num hi">82.90%</td>
-                        <td>临界能力 <em>s*</em> + 尺度保持架构恢复外推；<strong>静态 Vibro 严重虚高</strong></td>
-                    </tr>
-                    <tr>
-                        <td>4 代</td>
-                        <td>V4.0 LR2IR</td>
-                        <td class="num">0.51256</td>
-                        <td class="num">—</td>
-                        <td class="num">—</td>
-                        <td class="num">0.6710</td>
-                        <td class="num">—</td>
-                        <td>1,147 万条 LR2IR 四灯 IRT + HARD 张量隔离 + Vibro 三负荷</td>
-                    </tr>
-                    <tr>
-                        <td><strong>4 代</strong></td>
-                        <td><strong>V4.1 (v4.1.0)</strong></td>
-                        <td class="num hi">0.51252</td>
-                        <td class="num">—</td>
-                        <td class="num">0.50814（后验）</td>
-                        <td class="num hi">0.6137 (r=0.994)</td>
-                        <td class="num">—</td>
-                        <td>连续速度门控 + 21ms 案密 + Soflan/STOP/MINE；2.14 MiB 全端落地</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="callout note">
-            <div class="callout-title">盲测口径说明</div>
-            <code>blind_test</code>（384 张）在 <strong>V3.0 冻结验收时已一次性开箱</strong>，后续 V3.2 与 V4.1 在该集合上的读数应视为<strong>冻结后验回归检查</strong>；而 <code>HARD blind</code>（234 张）系 V4 阶段首次封存的新增零样本 HARD 验证集。
-        </div>
-
-        <!-- 第一章 -->
-        <h2 id="ch1">第一章：V1 / V2 → <code>v3-foundation</code> → V3.0 —— 统一标尺与两次决定性独立评审</h2>
-
-        <h3 id="ch1-1">1.1 从高难专用模型走向 38 档全范围统一坐标</h3>
-        <p>项目早期已有竞争力很强的旧高难模型 V2（<code>R042</code>，2,866 张开发谱折外 MAE <strong>0.51407</strong>，其中 5–12 级为 <strong>0.52003</strong>）。但直接向下扩展训练范围会剧烈改变特征分布与样本权重，反过来拖累高难段精度。为此，Full Range 系列首先建立了贯通三张核心表、共 <strong>38 个连续等级</strong>的统一内部坐标：</p>
-
-        <div class="tbl-wrap">
-            <table>
-                <thead><tr><th>难度表</th><th>原始等级</th><th class="num">内部连续坐标</th><th>定位说明</th></tr></thead>
-                <tbody>
-                    <tr><td>Starlight</td><td><code>sr1–sr12</code></td><td class="num">−25 至 −14</td><td>入门至进阶过渡区</td></tr>
-                    <tr><td>Satellite</td><td><code>sl0–sl12</code></td><td class="num">−13 至 −1</td><td>中高难常规主力区</td></tr>
-                    <tr><td>Stella</td><td><code>st0–st12</code></td><td class="num">0 至 12</td><td>高难至人类极限区；<code>&gt;12</code> 为自然外推区</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <ul>
-            <li><strong>FR-V1（低密度特征扩展 + 固定专家融合）</strong>：秒窗由 69 维扩至 83 维（单支 MAE 由 <code>0.60423</code> 降至 <code>0.58782</code>），输出端用固定线性门控拼接旧 V2，4,750 谱 MAE 达 <code>0.56108</code>，但 <code>sl12/st0</code> 边界 MAE 由 <code>0.64618</code> 恶化至 <strong class="lo">0.68488</strong>——新旧专家在接缝处发生系统性标尺冲突。</li>
-            <li><strong>FR-V2（四相位 + 332d 核岭 + 学习门控）</strong>：开发 MAE 降至 <strong>0.55144</strong>（曲组配对差 <code>−0.00964</code>，95% CI <code>[-0.01312, -0.00629]</code>），但在 <code>R042</code> 上仍为 <code>0.53016</code>，落后旧 V2。这确认了<strong>仅靠输出端门控硬拼多专家无法根治跨范围断裂</strong>。</li>
-        </ul>
-
-        <h3 id="ch1-2">1.2 <code>v3-foundation</code> 与 V3.0 双流序列架构</h3>
-        <p>进入 V3 后，团队先重建了数据与评估底座：使用贴近 LR2 实际行为的解析器 <code>parse_lr2.py</code>（修复扩展进制、长条编码、确定性 <code>#RANDOM</code>、异常 BPM 与空 KEY 音污染）；改变“见 LN 即整谱抛弃”的旧做法，对六表 9,928 张谱面重新分层（<code>pure_rc</code> 5,743 张、<code>mixed_ln</code> 4,120 张、<code>ln_chart</code> 11 张、<code>marathon</code> 54 张，过滤 &lt;50ms 装饰微长条），冻结 <code>dev</code>（7,719 张 / 3,623 曲组）与 <code>blind_test</code>（384 张 / 248 曲组，注意其中 367 张为混合 LN、仅 17 张纯 RC）。</p>
-        <p>在此基础上，V3.0 彻底放弃多专家拼接，用两条互补时序流构建全范围统一模型：<strong>秒窗流（114 维）</strong>度量固定时间内的负荷、体力、血条与持按；<strong>24-Press 事件流（74 维）</strong>度量固定动作数内的速度、左右手交互与局部配置压力。消融轨迹（共同开发集 MAE）显示：<code>A0 (83d) 0.58210</code> → <code>A1 (+血条) 0.58033</code> → <code>A4 (双流融合) 0.56131</code> → <strong><code>A5 (+混合 LN 语料与通道) 0.54213</code></strong>。最终采用 <code>Conv + BiGRU + LocalMLP + GlobalResMLP</code> 四分支五折集成并施加 <code>TOTAL</code> 反事实单调训练。</p>
-
-        <h3 id="ch1-4">1.4 第一次独立评审：揪出折号漂移与 4-phase TOTAL 漏洞</h3>
-        <p>V3.0 开箱盲测前的独立复算评审（<code>REVIEW_FOR_GEMINI.md</code>）暴露了两个极具隐蔽性的方法学陷阱：</p>
-        <ol>
-            <li><strong>共同 MD5 不等于同折号对照</strong>：FR-V2 与 V3 共同 4,750 谱中，有 <strong>732 张折号发生变化</strong>。评审改用 10,000 次曲组配对 Bootstrap 并单列 4,018 张同折号子集复算，确认相对 FR-V2 收益稳健（<code>0.55144 → 0.51832</code>，Satellite 净降 <code>−0.06160</code>），同时客观指出相对旧 V2 在 <code>st0</code> 存在回退（<code>0.48013 → 0.61017</code>）而 <code>st9–12</code> 显著改善（<code>−0.04416</code>）。</li>
-            <li><strong><code>4-phase</code> 对比 <code>phase-0</code> 的 TOTAL 验收漏洞</strong>：早期日志把实际 TOTAL 的四相位平均与标准 TOTAL 的单相位（phase-0）混比，把窗口相位漂移误混入回复效应。修复为两侧严格同相位、同模型后，V3.0 冻结版达成：开发集 TOTAL 倒挂 <strong>0/4,150</strong>（未约束版 80/4,150）、8 点网格倒挂 <strong>0/840</strong>、同输入零差 <strong>0.00e+00</strong>、网格平均响应跨度 <strong>4.35 级</strong>；一次性盲测（<code>n=384</code>）MAE <strong>0.48146</strong>（FR-V2 为 0.54856，95% CI <code>[-0.09730, -0.03663]</code>），±1 级命中率 <strong>90.36%</strong>，三级以上大错 <strong>0 张</strong>。</li>
-        </ol>
-
-        <h3 id="ch1-5">1.5 第二次独立评审：揭露 <code>st12+</code> 严重饱和与四重根因</h3>
-        <p>针对外部超高难表【不放逸】（12,135 张对齐谱面）的第二次独立评审（<code>MANJI_TAIL_REVIEW.md</code>）揭露了常规 MAE 根本看不见的退化：<strong>V3.0 在标签范围内更准，但在 <code>st12+</code> 极限段几乎丧失了分辨能力。</strong></p>
-
-        <div class="tbl-wrap">
-            <table>
-                <thead><tr><th>极限外推诊断指标</th><th class="num">FR-V2</th><th class="num">V3.0 FINAL</th><th>退化诊断</th></tr></thead>
-                <tbody>
-                    <tr><td>卍12 → 卍16 中位数评分跨度</td><td class="num">3.81</td><td class="num lo">1.14</td><td>高端动态范围坍缩 70%</td></tr>
-                    <tr><td>卍13–16 中评分 ≥ 13 谱数</td><td class="num">39 / 94</td><td class="num lo">1 / 94</td><td>严重撞顶压缩</td></tr>
-                    <tr><td>卍14–16 跨档排序正确率</td><td class="num hi">84.33%</td><td class="num lo">68.09%</td><td>极限段大幅失序</td></tr>
-                    <tr><td>卍14–16 同谱 1.10× 加速中位增量</td><td class="num">+0.818</td><td class="num lo">+0.223</td><td>物理速度响应严重钝化</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="callout warn">
-            <div class="callout-title">为何原来的 MAE 反而更好？</div>
-            在 2,743 张未进开发集的卍5–12 谱面上，V3.0 原始 MAE 由 <code>1.12538</code> 降至 <code>1.00637</code>；但将双方预测临时截顶至 <code>12</code> 后变为 <code>1.03748</code> vs <code>0.99462</code>——<strong>约 64% 的表面改善只是强行压低超 12 预测去迎合有界标签</strong>。
-        </div>
-
-        <p>后续 <code>full-range-v3-extrap</code> 专项精确定位了叠加生效的<strong>四重饱和根因</strong>：</p>
-        <ol>
-            <li><strong>全范围标准化 + <code>+5σ</code> 硬截断</strong>：大量低难谱压扁高难特征标准差，卍14–16 核心 15 维中有 <strong>56.9% 的帧</strong>撞顶（<code>max|z|</code> 中位数达 <strong>39.01</strong>，<code>evt_x[24]</code> 截断率 48.7%），且部分已对数维度被重复 <code>log1p</code>。</li>
-            <li><strong>LayerNorm 与 BiGRU 尺度吞噬</strong>：近似满足 LN(<em>ax</em>) ≈ LN(<em>x</em>)（<em>a</em> &gt; 0）的零次齐次归一化叠加 GRU 有界 <code>tanh</code>，保留了配置“形状”却抹去了决定难度的“绝对强度”。</li>
-            <li><strong>虚拟血条能力上限过低</strong>：最高虚拟玩家仅设在 <code>cap = 34.0</code>（仅约 <code>st0</code> 水平，而 <code>st12</code> 需约 <code>61.8</code>），导致卍14–16 有 <strong>72.2%</strong> 出现五档玩家集体触底 2% 血量。</li>
-            <li><strong>有界残差 + <code>y ≤ 12</code> 监督上界</strong>：且强有力的反证表明，仅在推理时把旧权重的截断放宽到 <code>±100</code>，卍14–16 排序正确率反而暴跌至 <strong class="lo">47.01%</strong>——说明信息已在网络与表征内部丢失，必须做全链路重构。</li>
-        </ol>
-
-        <!-- 第二章 -->
-        <h2 id="ch2">第二章：V3.1 / V3.2 —— 去饱和、临界通关能力与截断上界外推基准</h2>
-
-        <h3 id="ch2-1">2.1 将虚拟血条改造成临界通关能力求解器 <em>s*</em></h3>
-        <p>V3.1 将视角从“给定能力剩多少血”反转为<strong>“玩家至少需要多强能力才能达到指定通关条件”</strong>，通过 <strong>18 步二分搜索</strong>（数值区间 <code>[0.5, 400.0]</code>）求解三个互补门槛：</p>
-
-        <div class="eq">
-            <span class="var">s</span>* <span class="op">=</span> inf { <span class="var">s</span> ∈ [0.5, 400.0] : <span class="var">G</span>(<span class="var">s</span>, <span class="var">X</span>, <span class="var">r</span>, RANK) 满足通关条件 }
-        </div>
-
-        <ul>
-            <li><code>s*_easy</code>（终局 ≥ 80% 血量）、<code>s*_tail20</code>（尾段最低 ≥ 80%）、<code>s*_wall</code>（80% 起跑整谱最低 ≥ 50%）；</li>
-            <li>随后将虚拟玩家锁定在 <code>cap = s*_easy</code> 重新跑出<strong>自适应临界血条轨迹</strong>，确保模拟器在 <code>sr1</code> 至 <code>卍16</code> 全跨度都工作在最敏感的临界通关区。</li>
-        </ul>
-
-        <h3 id="ch2-2">2.2 尺度保持型序列架构（Scale-Preserving Design）</h3>
-        <p>全链路解除压缩：以逐维 <code>SEC_LOG_MASK / EVT_LOG_MASK</code> 替代盲目对数、以一阶连续对数软尾 <code>soft_norm_z(knee=4.5, scale=2.5)</code> 替代硬截断、以 <code>sd_floor = 0.65 / 0.15</code> 防方差坍塌、移除关键尺度路径上的 <code>LayerNorm</code>，并用多尺度双向线性递推 <strong><code>FreeBiEMA (τ = 2, 6, 16)</code></strong> 替代饱和 <code>BiGRU</code>（严谨表述为<strong>尺度保持型设计</strong>，而非全网络严格一次齐次）。</p>
-
-        <h3 id="ch2-3">2.3 截断上界外推基准与 V3.2 “去饱和后的新反噬”</h3>
-        <p>由于 <code>st12</code> 以上缺乏连续真值，研究侧设计了可复用的<strong>截断上界外推基准</strong>：人为截断训练集只允许模型看到 <em>y</em> ≤ <em>C</em>（<em>C</em> ∈ {9, 10, 11}），再用隐藏更高级别检验真实外推能力：</p>
-
-        <div class="tbl-wrap">
-            <table>
-                <thead><tr><th>训练上限 <em>C</em></th><th class="num">隐藏外推谱数</th><th>模型</th><th class="num">外推 MAE</th><th class="num">外推偏差</th><th class="num">跨度比（越近 1 越好）</th></tr></thead>
-                <tbody>
-                    <tr><td><code>st9</code></td><td class="num">571</td><td>V3.0 (Conv)</td><td class="num">0.8005</td><td class="num">−0.769</td><td class="num">0.617</td></tr>
-                    <tr><td><code>st9</code></td><td class="num">571</td><td><strong>V3.1 (4-branch)</strong></td><td class="num hi">0.6243</td><td class="num hi">−0.075</td><td class="num hi">1.151</td></tr>
-                    <tr><td><code>st10</code></td><td class="num">327</td><td>V3.0 (Conv)</td><td class="num">0.6914</td><td class="num">−0.659</td><td class="num">0.619</td></tr>
-                    <tr><td><code>st10</code></td><td class="num">327</td><td><strong>V3.1 (4-branch)</strong></td><td class="num hi">0.5431</td><td class="num hi">−0.235</td><td class="num hi">1.010</td></tr>
-                    <tr><td><code>st11</code></td><td class="num">126</td><td>V3.0 (Conv)</td><td class="num">0.6271</td><td class="num">−0.625</td><td class="num">0.553</td></tr>
-                    <tr><td><code>st11</code></td><td class="num">126</td><td><strong>V3.1 (4-branch)</strong></td><td class="num hi">0.5551</td><td class="num hi">−0.438</td><td class="num hi">0.787</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <p>V3.2 冻结版使卍13–16 跨档排序回升至 <strong>82.90%</strong>、卍14/15/16 的 1.10× 加速响应恢复至 <strong>+1.21 / +1.68 / +1.33</strong> 且保持 0/4,150 零倒挂。但解除饱和后，<strong>静态重复高频纵连（Vibro）被按独立按键线性过度计分</strong>：如 <code>人身事故過</code> 达 <code>24.87</code>、DB27 极值达 <code>60.32</code>、連打谱 <code>fragmentation [≡]</code>（实际约 <code>oj3</code>）被判至 <code>9.38</code>。这直接催生了 V4 物理动作分解。</p>
-
-        <!-- 第三章 -->
-        <h2 id="ch3">第三章：V4.0 → V4.1 —— 1,147 万条 LR2IR 实证、血条隔离与动作自由度建模</h2>
-
-        <figure>
-            <img src="docs/assets/fig1_architecture_v41.jpg" alt="图 1：V4.1 端到端双头物理架构与张量隔离全景" data-zoom>
-            <figcaption>
-                <span><strong>图 1</strong>：V4.1 端到端双头物理架构、<code>common / easy</code> 输入张量硬隔离与 30 模型 Per-Row Int8 端侧推理全景。</span>
-                <span class="zoom-hint">点击放大查看</span>
-            </figcaption>
-        </figure>
-
-        <h3 id="ch3-1">3.1 第一项跃迁：1,147 万条原生 LR2IR 耦合四灯 IRT</h3>
-        <p>为攻克“全范围缺乏统一 HARD 监督”的难题，V4 接入原生 LR2IR 历史数据库（剔除作弊与标记账号），提取 <strong>47,916 名玩家 × 12,460 张谱面 = 11,475,064 条原生个人最佳灯（PB）观测</strong>，建立共享玩家能力 <em>θ<sub>p</sub></em> 与谱面四灯阈值 <em>b<sub>ik</sub></em>（EASY / CLEAR / HARD / FC）的耦合四阈值 IRT 模型：</p>
-
-        <div class="eq">
-            <span class="var">P</span>(<span class="var">L<sub>pi</sub></span> ≥ <span class="var">k</span>) <span class="op">=</span> (1 − <span class="var">ε<sub>k</sub></span>) · σ [ <span class="var">a<sub>k</sub></span> (<span class="var">θ<sub>p</sub></span> − <span class="var">b<sub>ik</sub></span>) ]
-        </div>
-
-        <ul>
-            <li>四灯区分度 <em>a<sub>k</sub></em> 拟合为 <strong>3.2153 (EASY)、5.8929 (CLEAR)、6.5397 (HARD)、2.8706 (FC)</strong>，随机留出 5% 观测的记录补全 AUC 为 <strong>0.8986 / 0.9435 / 0.9632</strong>；</li>
-            <li>采用 <strong>28 节分段线性单调映射 <em>g</em>(·)</strong>（锚点覆盖 <code>−21.5</code> 至 <code>10.0</code>）对齐至 Stella 标尺，并按 <code>st0–st10</code> 可靠样本的中位数差 <strong>Δ<sub>H</sub> = median(<em>b<sub>H</sub></em> − <em>b<sub>E</sub></em>) = +0.6681 SD（≈ 3.2 级）</strong> 定义同尺度等效 HARD 评分：</li>
-        </ul>
-
-        <div class="eq">
-            <span class="var">D<sub>E</sub></span> <span class="op">=</span> <span class="var">g</span>(<span class="var">b<sub>E</sub></span>), &nbsp;&nbsp;&nbsp;
-            <span class="var">D<sub>H</sub><sup>equiv</sup></span> <span class="op">=</span> <span class="var">g</span>(<span class="var">b<sub>H</sub></span> − 0.6681), &nbsp;&nbsp;&nbsp;
-            <span class="var">D<sub>H</sub><sup>ability</sup></span> <span class="op">=</span> <span class="var">g</span>(<span class="var">b<sub>H</sub></span>)
-        </div>
-
-        <div class="callout important">
-            <div class="callout-title">如何正确理解 HARD &lt; EASY 与“推理零人类数据依赖”</div>
-            主输出 <code>HARD</code>（即 <em>D<sub>H</sub><sup>equiv</sup></em>）表示<strong>将全站所有谱面放在 HARD 血条维度横向排队并对齐回 Stella 标尺</strong>。因此 <code>the lost dedicated [life normal]</code> 显示 <code>EASY st11.96 / HARD st9.58</code>（<code>H−E = −2.38</code>），并不代表 HARD 比 EASY 更容易过，而是它在 HARD 维度下仅相当于常规 <code>st9.6</code> 的 HARD 门槛。<br>
-            同时，IRT <strong>仅在训练期充当监督教师</strong>（EASY 10,875 谱、HARD 8,550 谱，按反方差权重 0.45² / (0.45² + SE²) 加权）；<strong>上线推理新谱完全不需要任何人类成绩</strong>。
-        </div>
-
-        <h3 id="ch3-2">3.2 第二项跃迁：血条物理硬隔离与 <code>#RANK</code> 毫秒判定窗</h3>
-        <p>依据 LR2 血条机制，<code>easy_pg = 1.2 · TOTAL / N</code>、<code>hard_pg = 0.1</code>、<code>hard_damage = max{ m(TOTAL), q(N) }</code>。当 <strong><code>TOTAL ≥ 240</code></strong> 时 <em>m</em>(TOTAL) ≡ 1，改变 TOTAL 不会改变同谱的 HARD 规则。V4 直接在输入层实施<strong>物理张量硬隔离</strong>：</p>
-
-        <div class="tbl-wrap">
-            <table>
-                <thead><tr><th>V4.1 特征流</th><th class="num"><code>common</code> 公共维度（HARD 唯一输入）</th><th class="num"><code>easy</code> 独占维度（含 TOTAL / EASY 血条）</th><th class="num">EASY 总维度</th></tr></thead>
-                <tbody>
-                    <tr><td>秒窗流 (<code>sec</code>)</td><td class="num ch">151</td><td class="num ce">37</td><td class="num">188</td></tr>
-                    <tr><td>事件流 (<code>evt</code>)</td><td class="num ch">82</td><td class="num ce">6</td><td class="num">88</td></tr>
-                    <tr><td>全局流 (<code>glob</code>)</td><td class="num ch">55</td><td class="num ce">32</td><td class="num">87</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <p>HARD 头物理上彻底看不到 <code>easy</code> 张量，因此结构级严格保证 <code>TOTAL ≥ 240</code> 区间漂移为 <strong>0.00e+00</strong>，杜绝伪相关；同时低 TOTAL（<code>&lt; 240</code>）与短谱惩罚仍经 <code>hard_damage</code> 完整保留（模拟器采用每次失误 8.2% 混合扣血、&lt;30% 血量半减 4.1% 的期望近似）。同时将 <code>#RANK 0..4</code> 映射为真实毫秒半窗（PGREAT <code>8/15/18/21/25 ms</code>，GOOD <code>40/60/100/120/140 ms</code>），并以 <em>m<sub>E</sub></em> = 1 + 0.35(100/GD − 1)、<em>m<sub>H</sub></em> = 1 + 0.55(100/GD − 1) 调节模拟失误率。</p>
-
-        <figure>
-            <img src="docs/assets/fig2_irt_gauge_physics.jpg" alt="图 2：1,147 万条 LR2IR 耦合四灯 IRT、血条物理曲线与 st5+ 剪刀差" data-zoom>
-            <figcaption>
-                <span><strong>图 2</strong>：1,147 万条 LR2IR 耦合四灯 IRT 标尺、EASY/HARD 血条物理曲线与 <code>st5+</code> 正负剪刀差实证。</span>
-                <span class="zoom-hint">点击放大查看</span>
-            </figcaption>
-        </figure>
-
-        <div class="tbl-wrap">
-            <table>
-                <thead><tr><th>典型 <code>st5+</code> 谱面</th><th>物理配置机制</th><th class="num">V4.1 EASY</th><th class="num">V4.1 HARD</th><th class="num">H − E</th></tr></thead>
-                <tbody>
-                    <tr><td><code>the lost dedicated [life normal]</code></td><td>极低回复压死 EASY 终盘 + 均匀地力</td><td class="num ce">st11.96</td><td class="num ch">st9.58</td><td class="num hi">−2.38</td></tr>
-                    <tr><td><code>ouroVoros [LAST BOSS]</code></td><td>高回复 + 中盘瞬时核爆绝杀墙</td><td class="num ce">st8.35</td><td class="num ch">st9.72</td><td class="num lo">+1.37</td></tr>
-                    <tr><td><code>After Burner [わや]</code></td><td>局部高危发狂段 + 充裕回复段</td><td class="num ce">st6.69</td><td class="num ch">st8.24</td><td class="num lo">+1.55</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <h3 id="ch3-3">3.3 第三项跃迁：7-bit 和弦掩码 Vibro / Gachi 分解与 V4.1 特殊谱升级</h3>
-        <p>为区分“手腕固定振动（Vibro）”与“高频换型重押（Gachi）”，V4 将每行按键编为 7-bit 掩码 <em>M<sub>t</sub></em> ∈ [0, 127]，计算重合数 <em>O<sub>t</sub></em> = popcount(<em>M<sub>t</sub></em> ∧ <em>M<sub>t−1</sub></em>)、手型跳变 <em>H<sub>t</sub></em> = popcount(<em>M<sub>t</sub></em> ⊕ <em>M<sub>t−1</sub></em>) 与 Jaccard 相似度 <em>J<sub>t</sub></em>，将原始负荷并行拆分为三条通道：<strong><code>raw</code></strong>（原始物量）、<strong><code>dof</code></strong>（按有效自由度 <em>d</em><sub>eff</sub> = 1.15 + 0.25·max(0, <em>c</em>−4) 折算）、<strong><code>nv</code></strong>（非振动主体负荷），分别送入 <em>s*</em> 与序列网络。</p>
-        <p><strong>V4.1</strong> 进一步新增三项定向补强：<strong>(1) 连续速度门控</strong>（220–280ms 平滑衰减替代硬阈值）；<strong>(2) 21ms PGREAT 案密聚类</strong>（允许微错位不同轨键合并为可案密和弦，严禁同轨合并）；<strong>(3) Soflan / <code>#STOP</code> / <code>#MINE</code> 通道</strong>（局部相对变速、BPM 骤跳、停顿与实键 ±150ms 高危地雷）。</p>
-
-        <figure>
-            <img src="docs/assets/fig3_vibro_gachi_evolution.jpg" alt="图 3：7-bit 和弦掩码 Vibro vs Gachi 分解与 V1 → V4.1 四代演进总览" data-zoom>
-            <figcaption>
-                <span><strong>图 3</strong>：7-bit 和弦掩码 Vibro vs Gachi 动作分解机制与 V1 → V4.1 四代演进总览。</span>
-                <span class="zoom-hint">点击放大查看</span>
-            </figcaption>
-        </figure>
-
-        <h3 id="ch3-4">3.4 V4.0 → V4.1 全面验收结果</h3>
-        <p>最终架构由 <code>FreeConv (0.35) + FreeBiEMA (0.30) + FreeLocalMLP (0.35)</code> 组成，EASY 与 HARD 各 5 折共 <strong>30 份权重</strong>，推理做四相位平均。</p>
-
-        <div class="tbl-wrap">
-            <table>
-                <thead><tr><th>评估维度（冻结 OOF 独立复算 + 盲测）</th><th class="num">样本数 <em>N</em></th><th class="num">V4.0 LR2IR</th><th class="num">V4.1</th><th>关键解读</th></tr></thead>
-                <tbody>
-                    <tr><td>共同 <code>v1_dev</code> EASY MAE</td><td class="num">4,750</td><td class="num">0.51256</td><td class="num hi">0.51252</td><td>常规 EASY 逼近平台期</td></tr>
-                    <tr><td>EASY 表级 <code>dev</code> MAE (<code>ge3</code>)</td><td class="num">7,719</td><td class="num">0.52327 (13)</td><td class="num hi">0.52140 (18)</td><td>均差微降，极值误判略增</td></tr>
-                    <tr><td>EASY 混合监督全量 MAE</td><td class="num">10,875</td><td class="num">0.91013</td><td class="num hi">0.84783</td><td>非表内与特殊谱大幅改善</td></tr>
-                    <tr><td>HARD IRT 全量 MAE (<code>ge3</code>)</td><td class="num">8,550</td><td class="num">0.89746 (370)</td><td class="num hi">0.84669 (301)</td><td>全量 HARD 与大错同步下降</td></tr>
-                    <tr><td><strong>封存 HARD 零样本盲测 MAE</strong></td><td class="num">234</td><td class="num">0.6710</td><td class="num hi">0.6137 (r=0.994)</td><td>中位误差 0.4921，<code>ge3 = 2</code></td></tr>
-                    <tr><td>专项：Gachi（EASY / HARD）</td><td class="num">775 / 848</td><td class="num">1.0155 / 0.6799</td><td class="num hi">1.0124 / 0.6746</td><td>高密重押稳中有升</td></tr>
-                    <tr><td>专项：Vibro（EASY / HARD）</td><td class="num">110 / 85</td><td class="num">2.1154 / 2.0406</td><td class="num">2.1921 / <span class="hi">1.9472</span></td><td>HARD 改善，EASY 小幅回退</td></tr>
-                    <tr><td>专项：癖谱 Kuse（EASY / HARD）</td><td class="num">489 / 531</td><td class="num">4.2329 / 3.1331</td><td class="num hi">3.0678 / 2.5474</td><td>Soflan/STOP/MINE 净收益最大</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <p>实时物理反事实扫描同步验证：<code>TOTAL ≥ 240</code> 区间 HARD 漂移 <strong>0.00e+00</strong>；EASY 四相位 TOTAL 倒挂仅 <code>1/6,408 (0.02%)</code>；<code>#RANK 0..3</code> 严格单调（EASY <code>14.19 &gt; 13.32 &gt; 11.96 &gt; 11.64</code>，HARD <code>12.91 &gt; 11.72 &gt; 9.58 &gt; 8.71</code>）；連打谱 <code>fragmentation [≡]</code> 由 V3.2 的虚高 <code>9.38</code> 回归至合理的 <strong>EASY 5.02 / HARD 4.51</strong>。</p>
-
-        <!-- 第四章 -->
-        <h2 id="ch4">第四章：2.14 MiB 端侧工程落地、量化压缩与开放生态（<code>v4.1.0</code>）</h2>
-        <p>为让社区免装 PyTorch 与 GPU 即可离线使用 V4.1，全部 <strong>30 份模型权重</strong>、逐维均值方差与掩码配置被封装为单文件 <code>V41W</code> 二进制包（<a href="models/v41_weights.bin" download="v41_weights.bin"><code>models/v41_weights.bin</code></a>），采用 <strong>Per-Row Symmetric Int8 量化</strong>，总大小仅 <strong>2,246,820 B（2.14 MiB）</strong>，<code>SHA-256: 7c160642a65b23a8…</code>，相较 PyTorch fp32 量化误差 <code>max|Δ| &lt; 0.01</code>。</p>
-
-        <div class="tbl-wrap">
-            <table>
-                <thead><tr><th>运行端</th><th>实现路径</th><th>依赖条件</th><th>实测耗时</th><th>与 PyTorch GPU fp32 对齐精度</th></tr></thead>
-                <tbody>
-                    <tr><td>浏览器端 Web Worker</td><td><code>src/v41Parser / Features / Model / Worker.js</code></td><td>零依赖纯 ES Module</td><td>亚秒级后台线程</td><td>本地拖拽 <code>.bms/.bme</code> 实时分析，不上传文件</td></tr>
-                    <tr><td>Node.js CLI / SDK</td><td><a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/sdk/js/bms-diff.mjs" target="_blank" rel="noopener noreferrer"><code>sdk/js/bms-diff.mjs</code></a></td><td>零 npm 包（Node 18+）</td><td>0.27–0.55 s/谱</td><td>9 谱端到端 MD5/Notes 9/9，<code>max|ΔE|=0.021, |ΔH|=0.025</code></td></tr>
-                    <tr><td>Python CLI / SDK</td><td><a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/sdk/python/bms_diff.py" target="_blank" rel="noopener noreferrer"><code>sdk/python/bms_diff.py</code></a></td><td>仅需 <code>numpy</code>（免 PyTorch）</td><td>加载 9.6 ms，0.13–0.28 s/谱</td><td>5 谱端到端 <code>max|ΔE|=0.01, |ΔH|=0.01</code></td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <p>全量社区难度表（44 表去重 <strong>41,868 张 7K 谱面</strong>）在 RTX 5070 Ti 上以 <strong>58.1 charts/s</strong> 于 <strong>12 分 07 秒</strong>完成双头批推并发布于本站点；通过 <a href="models/latest.json" target="_blank" rel="noopener noreferrer"><code>models/latest.json</code></a> 托管版本号与 SHA-256，Node 与 Python SDK 均支持 <code>--update</code> 一键校验更新稳定版。</p>
-
-        <!-- 第五章 -->
-        <h2 id="ch5">第五章：六条具有普适性的建模教训</h2>
-        <div class="lesson-grid">
-            <div class="lesson-card">
-                <div class="l-num">Lesson 01</div>
-                <h4>平均误差下降，可能掩盖极限分辨力坍塌</h4>
-                <p>V3.0 在卍5–12 的 MAE 改善中有 64% 来自截顶迎合，代价是卍14–16 排序跌至 68.09%。长尾难度建模必须联合监控范围内误差、截断上界外推、跨档排序、分数跨度与加速响应。</p>
-            </div>
-            <div class="lesson-card">
-                <div class="l-num">Lesson 02</div>
-                <h4>常规归一化会静默删掉任务所需的绝对强度</h4>
-                <p><code>+5σ</code> 截断、重复对数、<code>LayerNorm</code> 与有界 <code>GRU</code> 会把超高负荷压平。难度回归必须显式区分“配置形状路径”与“绝对强度传递路径”。</p>
-            </div>
-            <div class="lesson-card">
-                <div class="l-num">Lesson 03</div>
-                <h4>物理模拟器必须始终工作在临界区</h4>
-                <p>固定能力虚拟玩家在高难段 72.2% 集体死透即失去梯度。改为二分求解临界通关能力 <em>s*</em>，使模拟器在全 40 级跨度内始终保持最大灵敏度。</p>
-            </div>
-            <div class="lesson-card">
-                <div class="l-num">Lesson 04</div>
-                <h4>反事实测试必须同时检查同源零差与响应幅度</h4>
-                <p>混用 4-phase 与 phase-0 会制造虚假单调改善；忽略物理输入也能刷出 0 倒挂。合格测试需同时过同输入零差、单调方向与物理跨度三关。</p>
-            </div>
-            <div class="lesson-card">
-                <div class="l-num">Lesson 05</div>
-                <h4>物量、人体动作自由度与视觉读取必须分账</h4>
-                <p>V3.2 去饱和后对静态 Vibro 给出 24–60 级，证明单一密度指标无法承载全部语义。并行维护 <code>raw / dof / nv</code> 与变速地雷通道才能避免语义过载。</p>
-            </div>
-            <div class="lesson-card">
-                <div class="l-num">Lesson 06</div>
-                <h4>千万级真实玩家数据无法自动消除选择偏差</h4>
-                <p>1,147 万条历史 PB 极大压低随机方差，但挑歌偏好、反复凹灯与超高难无通过样本删失仍系统性存在，必须显式建模删失机制。</p>
-            </div>
-        </div>
-
-        <!-- 第六章 -->
-        <h2 id="ch6">第六章：坦诚的已知局限、适用边界与 V4.2 / V5.0 演进路线</h2>
-
-        <h3>6.1 局限一：<code>vib_frac</code> 对高和弦 Gachi 的 Jaccard 重叠</h3>
-        <p>V4.1 的近似重复判据采用 <code>Jaccard ≥ 0.66</code>，但两个仅差 1–2 个键的 6 键换型和弦共享 5 个键，其相似度 <em>J</em> = 5/7 ≈ <strong>0.714 &gt; 0.66</strong>，会在高和弦重押上误触发振动折扣（如缓存中 <code>アイム・マイヒーロー</code> <code>vib=0.534, chg_jack=0.948</code>，<code>ZundaDON</code> <code>vib=0.303</code> 低估 −1.13，<code>Bendashtainer! [HEARTLESS]</code> <code>vib=0.556</code> HARD 偏低约 1 级）。<strong>V4.2</strong> 计划拆分为 1–2K 纯 Vibro 与 4–7K 和弦纵连，引入按和弦键数的随机重合基线与左右手分治手型变化率。</p>
-
-        <h3>6.2 局限二：<code>st10+</code> HARD 的严重右删失与幸存者偏差</h3>
-        <div class="callout warn">
-            <div class="callout-title">当前 HARD 模型最核心的可信度边界</div>
-            在 <strong>123 张 <code>st10–12</code> 开发谱</strong>中，有 <strong>102 张（82.9%）</strong>因 HARD 通关人数不足 5 人被过滤，仅 <strong>21 张</strong>进入 HARD OOF（<code>st10</code> 17 张、<code>st11</code> 3 张、<code>st12</code> 仅 1 张）。虽然 V4.1 在这 21 张上的 MAE 低至 <strong>0.44783</strong>，但它仅代表“可凑齐 ≥5 人通过的相对友好谱面”，绝不能外推证明其余 102 张超高难 HARD 同样精准；且 28 节校准最高锚点停在 <code>st10</code>。<strong>V4.2</strong> 将引入<strong>单侧右删失下界似然（Right-Censored Lower-Bound Loss）</strong>，用“大量高段玩家尝试却无人通过”的信息约束超高难下界。
-        </div>
-
-        <h3>6.3 局限三：极值癖谱（Kuse）的灾难性低估</h3>
-        <p>冻结 HARD OOF 中仍残留四类难以由常规物理负荷表达的极值残差：<code>TEST YOUR LUCK (slot machine)</code>（−18.14，<code>#RANDOM</code> 轮盘）、<code>けーねのおとげーきょうしつ</code>（−16.33，问答/视觉欺骗）、<code>[!!DATAERROR!!]</code>（−14.83，伪谱停顿陷阱）、<code>Brain Surviving Magic 2</code>（−14.33，背板记忆）。后续将按机制归类并在产品层提供显式的<strong>低置信度 / 超域癖谱告警（OOD Flag）</strong>。</p>
-
-        <h3>6.4 工程严密性闭环与 V4.2 → V5.0 演进路线</h3>
-        <p>此外，代码审计发现 <code>split.csv</code> 为兼容历史 R042 保留了 1 个跨折曲组（4 张开发谱），V4.2 将恢复 <code>TrainGroups ∩ ValidationGroups = ∅</code> 运行时断言、封存全新独立曲组盲测集，并将物理不变量与 Python/JS 跨端一致性纳入每次发版的自动化冻结报告。</p>
-
-        <div class="tbl-wrap">
-            <table>
-                <thead><tr><th>优先级</th><th>目标版本</th><th>核心任务</th><th>主要验收目标</th></tr></thead>
-                <tbody>
-                    <tr><td><strong>P0</strong></td><td>V4.2</td><td><code>st10+</code> HARD 右删失下界监督与覆盖率审计</td><td>消除幸存者偏差，报告全量覆盖率与条件 MAE</td></tr>
-                    <tr><td><strong>P0</strong></td><td>V4.2</td><td>高和弦 Gachi vs 纯 Vibro 分离与左右手门控修正</td><td>消除 5–7K 重押误折扣，保持連打表精度</td></tr>
-                    <tr><td><strong>P0</strong></td><td>V4.2</td><td>曲组零泄漏断言 + 冻结验收 JSON + 跨端 CI 对齐</td><td>每次发版自动产出带哈希的可复核全量报告</td></tr>
-                    <tr><td><strong>P1</strong></td><td>V4.2</td><td>极值癖谱归类、解析审计与 OOD 置信度告警</td><td>降低非物理陷阱误判，诚实标明适用边界</td></tr>
-                    <tr><td><strong>P1</strong></td><td>V4.2</td><td>封存全新独立曲组盲测集（EASY / HARD / 纯 RC）</td><td>建立下一代严格一次性盲测基准</td></tr>
-                    <tr><td><strong>P2</strong></td><td>V5.0</td><td><strong>多维玩家能力向量 IRT</strong> + 谱面端到端似然联合训练</td><td>区分乱打/纵连/体力/长条/读取能力，消除两阶段信息损失</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="eq">
-            V5.0 多维能力向量愿景：&nbsp;
-            <span class="var">P</span>(<span class="var">L<sub>pi</sub></span> ≥ <span class="var">k</span>) <span class="op">=</span>
-            (1 − <span class="var">ε<sub>k</sub></span>) · σ [ <span class="var">a<sub>k</sub></span> (<span class="vec">w</span><sub><em>i</em></sub><sup>⊤</sup> <span class="vec">θ</span><sub><em>p</em></sub> − <span class="var">b<sub>ik</sub></span>) ]
-        </div>
-
+        <header class="hero">
+            <p class="byline">7K BMS · V1 到 V4.1 · 2026 年 12 月 15 日 <a class="jump" href="#contents">文章目录 ↓</a></p>
+            <h1>BMS 难度怎么算？从同一张谱的两种灯说起</h1>
+        </header>
+
+<p>在难度浏览器里搜一下 <code>the lost dedicated [life normal]</code>。这张 st12 的谱，模型给了 <strong>EASY st11.96，HARD st9.58</strong>。</p>
+<p>差了两级多。那我该直接去打 HARD 吗？</p>
+<p>先别急着换槽。再看一张 <code>ouroVoros [LAST BOSS]</code>，这回 HARD 的数字反而大了。把几张谱摆在一起，就能看出这两列各有什么用。</p>
+<div aria-label="三张谱的 EASY 和 HARD 对比" class="tbl-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">谱面</th>
+<th class="num ce" scope="col">EASY</th>
+<th class="num ch" scope="col">HARD</th>
+<th class="num" scope="col">H−E</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the lost dedicated [life normal]</td>
+<td class="num ce">st11.96</td>
+<td class="num ch">st9.58</td>
+<td class="num">−2.38</td>
+</tr>
+<tr>
+<td>ouroVoros [LAST BOSS]</td>
+<td class="num ce">st8.35</td>
+<td class="num ch">st9.72</td>
+<td class="num">+1.37</td>
+</tr>
+<tr>
+<td>After Burner [わや]</td>
+<td class="num ce">st6.69</td>
+<td class="num ch">st8.24</td>
+<td class="num">+1.55</td>
+</tr>
+</tbody>
+</table></div>
+<p>这是 7K 模型 V4.1 的预测。下面先聊怎么用这两列选曲，再讲模型怎么读谱、在哪里翻过车。想看训练数据、公式和各版成绩，可以直接翻到文末的技术附录。</p>
+<h2 id="overview">想点什么灯，就先看哪一列</h2>
+<p>冲绿灯（EASY）时，把这三张谱按 EASY 排一遍，<code>the lost dedicated</code> 比 <code>ouroVoros</code> 高了 3.61 级。想收白灯（HARD），按 HARD 再排一次，两张只差 0.14 级，顺序还反了。这个差距小到可以先当同一档，挑自己更擅长的配置就好。</p>
+<p><strong>EASY 跟其他谱的 EASY 比，HARD 跟其他谱的 HARD 比。</strong> 两列都借用了 sr、sl、st 的刻度。HARD st9.58 的意思是，拿它去和其他谱比白灯门槛，大约在 st9 到 st10 之间。要拿下这个白灯，通常得比能拿下 st9 到 st10 绿灯时再强一截。</p>
+<p><code>H−E</code> 适合用来找偏科谱。负得多，说明和同一 EASY 档的其他谱相比，它的白灯门槛可能偏低。正得多，冲白前就值得看看中盘有没有一段容易直接关门的配置。<strong>差值不能告诉你换槽后通关率会涨多少。</strong></p>
+<h3 id="gauges">同样漏一串，掉在哪里很重要</h3>
+<p>EASY 看结尾能不能回到 80%。中盘掉到 2%，后面还有机会回。HARD 从头到尾都不能空槽，最凶的几秒可能就决定了整局。</p>
+<p>再看开头两张谱的 <code>#TOTAL</code> 和物量。把 TOTAL 除以物量，可以粗看每个音符能回多少血。</p>
+<div aria-label="同样漏一串，掉在哪里很重要" class="tbl-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">谱面</th>
+<th class="num" scope="col">TOTAL</th>
+<th class="num" scope="col">物量</th>
+<th class="num" scope="col">TOTAL / 物量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the lost dedicated</td>
+<td class="num">321</td>
+<td class="num">4,271</td>
+<td class="num">0.075</td>
+</tr>
+<tr>
+<td>ouroVoros</td>
+<td class="num">720</td>
+<td class="num">2,760</td>
+<td class="num">0.261</td>
+</tr>
+</tbody>
+</table></div>
+<p>在模型采用的 LR2 规则里，EASY 打出一个 PGREAT 的回复量约为最后一列的 1.2 倍。假设这一段全打 PGREAT，想从 2% 回到 80%，前一张大约要打 <strong>865 个</strong>，后一张约 <strong>250 个</strong>。如果离结尾只剩 400 个音，你就能想象这两张谱的差别。</p>
+<p>HARD 的回复另算。这两张谱的 TOTAL 都超过 240，继续往上调 TOTAL 也不会让模型里的 HARD 回得更快。<code>ouroVoros</code> 中盘如果直接掉光，后面再长的回复段也用不上了。</p>
+<h2 id="reading">模型读一张谱时在看什么？</h2>
+<h3 id="ch1-2">一秒钟和 24 次按键</h3>
+<p>全曲平均密度一样的两张谱，一张可能从头到尾都在忙，另一张可能前面在休息，最后十秒突然塞满。只看总物量和时长，很容易把它们排在一起。</p>
+<p>所以模型把同一张谱看两遍。</p>
+<ul>
+<li><strong>按秒看</strong>，这一秒左右手各有多忙？这种密度持续了多久？前面刚打完一波，后面有没有喘气的地方？</li>
+<li><strong>按键看</strong>，连续 24 个按键花了多久？哪些键反复出现？刚才的和弦换了几根手指？</li>
+</ul>
+<p>如果一波小发狂正好跨过整秒边界，切成两半后看起来可能都不算密。模型会把秒窗起点分别错开 0、0.25、0.5、0.75 秒，最后取四次预测的平均。</p>
+<h3 id="ch2-1">从“还剩多少血”到“多强才能过”</h3>
+<p>早期做法是给几个不同水平的虚拟玩家跑一遍血条。遇到特别难的谱，最强的那个也早早掉到 2%。再往谱里加音，结果还是 2%。</p>
+<p>后来我们把问题倒过来问。先给虚拟玩家一个能力值，跑完看看能不能过。能过就往下调，过不了就往上调，反复试到刚好卡线。拿这条临界血量曲线去看尾杀和中盘掉血，就能看出两张“全员 2%”的谱到底差在哪里。</p>
+<h3 id="ch3-3">四个键一起按，手型换不换？</h3>
+<p>试着在桌上按下面两段。两边都是八排四押，间隔相同，每边 32 个音。左边手型可以固定，右边每一排都要换掉两个键。</p>
+<figure><button aria-label="放大图片 · 两段七键示意。左侧始终按 1357，右侧在 1357、1256、2346、4567 之间换型。两边的物量和节奏相同。" type="button"><img alt="两段七键示意。左侧始终按 1357，右侧在 1357、1256、2346、4567 之间换型。两边的物量和节奏相同。" data-zoom="" loading="lazy" src="docs/assets/chord-patterns.svg"/></button><figcaption>示意谱 · 从红色判定线往上读，两边节奏相同。<span class="zoom-hint">点击放大</span></figcaption></figure>
+<p>固定手型的高速重复，有些玩家会用手腕振动来打，常叫 <strong>Vibro</strong>。需要不断换型、实打的重押常被叫作 <strong>Gachi</strong>。同一段配置，换个人也可能换一种打法。</p>
+<p>V3.2 一度把连打谱 <code>fragmentation [≡]</code> 估到 st9.38。V4.1 同时保留原始密度、考虑振动后的动作负荷，以及去掉估计振动成分后的负荷。这张谱现在给出 EASY st5.02，LR2IR 成绩换算的参考值是 st4.79。单看这张谱，两个数字接近了。把测试里的振动谱放回去一起算，EASY 平均仍差两级多。</p>
+<p>微错位也会改变手感。V4.1 会尝试把 21 毫秒以内、落在不同轨道上的音当成一排可以同时按的和弦（あんみつ）来分析。同一个键连着出现两次，仍然要按两次。这里的 21 毫秒目前固定，没跟着判定难度变化。</p>
+<h2 id="ch3">新差分没人打过，为什么也能出分？</h2>
+<p>训练时有两种参考。一种是难度表，告诉模型社区把谱定在了哪一档。另一种是 LR2IR 上玩家留下的最高灯。</p>
+<p>只看通关率会遇到一个麻烦。假设一张谱只有十个高手去打，九个人点了白灯。另一张有几百个刚上手的玩家去试，只有一半人点白。单凭这两个比例，很难说哪张更难。</p>
+<p>我们用同一批玩家在不同谱上的灯，把玩家实力和谱面门槛一起估出来。这个方法叫项目反应理论（IRT）。它会参考 EASY、CLEAR、HARD 和 FULLCOMBO 四种灯。历史最高灯里看不出一个人凹了多少把，也不知道他为什么挑这张谱，所以估出来的门槛仍有偏差。</p>
+<p>这些记录用在训练阶段。<strong>把自己的差分拖进网页时，浏览器只需要谱面文件和模型权重。</strong> 你可以先测一个版本，再只改结尾几小节，把两个文件一起拖进去比较。留意两列各自变了多少，通常比纠结单次预测的小数点后两位更有用。</p>
+<h2 id="ch6">这些分数能信到哪一步？</h2>
+<p>在 7,719 张有表级的开发谱上，V4.1 的 EASY 折外预测平均差约 <strong>0.52 级</strong>。也有 18 张差了至少 3 级。平均差半级，单张谱照样可能看走眼。</p>
+<p>HARD 的参考来自玩家灯。留出的 234 张有足够记录的谱，平均差约 <strong>0.61 级</strong>。两边的参考来源和样本不同，不能拿这两个数字直接比较哪种灯估得更准。</p>
+<p>遇到下面几类谱，我会先看谱面和成绩分布，再决定要不要信这个分。</p>
+<ul>
+<li><strong>从 st10 开始冲白。</strong> 在开发集的 123 张 st10–12 Stella 谱里，102 张连 5 个 HARD 通关者都凑不齐。剩下能算误差的 21 张，恰好是比较有人打得过的那批。st12 只剩 1 张。</li>
+<li><strong>五六键重押。</strong> 两排六押各自只空一个键。哪怕空的位置变了，还是有五个键重合。模型有时会把这种换型当成可以振动的重复，给出偏低的分数。</li>
+<li><strong>背板、问答、抽签和特殊变速。</strong> 模型能数停顿和地雷，却不知道你有没有背过答案。<code>TEST YOUR LUCK (slot machine)</code> 的 HARD 折外预测就比成绩推算值低了约 18 级。</li>
+<li><strong>长条、皿和个人差很大的配置。</strong> 目前的主标尺围绕 7K 键盘谱建立。少量 LN 会进入分析，长条占主导的谱和皿特化谱要另看。谱库收录一张谱，也不代表这一类已经有足够的独立验证。</li>
+</ul>
+<h2 id="ch1">开发记录里最有意思的一次翻车</h2>
+<p>最早的 V2 只在高难谱上做得比较好。后来要让它从 sr1 一直算到 st12，我们试过给低难谱单独训练一个模型，再把两边的分数拼起来。结果 sl12 和 st0 明明只隔一级，拼接处的误差却大了。Full Range V2 改成让模型学习怎么混合两边的分数。到 V3，我们开始用同一套秒窗和按键特征来学整个范围。</p>
+<h3 id="ch1-5">平均误差降了，怎么最难的谱都快一样了？</h3>
+<p>V3.0 的 EASY 测试成绩当时很好看。在 384 张留出谱上，平均误差从 Full Range V2 的 0.549 降到了 0.481。再打开不放逸的高难目录，却发现卍13 到卍16 一共 94 张谱，只有 <strong>1 张</strong> 的预测达到 st13。旧版有 39 张。</p>
+<p>除了看分数能拉开多远，我们还检查了相邻档和跨档的顺序。</p>
+<div aria-label="平均误差降了，怎么最难的谱都快一样了？" class="tbl-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">检查</th>
+<th class="num" scope="col">Full Range V2</th>
+<th class="num" scope="col">V3.0</th>
+<th class="num" scope="col">V3.2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>卍13–16 跨档排序正确率</td>
+<td class="num">81.10%</td>
+<td class="num">75.86%</td>
+<td class="num">82.90%</td>
+</tr>
+<tr>
+<td>卍14–16 跨档排序正确率</td>
+<td class="num">84.33%</td>
+<td class="num">68.09%</td>
+<td class="num">78.06%</td>
+</tr>
+<tr>
+<td>卍14 目录预测中位数</td>
+<td class="num">13.52</td>
+<td class="num">12.37</td>
+<td class="num">13.80</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一行和第二行问的是，从不同档各拿一张，模型能不能把高档的那张排在上面。保留 <code>−</code> 和 <code>+</code> 的先后顺序，隔離等特殊目录另看。不放逸在这里用来观察趋势，卍14 并不天然等于 st14。</p>
+<p>为什么常规测试没发现？那批谱最高只标到 st12。对卍5–12 的 2,743 张开发集外谱面，如果临时把两版的预测都压到最高 12，V3.0 的平均误差优势就从 0.119 缩到 0.043。约 64% 的差距来自两版超过 12 的那部分。这能解释统计怎么变好，却分不清哪些高分确实该降。</p>
+<h3 id="speed">把谱加速一成，再试一次</h3>
+<p>把卍14–16 的 31 张无有效 LN 的谱加速到 1.10 倍，键型和 TOTAL 都不动。旧版高难分支的预测中位增量是 +0.818 级，V3.0 只涨了 0.223 级。方向都对，反应却差了很多。</p>
+<p>换上临界血条、调整特征缩放和时序网络后，V3.2 在卍14、卍15、卍16 各档的中位增量分别回到 +1.21、+1.68、+1.33 级。接着又出了另一个问题，<code>人身事故過</code> 被打到了 24.87。前面讲的固定手型振动，就是从这批离谱的高分开始查的。</p>
+<p>这里的修复数据属于 <strong>V3.2</strong>。V4.1 加入了新的振动处理，不能直接沿用上一版的排序成绩。</p>
+<h2 id="ch5">接下来想弄清楚的事</h2>
+<p>最想补的是那些只有零到四个人点白的高难谱。如果很多高手都试过却几乎没人过，至少能对难度的下限做些判断。如果压根没人试，信息就少得多。这两种情况得分开。</p>
+<p>另一个问题是个人差。一个擅长乱打但怕纵连的人，和一个刚好相反的人，可能都常打 st5。将来如果能把玩家能力拆成几项，也许就能解释为什么同一张谱在两个人眼里差了好几级。V4.1 目前给的仍是全体玩家共用的参考分。</p>
+<h2 id="labels">技术附录 A · 训练标签和两种难度</h2>
+<h3 id="ch1-1">sr、sl、st 怎么接起来</h3>
+<p>模型内部用一条连续数轴。Starlight 的 sr1–12 对应 −25 到 −14，Satellite 的 sl0–12 对应 −13 到 −1，Stella 的 st0–12 对应 0 到 12。sl12 到 st0 只差一级。超过 st12 仍会出分，但可靠表级参考到这里就结束了。</p>
+<p>开发集有 7,719 张谱、3,623 个曲组，包括 4,959 张纯 RC 和 2,760 张混合 LN。解析时忽略不足 50 毫秒的微长条。有效 LN 比例达到 15% 或持按覆盖率达到 45% 的谱单独标记，时长达到 1,200 秒的马拉松谱也单列。这里说的是建模样本划分，网页上能查到的谱更多。</p>
+<h3 id="ch3-1">成绩怎样换算成等级</h3>
+<p>LR2IR 归档筛选后有 47,916 名玩家、12,460 张谱，共 11,475,064 条个人最佳灯记录。对玩家 p、谱面 i 和灯种 k，估计达到该灯或更高灯的概率。</p>
+<p><code>P(Lₚᵢ ≥ k) = (1 − εₖ) × sigmoid[aₖ(θₚ − bᵢₖ)]</code></p>
+<p>θ 是玩家能力，b 是这首谱对应的门槛，a 控制曲线的陡峭程度，ε 留出少量达不到目标灯的概率。四种灯共享玩家能力，通过软约束关联同谱各灯的门槛差。EASY、CLEAR、HARD、FC 拟合出的 a 分别是 3.2153、5.8929、6.5397、2.8706。</p>
+<p>随机遮住 5% 的记录，EASY、HARD、FC 的 AUC 分别为 0.8986、0.9435、0.9632。这项测试检查的是补全已有玩家和谱面之间的缺失记录。要知道模型能否看懂新谱，还要把整张谱留出来测试。</p>
+<p>用开发集的 EASY 表级拟合 28 个节点的单调分段线性函数 g。锚点从 −21.5 到 10，超出两端分别按斜率 9.7556 和 4.6393 外推。可靠的 st0–10 样本上，HARD 与 EASY 的门槛差中位数是 0.6681 个能力标准差，大致相当于 3.2 级。映射有弯折，不能给每张谱固定加减 3.2 级。</p>
+<div aria-label="成绩怎样换算成等级" class="tbl-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">要回答的问题</th>
+<th scope="col">计算方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EASY 在哪一档？</td>
+<td><code>g(b_E)</code></td>
+</tr>
+<tr>
+<td>按 EASY 的能力刻度，拿到白灯需要多强？</td>
+<td><code>g(b_H)</code></td>
+</tr>
+<tr>
+<td>这张谱的白灯和其他白灯相比排在哪？网页 HARD 列用这一项</td>
+<td><code>g(b_H − 0.6681)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>EASY 在表级之外补入可靠的 IRT 估计，训练样本共 10,875 张。HARD 要求达到 HARD 和未达到 HARD 的人数各至少 5 人，估计标准误 SE 不超过 0.95，共 8,550 张。来自 IRT 的样本按 <code>0.45² / (0.45² + SE²)</code> 加权，估计越不稳定，权重越低。</p>
+<figure><button aria-label="放大图片 · 从玩家最高灯到两种血条的难度刻度" type="button"><img alt="从玩家最高灯到两种血条的难度刻度" data-zoom="" loading="lazy" src="docs/assets/fig2_irt_gauge_physics.jpg"/></button><figcaption>从玩家最高灯到两种血条的难度刻度<span class="zoom-hint">点击放大</span></figcaption></figure>
+<h2 id="ch2">技术附录 B · 从音符到分数</h2>
+<h3 id="ch3-2">临界血条和判定</h3>
+<p>V3.1 引入三种临界能力。求解器在 0.5 到 400 之间做 18 步二分，寻找刚好满足条件的最低能力 s*。三项条件分别是终盘血量至少 80%、最后 20 秒最低血量至少 80%、从 80% 起跑且全曲最低血量至少 50%。后两项是检测尾杀和中盘难点的辅助条件。模型还会按第一项算出的能力重跑血量轨迹，并保留七档固定能力作比较。</p>
+<p>在 V4.1 里，EASY 的 PGREAT 回复按 <code>1.2 × TOTAL / N</code> 算，HARD 为 0.1，N 是物量。HARD 的伤害倍率取低 TOTAL 修正和短谱修正中的较大值。TOTAL 达到 240 后，前一项保持为 1。模型只把 HARD 实际用到的伤害倍率放在公共输入里，原始回复率和 EASY 血条走另一组输入。固定谱面把 TOTAL 从 240 调到 500 或 900，HARD 输出应保持不变。</p>
+<p>HARD 模拟器把混合失误的期望扣血近似为 8.2%，低于 30% 血量时取 4.1%。<code>#RANK</code> 0–4 的 PGREAT 半窗按 8、15、18、21、25 毫秒处理，GOOD 半窗 GD 取 40、60、100、120、140 毫秒。失误率修正的基本形式是 <code>1 + c × (100 / GD − 1)</code>，EASY 的 c 为 0.35，HARD 为 0.55。扣血近似和敏感系数都是建模假设，仍需用不同判定的玩家数据检验。</p>
+<h3 id="masks">七个键怎样表示手型</h3>
+<p>用七位二进制表示一排按下的键。相邻两排 A、B 的交集大小是重复键数，对称差大小是变化键数。相似度取 <code>J = 交集键数 / 并集键数</code>。近似重复判据用到 <code>J ≥ 0.66</code>，另看连续性、节奏稳定度和隔排重复。两排不同的六押也能达到 5/7 ≈ 0.714，这就是高和弦容易被误判的原因。</p>
+<p>设相邻排间隔 Δt 以秒计，速度权重是 <code>clip((0.28 − Δt) / 0.06, 0, 1)</code>。间隔不超过 220 毫秒给足权重，到 280 毫秒逐渐降至零。把综合振动权重记作 w，和弦键数记作 c，有效自由度取 <code>d = 1.15 + 0.25 × max(0, c − 4)</code>。三路负荷分别是</p>
+<ul>
+<li>原始负荷 <code>L_raw</code>。</li>
+<li>按动作折算的 <code>L_dof = L_raw × [1 − w + w × min(1, d / c)]</code>。</li>
+<li>去掉估计振动成分的 <code>L_nv = L_raw × (1 − w)</code>。</li>
+</ul>
+<p>V4.1 还记录变速（Soflan）、<code>#STOP</code>、<code>#MINE</code>，包括实键前后 150 毫秒内的地雷。这些统计能提示读谱风险，但没有重建玩家实际看到的画面。</p>
+<figure><button aria-label="放大图片 · 固定手型重复和换型重押的特征分解" type="button"><img alt="固定手型重复和换型重押的特征分解" data-zoom="" loading="lazy" src="docs/assets/fig3_vibro_gachi_evolution.jpg"/></button><figcaption>固定手型重复和换型重押的特征分解<span class="zoom-hint">点击放大</span></figcaption></figure>
+<h3 id="ensemble">三个分支怎么合起来</h3>
+<div aria-label="三个分支怎么合起来" class="tbl-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">输入</th>
+<th class="num" scope="col">秒窗</th>
+<th class="num" scope="col">事件窗</th>
+<th class="num" scope="col">全局</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>公共特征，也是 HARD 的全部输入</td>
+<td class="num">151</td>
+<td class="num">82</td>
+<td class="num">55</td>
+</tr>
+<tr>
+<td>EASY 额外特征</td>
+<td class="num">37</td>
+<td class="num">6</td>
+<td class="num">32</td>
+</tr>
+<tr>
+<td>EASY 合计</td>
+<td class="num">188</td>
+<td class="num">88</td>
+<td class="num">87</td>
+</tr>
+</tbody>
+</table></div>
+<p>秒窗和事件窗各自编码，再与全局特征合并。两个灯种分别训练 FreeConv、FreeBiEMA、FreeLocalMLP，按 35%、30%、35% 混合。每个分支有五折权重，两个灯种一共 30 份，推理时做四相位平均。</p>
+<figure><button aria-label="放大图片 · V4.1 的特征、EASY 和 HARD 输入以及推理流程" type="button"><img alt="V4.1 的特征、EASY 和 HARD 输入以及推理流程" data-zoom="" loading="lazy" src="docs/assets/fig1_architecture_v41.jpg"/></button><figcaption>V4.1 的特征、EASY 和 HARD 输入以及推理流程<span class="zoom-hint">点击放大</span></figcaption></figure>
+<h2 id="bench">技术附录 C · 各版成绩怎样比较</h2>
+<h3 id="ch1-4">先看同一批谱</h3>
+<p>MAE 是预测连续分与参考等级之间绝对差的平均值，越小越好。折外预测（OOF）用训练时没见过该验证折的模型来打分。下表中的共同开发集有 4,750 张，R042 是早期 2,866 张高难基准。空白项用横线标出。</p>
+<div aria-label="先看同一批谱" class="tbl-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">版本</th>
+<th class="num" scope="col">共同开发集 EASY</th>
+<th class="num" scope="col">R042</th>
+<th class="num" scope="col">EASY 留出 384 张</th>
+<th class="num" scope="col">HARD 留出 234 张</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>旧高难 V2</td>
+<td class="num">—</td>
+<td class="num">0.51407</td>
+<td class="num">—</td>
+<td class="num">—</td>
+</tr>
+<tr>
+<td>Full Range V1</td>
+<td class="num">0.56108</td>
+<td class="num">0.53916</td>
+<td class="num">—</td>
+<td class="num">—</td>
+</tr>
+<tr>
+<td>Full Range V2</td>
+<td class="num">0.55144</td>
+<td class="num">0.53016</td>
+<td class="num">0.54856</td>
+<td class="num">—</td>
+</tr>
+<tr>
+<td>V3.0 FINAL</td>
+<td class="num">0.52060</td>
+<td class="num">0.51111</td>
+<td class="num">0.48146</td>
+<td class="num">—</td>
+</tr>
+<tr>
+<td>V3.2 FINAL</td>
+<td class="num">0.52030</td>
+<td class="num">0.51610</td>
+<td class="num">0.50377</td>
+<td class="num">—</td>
+</tr>
+<tr>
+<td>V4.0</td>
+<td class="num">0.51256</td>
+<td class="num">—</td>
+<td class="num">—</td>
+<td class="num">0.6710</td>
+</tr>
+<tr>
+<td>V4.1</td>
+<td class="num">0.51252</td>
+<td class="num">—</td>
+<td class="num">0.50814</td>
+<td class="num">0.6137</td>
+</tr>
+</tbody>
+</table></div>
+<p>V3.2 的 R042 列用四分支结果，另一个三分支组合是 0.51394。版本差异小到万分位时，不宜仅凭这一列判胜负。</p>
+<ul>
+<li><strong>同谱不一定同折。</strong> Full Range V2 与 V3 的共同谱中，732 张换过折号。早期 V3 四分支候选在其余 4,018 张上为 0.51594，FR-V2 为 0.54717。历史划分还保留了一个跨折曲组，涉及 4 张开发谱。V3.0 训练显式排除了验证曲组，后续版本仍需补回这项检查。</li>
+<li><strong>EASY 留出集只在 V3.0 首次使用。</strong> 384 张里有 367 张混合 LN，纯 RC 只有 17 张。V3.0 对 FR-V2 的 MAE 差值按曲组重采样得到 95% 区间 [−0.09730, −0.03663]。V3.2、V4.1 再看这批谱只能算回归检查。</li>
+<li><strong>HARD 留出的是谱面预测任务。</strong> V4 阶段的 234 张用于检验从谱面预测 HARD 的能力。估算参考门槛的 IRT 用过全量历史记录。下一轮还要为 IRT 单独留出数据，才能检验整条训练流程。</li>
+</ul>
+<p>早期 V3 的两次对照也值得保留。只用 83 维秒窗时，共同开发集的 MAE 为 0.58210。加入模拟血条后是 0.58033，再加入 24 次按键的事件窗降到 0.56131。最后把混合 LN 样本和相关特征一起加进来，降到 0.54213。最后一步同时改了训练数据和输入，无法单独算出两者各自的贡献。</p>
+<h3 id="ch2-3"><span id="ch2-2"></span>隐藏最高几档，检查模型会不会往上推</h3>
+<p>V3.0 的高难输入会碰到标准化后的 5 倍标准差上限，一些维度还取了两次对数。在卍14–16 的诊断里，核心特征有 56.9% 的帧碰到截断，固定血条也经常集体触底。只在推理时把上限放宽到 100，排序正确率反而跌到 47.01%。</p>
+<p>V3.1 和 V3.2 改为逐维选择哪些量取对数，给标准差设置 0.65 / 0.15 的下限，标准分绝对值超过 4.5 后用尺度 2.5 的平滑对数尾。关键路径去掉 LayerNorm，用时间常数为 2、6、16 的双向指数移动平均替换 BiGRU，尽量保留负荷的绝对大小。</p>
+<p>下面是限制训练最高等级后，在更高档上的结果。跨度比越接近 1，预测拉开的距离越接近参考。两边的分支数也变了，这组比较只能说明整体方案的差别。</p>
+<div aria-label="隐藏最高几档，检查模型会不会往上推" class="tbl-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">训练到</th>
+<th class="num" scope="col">留出的高档谱</th>
+<th class="num" scope="col">V3.0 卷积分支 MAE</th>
+<th class="num" scope="col">V3.1 四分支 MAE</th>
+<th class="num" scope="col">跨度比变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>st9</td>
+<td class="num">571</td>
+<td class="num">0.8005</td>
+<td class="num">0.6243</td>
+<td class="num">0.617 → 1.151</td>
+</tr>
+<tr>
+<td>st10</td>
+<td class="num">327</td>
+<td class="num">0.6914</td>
+<td class="num">0.5431</td>
+<td class="num">0.619 → 1.010</td>
+</tr>
+<tr>
+<td>st11</td>
+<td class="num">126</td>
+<td class="num">0.6271</td>
+<td class="num">0.5551</td>
+<td class="num">0.553 → 0.787</td>
+</tr>
+</tbody>
+</table></div>
+<p>截到 st9 和 st10 时，V3.1 的平均偏差分别是 −0.075 和 −0.235 级。最后一行的平均偏差仍为 −0.438 级。即使在有表级的范围里，最顶上的一档依然容易低估。</p>
+<h3 id="ch3-4">V4.1 改善了哪些谱？</h3>
+<div aria-label="V4.1 改善了哪些谱？" class="tbl-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">参考集</th>
+<th class="num" scope="col">谱数</th>
+<th class="num" scope="col">V4.0 MAE</th>
+<th class="num" scope="col">V4.1 MAE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EASY 表级</td>
+<td class="num">7,719</td>
+<td class="num">0.52327</td>
+<td class="num">0.52140</td>
+</tr>
+<tr>
+<td>EASY 表级与 IRT 合计</td>
+<td class="num">10,875</td>
+<td class="num">0.91013</td>
+<td class="num">0.84783</td>
+</tr>
+<tr>
+<td>HARD 全部可靠 IRT</td>
+<td class="num">8,550</td>
+<td class="num">0.89746</td>
+<td class="num">0.84669</td>
+</tr>
+<tr>
+<td>HARD 与开发集交集</td>
+<td class="num">5,172</td>
+<td class="num">0.58513</td>
+<td class="num">0.57484</td>
+</tr>
+<tr>
+<td>Gachi（EASY / HARD）</td>
+<td class="num">775 / 848</td>
+<td class="num">1.0155 / 0.6799</td>
+<td class="num">1.0124 / 0.6746</td>
+</tr>
+<tr>
+<td>Vibro（EASY / HARD）</td>
+<td class="num">110 / 85</td>
+<td class="num">2.1154 / 2.0406</td>
+<td class="num">2.1921 / 1.9472</td>
+</tr>
+<tr>
+<td>癖谱（EASY / HARD）</td>
+<td class="num">489 / 531</td>
+<td class="num">4.2329 / 3.1331</td>
+<td class="num">3.0678 / 2.5474</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些结果来自保存的折外预测。癖谱改善最多，但平均仍差好几级。Vibro 的 EASY 稍有退步。误差至少 3 级的谱，HARD 全集从 370 张降到 301 张，EASY 表级则从 13 张增加到 18 张。</p>
+<p>看 HARD 高难段，还要把没进入统计的谱列出来。下表仅统计开发集中来源为 Stella 的谱。</p>
+<div aria-label="V4.1 改善了哪些谱？" class="tbl-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">等级</th>
+<th class="num" scope="col">开发谱</th>
+<th class="num" scope="col">达到 HARD 的人数不足 5 人</th>
+<th class="num" scope="col">进入 HARD 折外评估</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>st10</td>
+<td class="num">67</td>
+<td class="num">50</td>
+<td class="num">17</td>
+</tr>
+<tr>
+<td>st11</td>
+<td class="num">38</td>
+<td class="num">35</td>
+<td class="num">3</td>
+</tr>
+<tr>
+<td>st12</td>
+<td class="num">18</td>
+<td class="num">17</td>
+<td class="num">1</td>
+</tr>
+<tr>
+<td>合计</td>
+<td class="num">123</td>
+<td class="num">102</td>
+<td class="num">21</td>
+</tr>
+</tbody>
+</table></div>
+<p>这 21 张的 MAE 是 0.44783。除了样本偏少，还有一层限制，IRT 校准的最高锚点只到 st10，往上也要靠外推。</p>
+<p>固定谱面做检查时，比较双方必须使用相同的窗口起点。早期曾把实际 TOTAL 的四相位平均和标准 TOTAL 的单相位预测相减，把切窗带来的差异也算进去了。</p>
+<p>统一窗口后，V4.1 在 TOTAL ≥ 240 时 HARD 漂移为零，EASY 用相同四相位比较实际回复和标准回复，6,408 张中 1 张方向相反。把 <code>the lost dedicated</code> 的 RANK 从 0 依次改到 3，EASY 得到 14.19、13.32、11.96、11.64，HARD 得到 12.91、11.72、9.58、8.71。这是单谱试验，其他谱仍需检查。</p>
+<h2 id="ch4">技术附录 D · 本地运行和复现</h2>
+<p>V4.1 的网页版用 Web Worker 在本机分析。线性层和卷积层按输出通道量化到 Int8，偏置等保留 fp32。30 份权重和预处理参数打包成 <code>V41W</code>，共 2,246,820 字节，约 2.14 MiB。网页预先算好的 44 张难度表合计 41,868 张去重谱面，这是收录规模，评估样本见上文。</p>
+<p>单独检查量化时，记录的最大绝对差小于 0.01 级。连解析一起测，Node.js 的 9 张样例相对 PyTorch 的最大差为 EASY 0.021、HARD 0.025，Python 的 5 张样例两列都约为 0.01。小样本对齐结果不能保证所有文件都在这个误差内。</p>
+<p><code>v4.1.0</code> 权重的 SHA-256 为 <code>7c160642a65b23a8bcf9870c76960c693895d0d14d9844aac418fdb1c08ef67a</code>。</p>
+<ul>
+<li><a href="index.html">打开难度浏览器</a>，在搜索框输入曲名，或者把自己的 BMS 文件拖进页面。</li>
+<li><a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/sdk/js/README.md">Node.js 使用说明</a>和 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/sdk/python/README.md">Python 使用说明</a>里有本地命令。Node.js 无需额外 npm 包，Python 需要 NumPy。</li>
+<li>移植推理时可以对照 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md">V41W 格式</a>、<a href="models/latest.json">版本和校验值</a>、<a href="models/v41_weights.bin">权重文件</a>以及 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/sdk/js/bms-diff.mjs">JS</a> 和 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/sdk/python/bms_diff.py">Python</a> 实现。</li>
+</ul>
+<p>本文记录截至 2026 年 12 月 15 日的 V1 到 V4.1。Gemini 和 Codex 参与了模型开发、结果复核与文档整理。</p>
         <footer class="doc-foot">
-            <span>BMS Difficulty (Model V4.1 · MIT License) · Gemini × Codex (gpt-6.3-astra)</span>
-            <span><a href="./">返回 41,868 谱面浏览器</a> · <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md" target="_blank" rel="noopener noreferrer">查看 GitHub Markdown 原稿 ↗</a></span>
+            <a href="index.html">← 回去查一张谱</a>
+            <a href="#contents" class="jump">文章目录</a>
+            <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/WHITEPAPER_V1_TO_V41.md">Markdown 原文 ↗</a>
         </footer>
     </article>
 </div>
@@ -875,7 +766,7 @@ footer.doc-foot {
 const lb = document.getElementById("lightbox");
 const lbImg = document.getElementById("lightboxImg");
 document.querySelectorAll("img[data-zoom]").forEach((img) => {
-    img.addEventListener("click", () => {
+    img.parentElement.addEventListener("click", () => {
         lbImg.src = img.src;
         lbImg.alt = img.alt;
         lb.classList.add("open");
