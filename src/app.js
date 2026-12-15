@@ -1,6 +1,7 @@
-// BMS Difficulty — 7K EASY & LR2 HARD Dual-Head Explorer (Static GitHub Pages)
+// BMS Difficulty — 7K EASY & LR2 HARD Dual-Head Explorer + Local V4.1 Client-Side Analyzer
 
 const DATA_URL = "data/charts.json";
+const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
 const RANK_LABELS = {
     0: "VERY HARD (±8/24/40ms)",
@@ -18,10 +19,6 @@ const GROUP_LABELS = {
     Archive: "大型聚合库",
 };
 
-// Format canonical Stella scale:
-//   y >= 0      -> st0.00 .. st12+
-//  -13 <= y < 0 -> sl0.00 .. sl12.99 (sl0 = -13, sl12 = -1)
-//   y < -13     -> sr1.00 .. sr12.99 (sr1 = -25, sr12 = -14)
 function fmtLevel(y) {
     if (y === null || y === undefined || !Number.isFinite(y)) return "—";
     if (y >= -0.005) return `st${Math.max(0, y).toFixed(2)}`;
@@ -64,6 +61,7 @@ function buildSpecialBadges(c, compact = true) {
     const frag = document.createDocumentFragment();
     const f = c.f || 0;
     const items = [];
+    if (c._uploaded) items.push([compact ? "LOCAL" : "本地 V4.1 实测", "b-up"]);
     if (f & 1) {
         const pct = c.ln ? Math.round(c.ln[0]) : 0;
         items.push([pct >= 60 ? "Full LN" : (compact ? "LN" : `Heavy LN (${pct}%)`), "b-ln"]);
@@ -92,18 +90,34 @@ function buildSpecialBadges(c, compact = true) {
 const state = {
     meta: null,
     tables: [],
-    all: [],
+    catalog: [],
+    catalogByMd5: new Map(),
+    uploaded: [],
+    mode: "catalog", // "catalog" | "uploaded"
     filtered: [],
     sortKey: "e",
     sortAsc: false,
     page: 1,
     pageSize: 100,
     selectedMd5: null,
+    worker: null,
+    jobSeq: 0,
+    pendingJobs: 0,
+    totalBatchJobs: 0,
+    doneBatchJobs: 0,
+    batchErrors: [],
 };
 
 const dom = {
     modelBadge: document.getElementById("modelBadge"),
-    subtitle: document.getElementById("subtitle"),
+    fileInput: document.getElementById("fileInput"),
+    dirInput: document.getElementById("dirInput"),
+    uploadBtn: document.getElementById("uploadBtn"),
+    uploadDirBtn: document.getElementById("uploadDirBtn"),
+    uploadBanner: document.getElementById("uploadBanner"),
+    uploadSummary: document.getElementById("uploadSummary"),
+    addMoreBtn: document.getElementById("addMoreBtn"),
+    backCatalogBtn: document.getElementById("backCatalogBtn"),
     filter: document.getElementById("filter"),
     tableFilter: document.getElementById("tableFilter"),
     specialFilter: document.getElementById("specialFilter"),
@@ -131,10 +145,24 @@ const dom = {
     detailIr: document.getElementById("detailIr"),
     detailBadges: document.getElementById("detailBadges"),
     detailStats: document.getElementById("detailStats"),
+    detailTablesLabel: document.getElementById("detailTablesLabel"),
     detailTables: document.getElementById("detailTables"),
     detailLinks: document.getElementById("detailLinks"),
     footerInfo: document.getElementById("footerInfo"),
 };
+
+function enrichRow(c) {
+    return {
+        ...c,
+        _he: Math.round((c.d - c.e) * 100) / 100,
+        _tbSet: new Set(c.tb || []),
+        _q: `${c.t} ${c.s || ""} ${c.a || ""} ${c.h} ${(c.tl || []).join(" ")} ${c._file || ""}`.toLowerCase(),
+    };
+}
+
+function activeSource() {
+    return state.mode === "uploaded" ? state.uploaded : state.catalog;
+}
 
 function populateTableSelect(tables) {
     const groups = new Map();
@@ -157,17 +185,18 @@ function populateTableSelect(tables) {
 }
 
 function applyFilters() {
+    const src = activeSource();
     const q = dom.filter.value.trim().toLowerCase();
     const tidStr = dom.tableFilter.value;
-    const tid = tidStr === "" ? -1 : Number(tidStr);
+    const tid = (state.mode === "catalog" && tidStr !== "") ? Number(tidStr) : -1;
     const sp = dom.specialFilter.value;
     const rKey = dom.rangeTarget.value;
     const minV = parseLevelInput(dom.minLvl.value);
     const maxV = parseLevelInput(dom.maxLvl.value);
 
     const out = [];
-    for (let i = 0; i < state.all.length; i++) {
-        const c = state.all[i];
+    for (let i = 0; i < src.length; i++) {
+        const c = src[i];
         if (tid >= 0 && !c._tbSet.has(tid)) continue;
         if (sp) {
             const f = c.f || 0;
@@ -225,13 +254,14 @@ function updateSortHeaders() {
 
 function renderTable() {
     updateSortHeaders();
+    const src = activeSource();
     const total = state.filtered.length;
     const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
     state.page = Math.min(Math.max(1, state.page), totalPages);
     const start = (state.page - 1) * state.pageSize;
     const end = Math.min(total, start + state.pageSize);
 
-    dom.count.textContent = `${total.toLocaleString()} / ${state.all.length.toLocaleString()} 首`;
+    dom.count.textContent = `${total.toLocaleString()} / ${src.length.toLocaleString()} 首`;
     dom.pageLabel.textContent = `第 ${state.page} / ${totalPages} 页`;
     dom.firstPage.disabled = dom.prevPage.disabled = state.page <= 1;
     dom.nextPage.disabled = dom.lastPage.disabled = state.page >= totalPages;
@@ -244,43 +274,30 @@ function renderTable() {
         if (c.h === state.selectedMd5) tr.classList.add("active");
         tr.addEventListener("click", () => openDetail(c, tr));
 
-        // 1) Chart
         const tdChart = el("td");
         tdChart.appendChild(el("span", "chart-title", c.t));
         if (c.s) tdChart.appendChild(el("span", "chart-sub", c.s));
-        tdChart.title = `${c.t} ${c.s || ""}${c.a ? " — " + c.a : ""}`;
+        tdChart.title = `${c.t} ${c.s || ""}${c.a ? " — " + c.a : ""}${c._file ? " (" + c._file + ")" : ""}`;
         tr.appendChild(tdChart);
 
-        // 2) EASY
-        const tdE = el("td", "num val-easy", fmtLevel(c.e));
-        tr.appendChild(tdE);
+        tr.appendChild(el("td", "num val-easy", fmtLevel(c.e)));
+        tr.appendChild(el("td", "num val-hard", fmtLevel(c.d)));
 
-        // 3) HARD
-        const tdH = el("td", "num val-hard", fmtLevel(c.d));
-        tr.appendChild(tdH);
-
-        // 4) H-E
         const he = c._he;
         const heCls = he <= -1.0 ? "he-neg" : he >= 1.0 ? "he-pos" : "he-mid";
-        const tdHe = el("td", `num ${heCls}`, `${he >= 0 ? "+" : ""}${he.toFixed(2)}`);
-        tr.appendChild(tdHe);
+        tr.appendChild(el("td", `num ${heCls}`, `${he >= 0 ? "+" : ""}${he.toFixed(2)}`));
 
-        // 5) Special badges
         const tdSp = el("td");
         tdSp.appendChild(buildSpecialBadges(c, true));
         tr.appendChild(tdSp);
 
-        // 6) Tables
         const tdTb = el("td");
         for (const tag of (c.tl || []).slice(0, 3)) {
             tdTb.appendChild(el("span", "t-chip", tag));
         }
         tr.appendChild(tdTb);
 
-        // 7) Notes
         tr.appendChild(el("td", "num", c.n.toLocaleString()));
-
-        // 8) Length
         tr.appendChild(el("td", "num", fmtDur(c.l)));
 
         frag.appendChild(tr);
@@ -289,15 +306,24 @@ function renderTable() {
     dom.results.hidden = false;
 }
 
+function makeHero(lbl, num, sub, cls) {
+    const card = el("div", "hero-card");
+    card.appendChild(el("div", "lbl", lbl));
+    card.appendChild(el("div", `num ${cls || ""}`, num));
+    card.appendChild(el("div", "sub", sub));
+    return card;
+}
+
 function openDetail(c, trEl) {
     state.selectedMd5 = c.h;
     for (const row of dom.tbody.querySelectorAll("tr.active")) row.classList.remove("active");
     if (trEl) trEl.classList.add("active");
 
     dom.detailTitle.textContent = c.s ? `${c.t} ${c.s}` : c.t;
-    dom.detailArtist.textContent = c.a || "—";
+    dom.detailArtist.textContent = c._file
+        ? `${c.a || "—"}  ·  ${c._file}`
+        : (c.a || "—");
 
-    // Hero cards: EASY, HARD, H-E
     const he = c._he;
     const heHint = he <= -1.5 ? "低TOTAL/尾杀 · HARD更易"
         : he >= 1.5 ? "中段硬墙 · HARD杀手"
@@ -307,11 +333,10 @@ function openDetail(c, trEl) {
 
     dom.detailHero.replaceChildren(
         makeHero("EASY", fmtLevel(c.e), `raw ${c.e.toFixed(2)}`, "val-easy"),
-        makeHero("HARD", fmtLevel(c.d), `LR2 HARD 标尺`, "val-hard"),
+        makeHero("HARD", fmtLevel(c.d), "LR2 HARD 标尺", "val-hard"),
         makeHero("H - E", `${he >= 0 ? "+" : ""}${he.toFixed(2)}`, heHint, heCls),
     );
 
-    // LR2IR Human Reference (if available)
     if (c.ir && c.ir[0] > 0) {
         dom.detailIr.hidden = false;
         const head = el("div", "ir-head");
@@ -326,10 +351,8 @@ function openDetail(c, trEl) {
         dom.detailIr.hidden = true;
     }
 
-    // Full badges
     dom.detailBadges.replaceChildren(buildSpecialBadges(c, false));
 
-    // Physics stats grid
     const stats = [
         ["Notes / 时长", `${c.n.toLocaleString()} · ${fmtDur(c.l)}`],
         ["BPM", fmtBpm(c.b)],
@@ -350,7 +373,6 @@ function openDetail(c, trEl) {
     }
     dom.detailStats.replaceChildren(sFrag);
 
-    // Table chips (clickable to filter!)
     const tFrag = document.createDocumentFragment();
     for (const tid of c.tb || []) {
         const tm = state.tables[tid];
@@ -358,14 +380,15 @@ function openDetail(c, trEl) {
         const chip = el("span", "t-chip clickable", `${tm.sym} ${tm.name}`);
         chip.title = `点击筛选 ${tm.name}`;
         chip.addEventListener("click", () => {
+            if (state.mode !== "catalog") switchToCatalog();
             dom.tableFilter.value = String(tid);
             applyFilters();
         });
         tFrag.appendChild(chip);
     }
+    dom.detailTablesLabel.hidden = tFrag.childNodes.length === 0;
     dom.detailTables.replaceChildren(tFrag);
 
-    // External links + MD5 copy
     const bmsIr = el("a", "link-btn", "BMS-IR ↗");
     bmsIr.href = `https://www.bms-ir.org/new/song?songmd5=${c.h}`;
     bmsIr.target = "_blank"; bmsIr.rel = "noopener noreferrer";
@@ -387,12 +410,114 @@ function openDetail(c, trEl) {
     dom.detail.hidden = false;
 }
 
-function makeHero(lbl, num, sub, cls) {
-    const card = el("div", "hero-card");
-    card.appendChild(el("div", "lbl", lbl));
-    card.appendChild(el("div", `num ${cls || ""}`, num));
-    card.appendChild(el("div", "sub", sub));
-    return card;
+// ==================== CLIENT-SIDE UPLOAD & V4.1 WORKER ====================
+function ensureWorker() {
+    if (state.worker) return state.worker;
+    const w = new Worker(new URL("./v41Worker.js?v=20261215b", import.meta.url), { type: "module" });
+    w.onmessage = (ev) => {
+        const msg = ev.data;
+        if (!msg) return;
+        if (msg.type === "status") {
+            dom.uploadSummary.textContent = msg.text;
+            return;
+        }
+        if (msg.type === "result") {
+            let rec = msg.record;
+            const known = state.catalogByMd5.get(rec.h);
+            if (known) {
+                rec = {
+                    ...rec,
+                    tb: known.tb || [],
+                    tl: known.tl && known.tl.length ? known.tl : rec.tl,
+                    ir: known.ir || undefined,
+                };
+            }
+            const row = enrichRow(rec);
+            const existIdx = state.uploaded.findIndex((x) => x.h === row.h && x._file === row._file);
+            if (existIdx >= 0) state.uploaded[existIdx] = row;
+            else state.uploaded.push(row);
+
+            state.doneBatchJobs++;
+            state.pendingJobs = Math.max(0, state.pendingJobs - 1);
+            updateUploadBanner();
+            applyFilters();
+            if (state.uploaded.length === 1 || state.pendingJobs === 0) {
+                const target = state.filtered.find((x) => x.h === row.h) || row;
+                openDetail(target, null);
+            }
+            return;
+        }
+        if (msg.type === "error") {
+            state.batchErrors.push(`${msg.filename}: ${msg.message}`);
+            state.doneBatchJobs++;
+            state.pendingJobs = Math.max(0, state.pendingJobs - 1);
+            updateUploadBanner();
+        }
+    };
+    w.onerror = (err) => {
+        dom.uploadSummary.textContent = `本地推理引擎出错：${err.message || "Worker error"}`;
+        state.pendingJobs = 0;
+    };
+    state.worker = w;
+    return w;
+}
+
+function updateUploadBanner() {
+    dom.uploadBanner.hidden = false;
+    const errSuffix = state.batchErrors.length
+        ? ` · 跳过 ${state.batchErrors.length} 首（${state.batchErrors.slice(0, 2).join("；")}${state.batchErrors.length > 2 ? "…" : ""}）`
+        : "";
+    if (state.pendingJobs > 0) {
+        dom.uploadSummary.textContent = `本地 V4.1 推理中：${state.doneBatchJobs} / ${state.totalBatchJobs} 首（纯浏览器本地计算，不上传服务器）${errSuffix}`;
+    } else {
+        dom.uploadSummary.textContent = `本地 V4.1 分析完成：共 ${state.uploaded.length} 首（纯浏览器本地推理，不上传服务器）${errSuffix}`;
+    }
+}
+
+async function handleFiles(fileList) {
+    const files = [...fileList].filter((f) => BMS_EXT_RE.test(f.name));
+    if (!files.length) {
+        dom.uploadBanner.hidden = false;
+        dom.uploadSummary.textContent = "未发现 .bms / .bme / .bml / .bmx 谱面文件。";
+        return;
+    }
+
+    if (state.mode !== "uploaded") {
+        state.mode = "uploaded";
+        dom.tableFilter.disabled = true;
+        dom.filter.value = "";
+        dom.specialFilter.value = "";
+        dom.minLvl.value = "";
+        dom.maxLvl.value = "";
+    }
+    state.batchErrors = [];
+    state.totalBatchJobs = files.length;
+    state.doneBatchJobs = 0;
+    state.pendingJobs += files.length;
+    updateUploadBanner();
+
+    const worker = ensureWorker();
+    for (const file of files) {
+        try {
+            const buf = await file.arrayBuffer();
+            const id = ++state.jobSeq;
+            worker.postMessage({ type: "analyze", id, filename: file.name, buffer: buf }, [buf]);
+        } catch (err) {
+            state.batchErrors.push(`${file.name}: 读取失败`);
+            state.doneBatchJobs++;
+            state.pendingJobs = Math.max(0, state.pendingJobs - 1);
+            updateUploadBanner();
+        }
+    }
+}
+
+function switchToCatalog() {
+    state.mode = "catalog";
+    dom.uploadBanner.hidden = true;
+    dom.tableFilter.disabled = false;
+    dom.detail.hidden = true;
+    state.selectedMd5 = null;
+    applyFilters();
 }
 
 function bindEvents() {
@@ -414,6 +539,39 @@ function bindEvents() {
         state.sortKey = "e";
         state.sortAsc = false;
         applyFilters();
+    });
+
+    // Upload buttons & inputs
+    dom.uploadBtn.addEventListener("click", () => { dom.fileInput.value = ""; dom.fileInput.click(); });
+    dom.addMoreBtn.addEventListener("click", () => { dom.fileInput.value = ""; dom.fileInput.click(); });
+    dom.uploadDirBtn.addEventListener("click", () => { dom.dirInput.value = ""; dom.dirInput.click(); });
+    dom.fileInput.addEventListener("change", (e) => { if (e.target.files?.length) handleFiles(e.target.files); });
+    dom.dirInput.addEventListener("change", (e) => { if (e.target.files?.length) handleFiles(e.target.files); });
+    dom.backCatalogBtn.addEventListener("click", switchToCatalog);
+
+    // Drag & drop anywhere on page
+    let dragDepth = 0;
+    window.addEventListener("dragenter", (e) => {
+        if (e.dataTransfer?.types?.includes("Files")) {
+            e.preventDefault();
+            dragDepth++;
+            document.body.classList.add("dragging");
+        }
+    });
+    window.addEventListener("dragover", (e) => {
+        if (e.dataTransfer?.types?.includes("Files")) e.preventDefault();
+    });
+    window.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) document.body.classList.remove("dragging");
+    });
+    window.addEventListener("drop", (e) => {
+        dragDepth = 0;
+        document.body.classList.remove("dragging");
+        if (e.dataTransfer?.files?.length) {
+            e.preventDefault();
+            handleFiles(e.dataTransfer.files);
+        }
     });
 
     for (const th of dom.ths) {
@@ -457,12 +615,8 @@ async function init() {
         const data = await resp.json();
         state.meta = data;
         state.tables = data.tables || [];
-        state.all = (data.charts || []).map((c) => ({
-            ...c,
-            _he: Math.round((c.d - c.e) * 100) / 100,
-            _tbSet: new Set(c.tb || []),
-            _q: `${c.t} ${c.s || ""} ${c.a || ""} ${c.h} ${(c.tl || []).join(" ")}`.toLowerCase(),
-        }));
+        state.catalog = (data.charts || []).map(enrichRow);
+        state.catalogByMd5 = new Map(state.catalog.map((c) => [c.h, c]));
 
         populateTableSelect(state.tables);
         const activeTableCount = state.tables.filter((t) => t.count > 0).length;
@@ -470,8 +624,8 @@ async function init() {
         if (tcEl && activeTableCount > 0) tcEl.textContent = String(activeTableCount);
         dom.statusBar.hidden = true;
         dom.footerInfo.textContent =
-            `${data.model || "Model V4.1"} · ${state.all.length.toLocaleString()} charts · ${activeTableCount} tables · updated ${(data.generated || "").slice(0, 10)}`;
-        applyFilters();
+            `${data.model || "Model V4.1"} · ${state.catalog.length.toLocaleString()} charts · ${activeTableCount} tables · updated ${(data.generated || "").slice(0, 10)}`;
+        if (state.mode === "catalog") applyFilters();
     } catch (err) {
         dom.statusBar.textContent = `加载数据失败：${err.message}（请确认已生成 data/charts.json）`;
         dom.statusBar.style.color = "var(--danger)";
