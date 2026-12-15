@@ -3,13 +3,13 @@
 const DATA_URL = "data/charts.json";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
-import { judge, ratio, fmtRatio, offset, outside, hasIr, pct, lnLabel, filters } from "./catalog.js";
+import { judge, ratio, fmtRatio, offset, outside, hasIr, pct, lnLabel, filters } from "./catalog.js?v=20261215ui4";
 
 const mobile = matchMedia("(max-width: 860px)");
 const byId = id => document.getElementById(id);
 const prefsKey = "bms_diff_visible_v2";
-const defaultColumns = ["t", "e", "d", "he", "f", "bpm", "tbl", "n"];
-const mobileKeys = ["t", "e", "d", "he", "n", "tbl", "bpm"];
+const defaultColumns = ["t", "e", "d", "he", "f", "bpm", "rat", "tbl", "n"];
+const mobileKeys = ["t", "e", "d", "he", "n", "tbl", "bpm", "rat"];
 const fixedColumns = ["t", "e", "d"];
 const selectedFilters = new Set();
 const allFilters = filters.flatMap(([, options]) => options);
@@ -72,10 +72,10 @@ const COL_DEFS = [
     { key: "d",   def: 84, min: 70,  max: 110 },
     { key: "he",  def: 70, min: 58,  max: 100 },
     { key: "ir",  def: 154, min: 100,  max: 210 },
-    { key: "f",   def: 236, min: 92,  max: 420 },
+    { key: "f",   def: 190, min: 100,  max: 420 },
     { key: "bpm", def: 105, min: 72,  max: 140 },
-    { key: "rat", def: 153, min: 99,  max: 160 },
-    { key: "r",   def: 106, min: 90,  max: 144  },
+    { key: "rat", def: 133, min: 106, max: 200 },
+    { key: "r",   def: 110, min: 100,  max: 144  },
     { key: "tbl", def: 216, min: 105,  max: 520 },
     { key: "n",   def: 78, min: 65,  max: 100 },
     { key: "l",   def: 67, min: 54,  max: 85  },
@@ -94,12 +94,15 @@ function buildSpecialBadges(c, mode = "table") {
         add(lnLabel(c), f & 1 ? "b-ln" : "b-mln", `LN notes ${pct(c.ln[0])}, hold time ${pct(c.ln[1])}`);
     }
     if (f & 4) add("Scratch " + pct(c.sc), "b-scr", "Share of all notes played on scratch");
-    if (f & 8) add("Vibro " + pct(c.vb), "b-vib", "Estimated share of key notes suited to vibration techniques");
-    if (c.r === 0 || c.r === 1) add(judge(c)[0] + " timing", "b-rk", judge(c).slice(1).join(" · "));
-    if (c._ratio != null && c._ratio < 0.14) add("Low gain", "b-lt", "Gain per note " + fmtRatio(c._ratio));
-    if (c._ratio > 0.45) add("High gain", "b-ht", "Gain per note " + fmtRatio(c._ratio));
+    if (f & 8) add("VIBRO", "b-vib", `Estimated share of key notes suited to vibration techniques: ${pct(c.vb)}`);
+    if (c.r === 0 || c.r === 1) {
+        const [name, label, windows] = judge(c);
+        add(name, "b-rk", label + " · " + windows);
+    }
+    if (c._ratio != null && c._ratio < 0.14) add("Low T/N", "b-lt", "TOTAL ÷ notes: " + fmtRatio(c._ratio));
+    if (c._ratio > 0.45) add("High T/N", "b-ht", "TOTAL ÷ notes: " + fmtRatio(c._ratio));
     if (f & 128) {
-        if (c.sf?.[0] >= 0.4) add("BPM shift", "b-sf");
+        if (c.sf?.[0] >= 0.4) add("SV", "b-sf", "SOFLAN · Scroll speed changes");
         if (c.sf?.[1] >= 5) add("Stops", "b-sf", c.sf[1] + " stops");
     }
     if (f & 256) add("Mines", "b-mn", (c.sf?.[2] ?? "20+") + " mines");
@@ -601,21 +604,20 @@ function renderTable() {
                 ir.textContent = c.ir?.[0] ? `${c.ir[0].toLocaleString()} players · Unrated` : "—";
             }
         }
-        if (mobile.matches || visible.has("f")) cell("f").appendChild(buildSpecialBadges(c));
+        if (mobile.matches || visible.has("f")) {
+            const features = cell("f");
+            if (mobile.matches) appendTableTags(features, c, activeTid, 2);
+            features.appendChild(buildSpecialBadges(c));
+        }
         if (mobile.matches || visible.has("bpm")) cell("bpm", fmtBpm(c.b), "num col-meta");
-        if (!mobile.matches && visible.has("rat")) {
-            cell("rat", `${c.tot ?? "Default"} / ${fmtRatio(c._ratio)}`, "num col-meta").title = "TOTAL ÷ notes before model clipping";
+        if (mobile.matches || visible.has("rat")) {
+            cell("rat", `${c.tot ?? "Default"} (${fmtRatio(c._ratio)})`, "num col-meta").title = "TOTAL ÷ notes before model clipping";
         }
         if (!mobile.matches && visible.has("r")) {
             const [rank, label, timing] = judge(c);
             cell("r", rank, c.r <= 1 ? "col-rk-tight" : "col-meta").title = label + " · " + timing;
         }
-        if (mobile.matches || visible.has("tbl")) {
-            const tags = cell("tbl");
-            for (const item of getDisplayTags(c, activeTid, mobile.matches ? 2 : 5)) {
-                tags.appendChild(el("span", item.current ? "t-chip current" : "t-chip", item.tag));
-            }
-        }
+        if (!mobile.matches && visible.has("tbl")) appendTableTags(cell("tbl"), c, activeTid, 5);
         if (mobile.matches || visible.has("n")) cell("n", c.n.toLocaleString(), "num col-meta");
         if (!mobile.matches && visible.has("l")) cell("l", fmtDur(c.l), "num col-meta");
 
@@ -624,6 +626,12 @@ function renderTable() {
     dom.tbody.replaceChildren(frag);
     dom.results.parentElement.scrollTop = 0;
     dom.results.hidden = false;
+}
+
+function appendTableTags(container, chart, activeTid, limit) {
+    for (const item of getDisplayTags(chart, activeTid, limit)) {
+        container.appendChild(el("span", item.current ? "t-chip current" : "t-chip", item.tag));
+    }
 }
 
 function makeHero(lbl, num, sub, cls) {
@@ -671,7 +679,7 @@ function openDetail(c, trEl) {
         ["Notes / Length", c.n.toLocaleString() + " / " + fmtDur(c.l)],
         ["BPM", fmtBpm(c.b)],
         ["TOTAL", String(c.tot ?? "Default")],
-        ["Gain per note", fmtRatio(c._ratio)],
+        ["T/N (TOTAL ÷ notes)", fmtRatio(c._ratio)],
         ["LN notes / Hold time", c.ln ? pct(c.ln[0]) + " / " + pct(c.ln[1]) : "No long notes"],
         ["Scratch / Vibro", pct(c.sc) + " / " + pct(c.vb)],
         [label, timing],
@@ -680,7 +688,7 @@ function openDetail(c, trEl) {
         stats.push(["Stops / Mines", c.sf[1] + " / " + c.sf[2]]);
     }
     if (c._ratio != null && (c._ratio < 0.05 || c._ratio > 2.5)) {
-        stats.push(["Gain used by the model (clipped)", fmtRatio(c.rat)]);
+        stats.push(["T/N used by the model (clipped)", fmtRatio(c.rat)]);
     }
     const sFrag = document.createDocumentFragment();
     for (const [k, v] of stats) {

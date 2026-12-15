@@ -1,16 +1,17 @@
 // Display values come from the chart. The model's clamped ratio stays in c.rat.
 export const judges = [
-    ["Very strict", "VERY HARD", 8, 24, 40],
-    ["Strict", "HARD", 15, 30, 60],
-    ["Normal", "NORMAL", 18, 40, 100],
-    ["Lenient", "EASY", 21, 60, 120],
-    ["Very lenient", "VERY EASY", 25, 70, 140],
+    ["VH JUDGE", 8, 24, 40],
+    ["HARD JUDGE", 15, 30, 60],
+    ["Normal", 18, 40, 100],
+    ["Easy", 21, 60, 120],
+    ["Very Easy", 25, 70, 140],
 ];
 
 export function judge(c) {
-    const [name, english, pg, gr, gd] = judges[c.r] || [];
-    if (!name) return ["Custom", "Custom timing (#RANK " + c.r + ")", "The model uses the nearest supported timing setting."];
-    return [name, `${name} timing (#RANK ${c.r}${c.r === 2 ? "" : " · " + english})`,
+    const [name, pg, gr, gd] = judges[c.r] || [];
+    if (!name) return ["Custom", "Custom judge (#RANK " + c.r + ")", "The model uses the nearest supported timing setting."];
+    const label = c.r === 0 ? "VH JUDGE (Very Hard)" : c.r === 1 ? name : name + " judge";
+    return [name, `${label} · #RANK ${c.r}`,
         `PGREAT ±${pg} ms · GREAT ±${gr} ms · GOOD ±${gd} ms`];
 }
 
@@ -44,10 +45,8 @@ export function pct(v) {
 
 export function lnLabel(c) {
     if (!hasLn(c)) return "";
-    const [count, coverage] = c.ln || [0, 0];
-    const byTime = ((c.f & 1) && count < 20) || ((c.f & 2) && count < 5) || count < 0.1;
-    const name = count >= 60 ? "LN-heavy" : c.f & 1 ? "LN" : c.f & 2 ? "Mixed LN" : "Light LN";
-    return byTime ? `${name} hold time ${pct(coverage || count)}` : `${name} ${pct(count)}`;
+    if (c.ln?.[0] >= 60) return "LN-heavy";
+    return c.f & 1 ? "LN" : c.f & 2 ? "Mixed LN" : "Light LN";
 }
 
 export const filters = [
@@ -64,12 +63,12 @@ export const filters = [
         ["no_ln", "No LN", c => !hasLn(c)],
         ["scr", "Scratch ≥ 15%", c => c.f & 4],
         ["vibro", "Vibro ≥ 12%", c => c.f & 8],
-        ["soflan", "BPM shifts or frequent stops", c => c.f & 128],
+        ["soflan", "SOFLAN (SV) or frequent stops", c => c.f & 128],
         ["mine", "20+ mines", c => c.f & 256],
     ]],
-    ["Timing and gain", [
-        ["rank_tight", "Strict or very strict timing", c => c.r === 0 || c.r === 1],
-        ["low_tot", "Low gain (< 0.14)", c => c._ratio != null && c._ratio < 0.14],
-        ["high_tot", "High gain (> 0.45)", c => c._ratio > 0.45],
+    ["Judge and T/N", [
+        ["rank_tight", "HARD JUDGE / VH JUDGE", c => c.r === 0 || c.r === 1],
+        ["low_tot", "Low T/N (< 0.14)", c => c._ratio != null && c._ratio < 0.14],
+        ["high_tot", "High T/N (> 0.45)", c => c._ratio > 0.45],
     ]],
 ];

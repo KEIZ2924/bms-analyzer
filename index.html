@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMS Difficulty — 7K EASY &amp; HARD Explorer</title>
-<link rel="stylesheet" href="src/styles.css?v=20261215ui3">
+<link rel="stylesheet" href="src/styles.css?v=20261215ui4">
 </head>
 <body>
 <header class="top">
@@ -90,11 +90,11 @@
         <p>sr1–12, sl0–12 and st0–12 form one scale. The next step after sl12 is st0. EASY and HARD are model predictions. <span class="extrapolated">Amber numbers</span> fall outside sr1–st12 and are less certain. HARD clears are scarce above st10.</p>
         <p>The range boxes filter the selected predicted rating, including both limits. Enter sl8 or st5. A bare number means st. Leave Min or Max blank for no limit. Tables shows the original community ratings.</p>
         <p><b>LR2IR estimates</b> use players’ best lamps. Counts include everyone with a record. Some charts have too few clears or failures to estimate a rating.</p>
-        <h3>Timing and patterns</h3>
-        <p><b>Timing</b> ranges from Very strict to Very lenient (#RANK 0–4). Open a chart to see the judgement windows in milliseconds.</p>
-        <p><b>Gain per note</b> is TOTAL divided by note count. An EASY PGREAT recovers about 1.2 times this amount. HARD uses different rules.</p>
+        <h3>Judge and patterns</h3>
+        <p><b>VH JUDGE</b> (Very Hard, #RANK 0) and <b>HARD JUDGE</b> (#RANK 1) mean tighter judgement windows. They apply to both gauges. Open a chart to see the windows in milliseconds.</p>
+        <p><b>TOTAL(T/N)</b> shows the chart’s TOTAL followed by TOTAL divided by note count in parentheses. An EASY PGREAT recovers about 1.2 times this amount. HARD uses different rules.</p>
         <p><b>LN</b> measures long notes as a share of all notes and the time spent holding them. LN starts at 20% of notes or 40% of play time. Mixed LN starts at 5% or 15%. Any LN includes shorter sections too. The game uses separate cutoffs of 15% or 45%.</p>
-        <p><b>Scratch</b> is the share of scratch notes. <b>Vibro</b> estimates how many key notes suit vibration techniques. Ratings for LN-heavy and scratch-heavy charts are less reliable.</p>
+        <p><b>Scratch</b> is the share of scratch notes. <b>Vibro</b> estimates how many key notes suit vibration techniques. <b>SV</b> indicates a scroll speed change (SOFLAN). Open chart details for LN and Vibro percentages. Ratings for LN-heavy and scratch-heavy charts are less reliable.</p>
         <a href="whitepaper.html" target="_blank" rel="noopener">Examples and model notes (Chinese) ↗</a>
     </form>
 </dialog>
@@ -117,8 +117,8 @@
                     <th data-col="ir" data-sort="ir" class="num" title="Estimates from LR2IR records. Sorted by EASY, or HARD when EASY is unavailable.">LR2IR (E / H)</th>
                     <th data-col="f" data-sort="f">Chart features</th>
                     <th data-col="bpm" data-sort="bpm" class="num">BPM</th>
-                    <th data-col="rat" data-sort="rat" class="num" title="Sort by gain per note (TOTAL ÷ notes)">TOTAL / Gain</th>
-                    <th data-col="r" data-sort="r" title="#RANK 0 is strictest, 4 is most lenient">Timing</th>
+                    <th data-col="rat" data-sort="rat" class="num" title="TOTAL and T/N (TOTAL ÷ notes). Sort by T/N.">TOTAL(T/N)</th>
+                    <th data-col="r" data-sort="r" title="Judgement windows, from VH JUDGE (#RANK 0) to Very Easy (#RANK 4)">Judge</th>
                     <th data-col="tbl" data-sort="tbl" title="Sort by level in the selected table">Tables</th>
                     <th data-col="n" data-sort="n" class="num">Notes</th>
                     <th data-col="l" data-sort="l" class="num">Length</th>
@@ -219,6 +219,6 @@ python sdk/python/bms_diff.py --update</pre>
     </div>
 </dialog>
 
-<script type="module" src="src/app.js?v=20261215ui3"></script>
+<script type="module" src="src/app.js?v=20261215ui4"></script>
 </body>
 </html>

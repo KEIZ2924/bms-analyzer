@@ -472,13 +472,16 @@ body:has(dialog[open]) { overflow:hidden; }
     .results [data-key="he"]::before { content:"H−E"; }
     .results [data-key="f"] { grid-column:1/-1; }
     .results [data-key="f"]:empty { display:none; }
-    .results [data-key="tbl"] { grid-column:1; }
-    .results [data-key="tbl"], .results [data-key="bpm"], .results [data-key="n"] { order:2; font-size:11px; }
-    .results [data-key="tbl"] { order:1; }
-    .results [data-key="bpm"] { white-space:normal; overflow-wrap:anywhere; }
-    .results [data-key="bpm"]::before { content:"BPM "; }
+    .results [data-key="bpm"], .results [data-key="rat"], .results [data-key="n"] {
+        font-size:12px; white-space:normal; overflow-wrap:anywhere;
+    }
+    .results [data-key="bpm"]::before, .results [data-key="rat"]::before, .results [data-key="n"]::before {
+        display:block; color:var(--dim); font-size:10px;
+    }
+    .results [data-key="bpm"]::before { content:"BPM"; }
+    .results [data-key="rat"]::before { content:"TOTAL(T/N)"; }
+    .results [data-key="n"]::before { content:"Notes"; }
     .results [data-key="n"] { text-align:right; }
-    .results [data-key="n"]::after { content:" notes"; }
     #mobileSheet { position:fixed; inset:auto 0 0; margin:0 auto; padding:0; width:100%; max-width:620px; max-height:90dvh; border:none; border-radius:16px 16px 0 0; background:var(--panel); color:var(--text); }
     #mobileSheet .detail { position:relative; top:0; max-height:90dvh; border:0; padding:16px 14px max(18px,env(safe-area-inset-bottom)); overscroll-behavior:contain; }
     #mobileSheet .close { position:sticky; float:right; top:0; z-index:1; background:var(--panel-2); color:var(--text); }

@@ -26,11 +26,13 @@ node tools/serve.mjs          # http://127.0.0.1:4173/
 | **EASY** | 7K EASY / standard gauge difficulty on the canonical `sr / sl / st` scale (`st0 = 0`, `sl0 = -13`, `sr1 = -25`) |
 | **HARD** | All-chart LR2 HARD gauge ranking aligned back to the `st` scale (`#TOTAL >= 240` physically invariant; `#TOTAL < 240` and `#RANK 0..4` modeled; equal-level HARD requires roughly `+3` levels higher player ability than EASY) |
 | **H-E** | `HARD - EASY` offset: compare HARD ratings among charts with similar EASY ratings. Negative suggests a relatively approachable white lamp, positive a tougher one |
-| **Chart features** | LN note share or hold coverage, scratch share, estimated vibro share, timing, recovery, speed changes, stops and mines |
+| **Chart features** | LN and VIBRO percentages are available in chart details. SV indicates SOFLAN. VH JUDGE and HARD JUDGE indicate #RANK 0 and 1. |
 | **Tables** | Official table-level memberships (click any table chip in the detail sidebar to filter) |
 | **Notes / Length** | Total playable notes and chart duration |
 
-**Optional fields.** Timing shows the timing strictness (#RANK 0–4). TOTAL / Gain shows the chart's TOTAL and its per-note value before input clipping. LR2IR (E / H) lists estimates derived from player histories, with player counts in the detail view. The count is not a clear count.
+**TOTAL(T/N)** is visible by default. The value in parentheses is TOTAL divided by the note count, before model clipping. Sorting uses T/N.
+
+**Optional fields.** Judge shows the judgement setting (#RANK 0–4). LR2IR (E / H) lists estimates derived from player histories, with player counts in the detail view. The count is not a clear count.
 
 **LN filtering.** Any LN includes any effective hold, even if it falls below badge thresholds. Web badges use note share / hold coverage thresholds of 20% / 40% for LN and 5% / 15% for mixed LN. Meeting either threshold is sufficient. The in-game LN routing uses 15% / 45%.
 

@@ -6,9 +6,9 @@ import { judge, lnLabel, ratio, fmtRatio, offset, outside, filters, hasIr } from
 const match = Object.fromEntries(filters.flatMap(([, group]) =>
     group.map(([id, , predicate]) => [id, predicate])));
 
-test("timing labels distinguish judgement windows from the gauge", () => {
+test("judge badges distinguish judgement windows from the gauge", () => {
     assert.deepEqual([0, 1, 2, 3, 4].map(r => judge({ r })[0]),
-        ["Very strict", "Strict", "Normal", "Lenient", "Very lenient"]);
+        ["VH JUDGE", "HARD JUDGE", "Normal", "Easy", "Very Easy"]);
     assert.match(judge({ r: 1 })[2], /PGREAT ±15 ms/);
     assert.equal(judge({ r: 5 })[0], "Custom");
 });
@@ -30,8 +30,9 @@ test("H−E and IR filters use the displayed thresholds", () => {
     assert.deepEqual([-25.1, -25, 12, 12.1].map(outside), [true, false, false, true]);
 });
 
-test("catalog retains sparse holds and uses time coverage for long sustained notes", () => {
-    assert.match(lnLabel({ f: 1, ln: [0.1, 48] }), /hold time 48%/);
+test("catalog retains sparse holds and keeps percentages out of LN badges", () => {
+    assert.equal(lnLabel({ f: 1, ln: [0.1, 48] }), "LN");
+    assert.equal(lnLabel({ f: 2, ln: [6, 20] }), "Mixed LN");
     const data = JSON.parse(readFileSync(new URL("../data/charts.json", import.meta.url), "utf8"));
     const st = data.tables.find(t => t.key === "st");
     assert.equal(data.charts.filter(c => c.tb.includes(st.id)).length, st.count);
