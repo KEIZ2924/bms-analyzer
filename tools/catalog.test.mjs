@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { judge, lnLabel, ratio, fmtRatio, tnMedian, tnBand, offset, outside, filters, hasIr } from "../src/catalog.js";
+import { judge, lnLabel, ratio, fmtRatio, tnMedian, tnBand, offset, outside, filters, hasIr, parseTableLevel, compareTableLevels } from "../src/catalog.js";
 
 const match = Object.fromEntries(filters.flatMap(([, group]) =>
     group.map(([id, , predicate]) => [id, predicate])));
@@ -65,5 +65,40 @@ test("catalog retains sparse holds and keeps percentages out of LN badges", () =
         assert.equal(match.no_ln(c), !c.ln, c.h);
         assert.equal(match.regular(c), !match.outside(c), c.h);
         if (c.ln) assert.doesNotMatch(lnLabel(c), / 0%$/, c.h);
+    }
+});
+
+test("table tags preserve folder suffixes and sort +/-, special prefixes, and named folders cleanly", () => {
+    // Ascending order: 卍9 < 卍10- < 卍10 < 卍10+ < 卍11- < 卍★★4? < 卍★★7? < 卍隔離
+    const asc = ["卍隔離", "卍★★7?", "卍10+", "卍10-", "卍10", "卍9", "卍★★4?", "卍11-"]
+        .sort((a, b) => compareTableLevels(a, b, "卍", 1));
+    assert.deepEqual(asc, ["卍9", "卍10-", "卍10", "卍10+", "卍11-", "卍★★4?", "卍★★7?", "卍隔離"]);
+
+    // Descending order keeps main numeric tiers highest-first, then ★★? sub-tiers, then 卍隔離
+    const desc = ["卍隔離", "卍★★4?", "卍10-", "卍10+", "卍10", "卍★★7?"]
+        .sort((a, b) => compareTableLevels(a, b, "卍", -1));
+    assert.deepEqual(desc, ["卍10+", "卍10", "卍10-", "卍★★7?", "卍★★4?", "卍隔離"]);
+
+    assert.ok(compareTableLevels("▼0-", "▼0", "▼", 1) < 0);
+    assert.equal(parseTableLevel("卍隔離", "卍").group, 2);
+    assert.equal(parseTableLevel("卍★★4?", "卍").group, 1);
+
+    // Verify catalog data preserves lossless folder tags with zero bare symbols (except sU)
+    const data = JSON.parse(readFileSync(new URL("../data/charts.json", import.meta.url), "utf8"));
+    const byId = new Map(data.tables.map(t => [t.id, t]));
+    const manjiId = data.tables.find(t => t.key === "manji").id;
+    const manjiTags = new Set();
+    for (const c of data.charts) {
+        for (let i = 0; i < c.tb.length; i++) {
+            const tm = byId.get(c.tb[i]);
+            const tag = c.tv[i];
+            if (tm.key !== "su") {
+                assert.notEqual(tag, tm.sym, `Bare table symbol ${tag} on ${c.h}`);
+            }
+            if (c.tb[i] === manjiId) manjiTags.add(tag);
+        }
+    }
+    for (const expected of ["卍10-", "卍10+", "卍11-", "卍11+", "卍12-", "卍12+", "卍★★4?", "卍隔離"]) {
+        assert.ok(manjiTags.has(expected), `Missing expected tag ${expected}`);
     }
 });

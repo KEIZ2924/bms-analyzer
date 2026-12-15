@@ -97,6 +97,41 @@ export function lnLabel(c) {
     return c.f & 1 ? "LN" : c.f & 2 ? "Mixed LN" : "Light LN";
 }
 
+export function parseTableLevel(tag, sym) {
+    if (!tag) return { group: 3, sub: "", num: -Infinity, raw: "" };
+    let rest = (sym && tag.startsWith(sym)) ? tag.slice(sym.length) : tag;
+    rest = rest.trim();
+    if (!rest) return { group: 3, sub: "", num: -Infinity, raw: "" };
+    // Group 0: pure main numeric tier with optional +/- suffix (e.g. "10-", "10", "10+", "0-", "05", "-2")
+    const m = rest.match(/^(-?\d+(?:\.\d+)?)([+-])?$/);
+    if (m) {
+        let num = parseFloat(m[1]);
+        if (m[2] === "+") num += 0.5;
+        else if (m[2] === "-") num -= 0.25;
+        return { group: 0, sub: "", num, raw: rest };
+    }
+    // Group 1: sub-series or special-prefix numeric tier (e.g. "★★4?", "(s)5", "重発狂3", "◆18")
+    const m2 = rest.match(/^(.*?)(-?\d+(?:\.\d+)?)([+-?]*)$/);
+    if (m2) {
+        let num = parseFloat(m2[2]);
+        if (m2[3].includes("+")) num += 0.5;
+        else if (m2[3].includes("-")) num -= 0.25;
+        return { group: 1, sub: m2[1].trim(), num, raw: rest };
+    }
+    // Group 2: named / symbolic special tier (e.g. "隔離", "?", "???", "提案", "地力", "BEGINNER")
+    return { group: 2, sub: "", num: -Infinity, raw: rest };
+}
+
+export function compareTableLevels(tagA, tagB, sym, dir = -1) {
+    const ka = parseTableLevel(tagA, sym);
+    const kb = parseTableLevel(tagB, sym);
+    if (ka.group !== kb.group) return ka.group - kb.group;
+    if (ka.sub !== kb.sub) return ka.sub.localeCompare(kb.sub, "ja");
+    if (ka.group <= 1 && ka.num !== kb.num) return dir * (ka.num - kb.num);
+    if (ka.raw !== kb.raw) return dir * ka.raw.localeCompare(kb.raw, "ja");
+    return 0;
+}
+
 export const filters = [
     ["Ratings", [
         ["regular", "Both within sr1–st12", c => !outside(c.e) && !outside(c.d)],

@@ -1,9 +1,9 @@
 // BMS Difficulty — 7K EASY & LR2 HARD Dual-Head Explorer + Local V4.1 Client-Side Analyzer
 
-const DATA_URL = "data/charts.json?v=vibro1";
+const DATA_URL = "data/charts.json?v=tags2";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
-import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, filters } from "./catalog.js?v=20261215ui6";
+import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, filters } from "./catalog.js?v=20261215ui8";
 
 const mobile = matchMedia("(max-width: 860px)");
 const byId = id => document.getElementById(id);
@@ -334,22 +334,6 @@ function enrichRow(c) {
     };
 }
 
-function parseTableLevel(tag, sym) {
-    if (!tag) return { hasNum: false, num: -Infinity, raw: "" };
-    let rest = (sym && tag.startsWith(sym)) ? tag.slice(sym.length) : tag;
-    rest = rest.trim();
-    const m = rest.match(/^(-?\d+(?:\.\d+)?)([+-])?$/);
-    if (m) {
-        let num = parseFloat(m[1]);
-        if (m[2] === "+") num += 0.5;
-        else if (m[2] === "-") num -= 0.25;
-        return { hasNum: true, num, raw: rest };
-    }
-    const m2 = rest.match(/(-?\d+(?:\.\d+)?)/);
-    if (m2) return { hasNum: true, num: parseFloat(m2[1]), raw: rest };
-    return { hasNum: false, num: -Infinity, raw: rest };
-}
-
 function getRowPrimaryTable(c) {
     const tb = c.tb || [];
     for (let i = 0; i < tb.length; i++) {
@@ -462,11 +446,8 @@ function sortFiltered() {
         state.filtered.sort((a, b) => {
             if (activeTid >= 0) {
                 const sym = state.tables[activeTid]?.sym || "";
-                const ka = parseTableLevel(a._tvMap.get(activeTid), sym);
-                const kb = parseTableLevel(b._tvMap.get(activeTid), sym);
-                if (ka.hasNum !== kb.hasNum) return ka.hasNum ? -1 : 1;
-                if (ka.hasNum && ka.num !== kb.num) return dir * (ka.num - kb.num);
-                if (ka.raw !== kb.raw) return dir * ka.raw.localeCompare(kb.raw, "ja");
+                const cmp = compareTableLevels(a._tvMap.get(activeTid), b._tvMap.get(activeTid), sym, dir);
+                if (cmp !== 0) return cmp;
                 return b.e - a.e;
             }
             const ta = getRowPrimaryTable(a);
@@ -478,10 +459,8 @@ function sortFiltered() {
             }
             if (ta >= 0) {
                 const sym = state.tables[ta]?.sym || "";
-                const ka = parseTableLevel(a._tvMap.get(ta), sym);
-                const kb = parseTableLevel(b._tvMap.get(ta), sym);
-                if (ka.hasNum !== kb.hasNum) return ka.hasNum ? -1 : 1;
-                if (ka.hasNum && ka.num !== kb.num) return dir * (ka.num - kb.num);
+                const cmp = compareTableLevels(a._tvMap.get(ta), b._tvMap.get(ta), sym, dir);
+                if (cmp !== 0) return cmp;
             }
             return b.e - a.e;
         });
