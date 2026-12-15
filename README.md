@@ -28,14 +28,35 @@ node tools/serve.mjs          # http://127.0.0.1:4173/
 ## Key Files
 
 ```text
-index.html            Single-page explorer & upload shell
-src/styles.css        High-density dark theme, sticky headers & detail sidebar
-src/app.js            Catalog filtering/sorting/detail panel + upload & drag-drop controller
-src/v41Parser.js      Pure-JS LR2-tolerant 7K BMS parser (incl. BPM/#STOP/mines & MD5)
-src/v41Features.js    Pure-JS V4.1 dual-physics & Vibro/Gachi feature extractor
-src/v41Model.js       Pure-JS 30-model V4.1 neural ensemble forward engine
-src/v41Worker.js      Off-main-thread Web Worker for client-side chart inference
-models/v41_weights.bin Full 30-model V4.1 int8 weights (2.14 MiB, max |Δ| < 0.01 vs PyTorch)
-data/charts.json      Precomputed V4.1 dataset (41,868 7K charts, 44 tables, 10.4 MiB)
-tools/serve.mjs       Zero-dependency local static server (http://127.0.0.1:4173/)
+index.html              Single-page explorer, upload & Model/SDK download modal
+src/styles.css          High-density dark theme, sticky headers & detail sidebar
+src/app.js              Catalog filtering/sorting/detail panel + upload & SDK modal
+src/v41Parser.js        Pure-JS LR2-tolerant 7K BMS parser (incl. BPM/#STOP/mines & MD5)
+src/v41Features.js      Pure-JS V4.1 dual-physics & Vibro/Gachi feature extractor
+src/v41Model.js         Pure-JS 30-model V4.1 neural ensemble forward engine
+src/v41Worker.js        Off-main-thread Web Worker for client-side chart inference
+models/v41_weights.bin  Full 30-model V4.1 int8 weights (2.14 MiB, max |Δ| < 0.01 vs PyTorch)
+models/latest.json      Stable release & auto-update manifest (version + SHA-256)
+sdk/js/bms-diff.mjs     Zero-dependency Node.js 18+ CLI & ESM SDK (with --update)
+sdk/python/bms_diff.py  Standalone pure-NumPy Python CLI & SDK (no PyTorch, with --update)
+MODEL_SPEC.md           V41W binary container & cross-language porting specification
+data/charts.json        Precomputed V4.1 dataset (41,868 7K charts, 44 tables, 9.9 MiB)
+tools/serve.mjs         Zero-dependency local static server (http://127.0.0.1:4173/)
+LICENSE                 MIT License (code and model weights)
 ```
+
+## Local Integration & Stable Updates
+
+```bash
+# Node.js (zero dependencies, Node 18+)
+node sdk/js/bms-diff.mjs chart.bms
+node sdk/js/bms-diff.mjs --update
+
+# Python (pure NumPy, no PyTorch)
+pip install numpy
+python sdk/python/bms_diff.py chart.bms
+python sdk/python/bms_diff.py --update
+```
+
+See [MODEL_SPEC.md](MODEL_SPEC.md), [sdk/js/README.md](sdk/js/README.md), and [sdk/python/README.md](sdk/python/README.md).
+

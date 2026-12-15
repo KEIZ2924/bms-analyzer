@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMS Difficulty — 7K EASY &amp; HARD Explorer</title>
-<link rel="stylesheet" href="src/styles.css?v=20261215b">
+<link rel="stylesheet" href="src/styles.css?v=20261215c">
 </head>
 <body>
 <header class="top">
@@ -22,6 +22,7 @@
         <input id="dirInput" type="file" webkitdirectory multiple hidden>
         <button id="uploadBtn" type="button" class="upload-btn" title="选择或拖拽 .bms/.bme/.bml 文件在浏览器本地分析，不上传服务器">⬆ 上传谱面分析</button>
         <button id="uploadDirBtn" type="button" class="upload-btn secondary" title="选择一个谱面文件夹批量分析其中的 7K BMS 文件">选择文件夹</button>
+        <button id="sdkBtn" type="button" class="upload-btn secondary" title="下载 V4.1 离线权重、查看 Node.js / Python 本地接入与稳定版自动更新">⬇ 模型 / SDK</button>
     </div>
 </header>
 
@@ -119,6 +120,61 @@
 
 <footer class="foot" id="footerInfo"></footer>
 
-<script type="module" src="src/app.js?v=20261215b"></script>
+<dialog id="sdkModal" class="sdk-modal">
+    <div class="sdk-head">
+        <div>
+            <h2 id="sdkTitle">模型下载与本地接入</h2>
+            <p class="sdk-sub" id="sdkMeta">MIT 开源协议 · 全 30 模型单文件权重（2.14 MiB）· 支持 Node.js / Python 零后端离线推理</p>
+        </div>
+        <button id="closeSdkModal" type="button" class="ghost">✕</button>
+    </div>
+
+    <div class="sdk-dl-bar">
+        <a id="dlWeightsLink" class="upload-btn" href="models/v41_weights.bin" download="v41_weights.bin">⬇ 下载权重 (v41_weights.bin)</a>
+        <a id="releasesLink" class="link-btn" href="https://github.com/KEIZ2924/bms-analyzer/releases" target="_blank" rel="noopener noreferrer">稳定版 Releases ↗</a>
+        <a class="link-btn" href="models/latest.json" target="_blank" rel="noopener noreferrer">latest.json ↗</a>
+        <a class="link-btn" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">格式规范 ↗</a>
+        <button id="copyShaBtn" type="button" class="ghost md5-btn" title="点击复制完整 SHA-256">SHA-256: 7c160642…</button>
+    </div>
+
+    <div class="sdk-grid">
+        <div class="sdk-card">
+            <div class="sdk-card-h">
+                <span>Node.js SDK / CLI（零依赖，Node 18+）</span>
+                <button type="button" class="ghost copy-snip" data-copy="snipNode">复制</button>
+            </div>
+            <pre id="snipNode">git clone https://github.com/KEIZ2924/bms-analyzer.git
+cd bms-analyzer
+# 单谱或目录批量推理
+node sdk/js/bms-diff.mjs chart.bms
+node sdk/js/bms-diff.mjs D:\BMS\SONGS --json &gt; scores.json
+# 自动检查并更新至最新稳定版权重
+node sdk/js/bms-diff.mjs --update</pre>
+        </div>
+
+        <div class="sdk-card">
+            <div class="sdk-card-h">
+                <span>Python SDK / CLI（仅需 NumPy，免装 PyTorch）</span>
+                <button type="button" class="ghost copy-snip" data-copy="snipPy">复制</button>
+            </div>
+            <pre id="snipPy">pip install numpy
+# 单谱或目录批量推理（约 0.2s/首）
+python sdk/python/bms_diff.py chart.bms
+python sdk/python/bms_diff.py D:\BMS\SONGS --json &gt; scores.json
+# 自动检查并更新至最新稳定版权重
+python sdk/python/bms_diff.py --update</pre>
+        </div>
+    </div>
+
+    <div class="sdk-card" style="margin-top:8px">
+        <div class="sdk-card-h">
+            <span>第三方工具自动检查稳定版更新（Manifest URL）</span>
+            <button type="button" class="ghost copy-snip" data-copy="snipManifest">复制</button>
+        </div>
+        <pre id="snipManifest">https://keiz2924.github.io/bms-analyzer/models/latest.json</pre>
+    </div>
+</dialog>
+
+<script type="module" src="src/app.js?v=20261215c"></script>
 </body>
 </html>

@@ -1,0 +1,33 @@
+{
+  "latest": "4.1.0",
+  "tag": "v4.1.0",
+  "format": "V41W",
+  "license": "MIT",
+  "released": "2026-12-15",
+  "weights_file": "v41_weights.bin",
+  "size_bytes": 2246820,
+  "sha256": "7c160642a65b23a8bcf9870c76960c693895d0d14d9844aac418fdb1c08ef67a",
+  "models_count": 30,
+  "heads": ["easy", "hard"],
+  "min_sdk": "4.1.0",
+  "pages_mirror": "https://keiz2924.github.io/bms-analyzer/models/v41_weights.bin",
+  "release_url": "https://github.com/KEIZ2924/bms-analyzer/releases/download/v4.1.0/v41_weights.bin",
+  "releases_page": "https://github.com/KEIZ2924/bms-analyzer/releases",
+  "metrics": {
+    "easy_v1_dev_mae": 0.5125,
+    "easy_blind_mae": 0.5081,
+    "hard_blind_mae": 0.6137,
+    "hard_blind_r": 0.9940,
+    "hard_total_ge240_invariance": 0.0
+  },
+  "changelog": "Dual-head 7K EASY + LR2 HARD (TOTAL>=240 physically invariant, #RANK 0..4 ms windows), smooth Vibro/Gachi chord-mask decomposition, Soflan/#STOP/#MINE visual gimmick channels, 30-model per-row int8 bundle (max |delta| < 0.01 vs PyTorch fp32).",
+  "history": [
+    {
+      "version": "4.1.0",
+      "tag": "v4.1.0",
+      "released": "2026-12-15",
+      "weights_file": "v41_weights.bin",
+      "sha256": "7c160642a65b23a8bcf9870c76960c693895d0d14d9844aac418fdb1c08ef67a"
+    }
+  ]
+}

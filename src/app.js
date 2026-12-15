@@ -114,6 +114,14 @@ const dom = {
     dirInput: document.getElementById("dirInput"),
     uploadBtn: document.getElementById("uploadBtn"),
     uploadDirBtn: document.getElementById("uploadDirBtn"),
+    sdkBtn: document.getElementById("sdkBtn"),
+    sdkModal: document.getElementById("sdkModal"),
+    closeSdkModal: document.getElementById("closeSdkModal"),
+    sdkTitle: document.getElementById("sdkTitle"),
+    sdkMeta: document.getElementById("sdkMeta"),
+    dlWeightsLink: document.getElementById("dlWeightsLink"),
+    releasesLink: document.getElementById("releasesLink"),
+    copyShaBtn: document.getElementById("copyShaBtn"),
     uploadBanner: document.getElementById("uploadBanner"),
     uploadSummary: document.getElementById("uploadSummary"),
     addMoreBtn: document.getElementById("addMoreBtn"),
@@ -548,6 +556,53 @@ function bindEvents() {
     dom.fileInput.addEventListener("change", (e) => { if (e.target.files?.length) handleFiles(e.target.files); });
     dom.dirInput.addEventListener("change", (e) => { if (e.target.files?.length) handleFiles(e.target.files); });
     dom.backCatalogBtn.addEventListener("click", switchToCatalog);
+
+    // Model / SDK modal
+    let manifestLoaded = false;
+    let currentSha = "7c160642a65b23a8bcf9870c76960c693895d0d14d9844aac418fdb1c08ef67a";
+    dom.sdkBtn.addEventListener("click", async () => {
+        dom.sdkModal.showModal();
+        if (!manifestLoaded) {
+            manifestLoaded = true;
+            try {
+                const r = await fetch("models/latest.json");
+                if (r.ok) {
+                    const m = await r.json();
+                    const mb = ((m.size_bytes || 0) / 1048576).toFixed(2);
+                    dom.sdkTitle.textContent = `模型下载与本地接入 · v${m.latest}`;
+                    dom.sdkMeta.textContent = `${m.license || "MIT"} 协议 · 发布于 ${m.released} · 全 ${m.models_count || 30} 模型（${mb} MiB）· 纯本地零后端推理`;
+                    if (m.weights_file) {
+                        dom.dlWeightsLink.href = `models/${m.weights_file}`;
+                        dom.dlWeightsLink.download = m.weights_file;
+                        dom.dlWeightsLink.textContent = `⬇ 下载权重 (${m.weights_file})`;
+                    }
+                    if (m.releases_page) dom.releasesLink.href = m.releases_page;
+                    if (m.sha256) {
+                        currentSha = m.sha256;
+                        dom.copyShaBtn.textContent = `SHA-256: ${currentSha.slice(0, 12)}…`;
+                        dom.copyShaBtn.title = `点击复制完整 SHA-256: ${currentSha}`;
+                    }
+                }
+            } catch {}
+        }
+    });
+    dom.closeSdkModal.addEventListener("click", () => dom.sdkModal.close());
+    dom.sdkModal.addEventListener("click", (e) => { if (e.target === dom.sdkModal) dom.sdkModal.close(); });
+    dom.copyShaBtn.addEventListener("click", () => {
+        navigator.clipboard?.writeText(currentSha);
+        const orig = dom.copyShaBtn.textContent;
+        dom.copyShaBtn.textContent = "已复制 SHA-256 ✓";
+        setTimeout(() => { dom.copyShaBtn.textContent = orig; }, 1500);
+    });
+    for (const btn of document.querySelectorAll(".copy-snip")) {
+        btn.addEventListener("click", () => {
+            const pre = document.getElementById(btn.dataset.copy);
+            if (!pre) return;
+            navigator.clipboard?.writeText(pre.textContent);
+            btn.textContent = "已复制 ✓";
+            setTimeout(() => { btn.textContent = "复制"; }, 1400);
+        });
+    }
 
     // Drag & drop anywhere on page
     let dragDepth = 0;
