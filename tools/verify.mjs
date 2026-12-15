@@ -10,7 +10,7 @@ import { promisify } from "node:util";
 import { analyseChart } from "../src/pipeline.js";
 
 const run = promisify(execFile);
-const HARNESS = process.env.BMSINFO || String.raw`D:\Code\_scratch\bmsinfo-build\bmsinfo.exe`;
+const HARNESS = process.env.BMSINFO || String.raw`D:\Code\01-lr2-bms\_scratch\bmsinfo-build\bmsinfo.exe`;
 
 const files = process.argv.slice(2);
 if (!files.length) {

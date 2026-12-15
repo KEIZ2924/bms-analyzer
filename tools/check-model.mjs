@@ -26,7 +26,7 @@ console.log(`models ${model.modelCount}`);
 
 let worst = 0;
 for (const [file, chart, expected] of CASES) {
-    const raw = readFileSync(join("D:/Code/_scratch", file));
+    const raw = readFileSync(join("D:/Code/01-lr2-bms/_scratch", file));
     const windows = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
     const started = performance.now();
     const result = model.score(windows);

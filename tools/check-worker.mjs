@@ -20,7 +20,7 @@ globalThis.fetch = async (url) => {
 
 await import("../src/ratingWorker.js");
 
-const raw = readFileSync("D:/Code/_scratch/win1.bin");
+const raw = readFileSync("D:/Code/01-lr2-bms/_scratch/win1.bin");
 const windows = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
 
 const started = performance.now();
