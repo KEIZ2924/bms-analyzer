@@ -250,7 +250,7 @@ const state = {
     sortAsc: false,
     page: 1,
     pageSize: 100,
-    selectedMd5: null,
+    selectedChart: null,
     worker: null,
     jobSeq: 0,
     pendingJobs: 0,
@@ -496,25 +496,10 @@ function sortFiltered() {
 
 function updateSortHeaders() {
     for (const th of dom.ths) {
-        const k = th.dataset.sort;
-        let lbl = th.querySelector(".th-lbl");
-        if (!lbl) {
-            const base = th.dataset.label || th.textContent.replace(/[ ↑↓]+$/g, "");
-            th.dataset.label = base;
-            lbl = el("span", "th-lbl", base);
-            const resizer = th.querySelector(".col-resizer");
-            th.textContent = "";
-            th.appendChild(lbl);
-            if (resizer) th.appendChild(resizer);
-        }
-        th.setAttribute("aria-sort", k === state.sortKey ? (state.sortAsc ? "ascending" : "descending") : "none");
-        const base = th.dataset.label;
-        if (k === state.sortKey) {
-            th.classList.add("active-sort");
-            lbl.textContent = `${base} ${state.sortAsc ? "↑" : "↓"}`;
+        if (th.dataset.sort === state.sortKey) {
+            th.setAttribute("aria-sort", state.sortAsc ? "ascending" : "descending");
         } else {
-            th.classList.remove("active-sort");
-            lbl.textContent = base;
+            th.removeAttribute("aria-sort");
         }
     }
 }
@@ -528,7 +513,7 @@ function renderTable() {
     state.page = Math.min(Math.max(1, state.page), totalPages);
     const start = (state.page - 1) * state.pageSize;
     const end = Math.min(total, start + state.pageSize);
-    if (state.selectedMd5 && !state.filtered.slice(start, end).some(c => c.h === state.selectedMd5)) closeDetail();
+    if (state.selectedChart && !state.filtered.slice(start, end).includes(state.selectedChart)) closeDetail();
 
     byId("empty").hidden = total !== 0;
     byId("showMatches").textContent = "Show " + total.toLocaleString() + (total === 1 ? " chart" : " charts");
@@ -543,8 +528,11 @@ function renderTable() {
     for (let i = start; i < end; i++) {
         const c = state.filtered[i];
         const tr = document.createElement("tr");
-        if (c.h === state.selectedMd5) tr.classList.add("active");
-        tr.addEventListener("click", () => openDetail(c, tr));
+        if (c === state.selectedChart) tr.classList.add("active");
+        tr.addEventListener("click", () => {
+            if (state.selectedChart === c) closeDetail();
+            else openDetail(c, tr);
+        });
 
         tr.tabIndex = 0;
         tr.onkeydown = onEnter;
@@ -621,7 +609,7 @@ function makeHero(lbl, num, sub, cls) {
 }
 
 function openDetail(c, trEl) {
-    state.selectedMd5 = c.h;
+    state.selectedChart = c;
     for (const row of dom.tbody.querySelectorAll("tr.active")) row.classList.remove("active");
     if (trEl) trEl.classList.add("active");
 
@@ -734,7 +722,7 @@ function closeDetail() {
     if (sheet.open) sheet.close();
     if (dom.detail.parentElement === sheet) document.querySelector("main").appendChild(dom.detail);
     dom.detail.hidden = true;
-    state.selectedMd5 = null;
+    state.selectedChart = null;
     for (const row of dom.tbody.querySelectorAll("tr.active")) row.classList.remove("active");
 }
 
@@ -770,8 +758,9 @@ function ensureWorker() {
             updateUploadBanner();
             applyFilters();
             if (state.uploaded.length === 1 || state.pendingJobs === 0) {
-                const target = state.filtered.find((x) => x.h === row.h);
-                if (target && (state.uploaded.length === 1 || !mobile.matches)) openDetail(target, null);
+                if (state.filtered.includes(row) && (state.uploaded.length === 1 || !mobile.matches)) {
+                    openDetail(row, null);
+                }
             }
             return;
         }
@@ -1108,6 +1097,7 @@ function bindEvents() {
         renderTable();
     });
     dom.closeDetail.addEventListener("click", closeDetail);
+    dom.detailTitle.addEventListener("click", closeDetail);
 }
 
 async function init() {

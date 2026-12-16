@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMS Difficulty — 7K EASY &amp; HARD Explorer</title>
-<link rel="stylesheet" href="src/styles.css?v=20261216v42">
+<link rel="stylesheet" href="src/styles.css?v=20261216table">
 </head>
 <body>
 <header class="top">
@@ -107,7 +107,7 @@
                 <tr>
                     <th data-col="t" data-sort="t">Chart</th>
                     <th data-col="a" data-sort="a">Artist</th>
-                    <th data-col="e" data-sort="e" class="num active-sort" title="Green lamp rating">EASY</th>
+                    <th data-col="e" data-sort="e" class="num" aria-sort="descending" title="Green lamp rating">EASY</th>
                     <th data-col="d" data-sort="d" class="num" title="White lamp rating, relative to other HARD clears">HARD</th>
                     <th data-col="he" data-sort="he" class="num" title="HARD minus EASY. Negative values indicate easier white lamps compared with charts in the same EASY tier.">H−E</th>
                     <th data-col="ir" data-sort="ir" class="num" title="Estimates from LR2IR records. Sorted by EASY, or HARD when EASY is unavailable.">LR2IR (E / H)</th>
@@ -141,7 +141,7 @@
 
     <aside id="detail" class="detail" hidden>
         <button aria-label="Close chart details" id="closeDetail" class="ghost close" type="button">✕</button>
-        <h2 id="detailTitle"></h2>
+        <h2><button type="button" id="detailTitle" title="Close chart details"></button></h2>
         <p id="detailArtist" class="meta"></p>
 
         <div id="detailHero" class="hero-grid"></div>
@@ -215,6 +215,6 @@ python sdk/python/bms_diff.py --update</pre>
     </div>
 </dialog>
 
-<script type="module" src="src/app.js?v=20261216tn"></script>
+<script type="module" src="src/app.js?v=20261216table"></script>
 </body>
 </html>
