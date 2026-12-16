@@ -83,7 +83,8 @@ export function offset(diff) {
     return [diff < 0 ? "Slightly easier" : "Slightly harder", "he-mid"];
 }
 
-export const outside = score => score < -25 || score > 12;
+export const extrapolation = score => score < -25 ? "low" : score > 12 ? "high" : null;
+export const outside = score => extrapolation(score) !== null;
 export const hasIr = c => c.ir?.[1] != null || c.ir?.[2] != null;
 export const hasLn = c => !!(c.ln?.[0] || c.ln?.[1] || (c.f & 3));
 

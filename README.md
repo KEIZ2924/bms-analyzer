@@ -17,7 +17,7 @@ node tools/serve.mjs          # http://127.0.0.1:4173/
 
 - The browser starts on **Stella**. Click **All charts** to search all 41,868 charts from 44 tables. **Reset** returns to Stella. Combine filters with **Filters**. Results must satisfy every checked option. Min and Max filter predicted ratings and start empty. Leave either blank for an open-ended range.
 - Desktop users can resize columns and choose **Columns** to change the visible fields. On a phone, tap a card to see the same chart details in a bottom sheet.
-- **Rating guide** explains the two gauges and the amber text used for predictions outside sr1–st12.
+- **Rating guide** explains the two gauges and the rating colors for predictions below sr1 (teal) and above st12 (amber).
 - **Upload / Drag-and-Drop Chart Analysis (100% Local in Browser)**: click **Analyze files** / **Open folder** or drag `.bms/.bme/.bml/.bmx` files anywhere onto the page. Everything runs locally in a Web Worker using the full 30-model V4.2 dual-head ensemble (`models/v42_weights.bin`, 2.25 MiB) — nothing is uploaded to any server.
 
 ## Columns

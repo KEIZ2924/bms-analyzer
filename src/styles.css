@@ -468,7 +468,8 @@ body:has(dialog[open]) { overflow:hidden; }
 .results tbody tr.active { background:#172840; }
 .results tbody tr.active td:first-child { box-shadow:inset 3px 0 var(--accent); }
 .badge, .t-chip { font-size:11px; line-height:1.4; padding:1px 5px; margin-block:1px; }
-.extrapolated { color:#ffc25c; }
+.extrapolated-low { color:#2dd4bf; }
+.extrapolated-high { color:#ffc25c; }
 .col-ir-dim { color:#96a5bb; }
 .hero-card { min-width:0; }
 .hero-card .lbl, .hero-card .sub { font-size:11.5px; }

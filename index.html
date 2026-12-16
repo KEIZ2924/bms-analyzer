@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMS Difficulty — 7K EASY &amp; HARD Explorer</title>
-<link rel="stylesheet" href="src/styles.css?v=20261216levels">
+<link rel="stylesheet" href="src/styles.css?v=20261216rating">
 </head>
 <body>
 <header class="top">
@@ -83,7 +83,7 @@
         <p>Compare EASY ratings for green lamps and HARD ratings for white lamps. A chart rated EASY st11.82 and HARD st9.78 has a relatively approachable white lamp for its EASY tier. Switching to HARD may still make it harder to clear.</p>
         <p><b>H−E</b> is HARD minus EASY. Within ±0.5 the two rankings are close. Green (≤ −1.2) and red (≥ +1.2) highlight larger differences.</p>
         <h3>Ratings, table levels and player records</h3>
-        <p>sr1–12, sl0–12 and st0–12 form one scale. The next step after sl12 is st0. EASY and HARD are model predictions. <span class="extrapolated">Amber numbers</span> fall outside sr1–st12 and are less certain. HARD clears are scarce above st10.</p>
+        <p>sr1–12, sl0–12 and st0–12 form one scale. The next step after sl12 is st0. EASY and HARD are model predictions. <span class="extrapolated-low">Teal numbers</span> are below sr1. <span class="extrapolated-high">Amber numbers</span> are above st12. Both are less certain. HARD clears are scarce above st10.</p>
         <p>Choose a table, then click a level to see charts at that original table level. All levels clears just this selection.</p>
         <p>The range boxes filter the selected predicted rating, including both limits. Enter sl8 or st5. A bare number means st. Leave Min or Max blank for no limit. Tables shows the original community ratings.</p>
         <p><b>LR2IR estimates</b> use players’ best lamps. Counts include everyone with a record. Some charts have too few clears or failures to estimate a rating.</p>
@@ -217,6 +217,6 @@ python sdk/python/bms_diff.py --update</pre>
     </div>
 </dialog>
 
-<script type="module" src="src/app.js?v=20261216levels"></script>
+<script type="module" src="src/app.js?v=20261216rating"></script>
 </body>
 </html>

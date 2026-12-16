@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { judge, lnLabel, ratio, fmtRatio, tnMedian, tnBand, offset, outside, filters, hasIr, parseTableLevel, compareTableLevels, tableLevels } from "../src/catalog.js";
+import { judge, lnLabel, ratio, fmtRatio, tnMedian, tnBand, offset, extrapolation, outside, filters, hasIr, parseTableLevel, compareTableLevels, tableLevels } from "../src/catalog.js";
 
 const match = Object.fromEntries(filters.flatMap(([, group]) =>
     group.map(([id, , predicate]) => [id, predicate])));
@@ -67,7 +67,9 @@ test("H−E and IR filters use the displayed thresholds", () => {
     }
     assert.ok(hasIr({ ir: [51, null, 0] }));
     assert.ok(!hasIr({ ir: [51, null, null] }));
-    assert.deepEqual([-25.1, -25, 12, 12.1].map(outside), [true, false, false, true]);
+    const scores = [-25.02, -25, 12, 12.01];
+    assert.deepEqual(scores.map(extrapolation), ["low", null, null, "high"]);
+    assert.deepEqual(scores.map(outside), [true, false, false, true]);
 });
 
 test("catalog retains sparse holds and keeps percentages out of LN badges", () => {

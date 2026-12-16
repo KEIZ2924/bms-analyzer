@@ -3,7 +3,7 @@
 const DATA_URL = "data/charts.json?v=v42";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
-import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, tableLevels, filters } from "./catalog.js?v=20261216levels";
+import { judge, ratio, fmtRatio, tnBand, offset, extrapolation, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, tableLevels, filters } from "./catalog.js?v=20261216rating";
 
 const mobile = matchMedia("(max-width: 860px)");
 const byId = id => document.getElementById(id);
@@ -32,6 +32,16 @@ function fmtLevel(y) {
     if (y >= -0.005) return `st${Math.max(0, y).toFixed(2)}`;
     if (y >= -13.005) return `sl${Math.max(0, y + 13).toFixed(2)}`;
     return `sr${(y + 26).toFixed(2)}`;
+}
+
+function renderRating(node, score) {
+    node.textContent = fmtLevel(score);
+    const side = extrapolation(score);
+    if (side) {
+        node.classList.add("extrapolated-" + side);
+        node.title = side === "low" ? "Below sr1. Use with caution." : "Above st12. Use with caution.";
+    }
+    return node;
 }
 
 function parseLevelInput(str) {
@@ -600,12 +610,9 @@ function renderTable() {
         chart.title = `${c.t} ${c.s || ""} ${c._file || ""}`.trim();
         if (!mobile.matches && visible.has("a")) cell("a", c.a || "—", "col-artist").title = c.a || "";
         for (const [key, lamp, cls] of [["e", "EASY", "val-easy"], ["d", "HARD", "val-hard"]]) {
-            const td = cell(key, fmtLevel(c[key]), "num " + cls);
+            const td = cell(key, "", "num " + cls);
             td.dataset.lamp = lamp;
-            if (outside(c[key])) {
-                td.classList.add("extrapolated");
-                td.title = "Outside the sr1–st12 reference range. Use with caution.";
-            }
+            renderRating(td, c[key]);
         }
         const he = c._he;
         const [hint, heCls] = offset(he);
@@ -653,10 +660,10 @@ function appendTableTags(container, chart, activeTid, limit) {
     }
 }
 
-function makeHero(lbl, num, sub, cls) {
+function makeHero(lbl, num, sub) {
     const card = el("div", "hero-card");
     card.appendChild(el("div", "lbl", lbl));
-    card.appendChild(el("div", `num ${cls || ""}`, num));
+    card.appendChild(num);
     card.appendChild(el("div", "sub", sub));
     return card;
 }
@@ -674,9 +681,9 @@ function openDetail(c, trEl) {
     const he = c._he;
     const [heHint, heCls] = offset(he);
     dom.detailHero.replaceChildren(
-        makeHero("EASY", fmtLevel(c.e), "Green lamp", "val-easy" + (outside(c.e) ? " extrapolated" : "")),
-        makeHero("HARD", fmtLevel(c.d), "White lamp", "val-hard" + (outside(c.d) ? " extrapolated" : "")),
-        makeHero("H−E", (he > 0 ? "+" : "") + he.toFixed(2), heHint, heCls),
+        makeHero("EASY", renderRating(el("div", "num val-easy"), c.e), "Green lamp"),
+        makeHero("HARD", renderRating(el("div", "num val-hard"), c.d), "White lamp"),
+        makeHero("H−E", el("div", "num " + heCls, (he > 0 ? "+" : "") + he.toFixed(2)), heHint),
     );
     byId("lampNote").textContent = "H−E compares white lamps within the same EASY tier." +
         (c.d >= 10 ? " HARD clears are scarce at this level." : "");
@@ -757,9 +764,6 @@ function openDetail(c, trEl) {
     });
 
     dom.detailLinks.replaceChildren(bmsIr, lr2Ir, copyBtn);
-    for (const score of dom.detailHero.querySelectorAll(".extrapolated")) {
-        score.title = "Outside the sr1–st12 reference range. Use with caution.";
-    }
     dom.detail.hidden = false;
     dom.detail.scrollTop = 0;
     if (mobile.matches) {
