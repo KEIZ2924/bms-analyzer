@@ -3,7 +3,7 @@
 const DATA_URL = "data/charts.json?v=v42";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
-import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, filters } from "./catalog.js?v=20261216tn";
+import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, filters } from "./catalog.js?v=20261216badges";
 
 const mobile = matchMedia("(max-width: 860px)");
 const byId = id => document.getElementById(id);
@@ -81,36 +81,55 @@ const COL_DEFS = [
     { key: "l",   def: 67, min: 54,  max: 85  },
 ];
 
+const badgeStyles = {
+    "In range": "b-up", "Outside": "b-ht", "LR2IR": "b-up",
+    "H−E ≤ −1.2": "b-lt", "H−E ≥ +1.2": "b-rk",
+    "Any LN": "b-mln", "Light LN": "b-mln", "Mixed LN": "b-mln", "LN": "b-ln", "LN-heavy": "b-ln",
+    "Scratch": "b-scr", "Vibro": "b-vib", "SOFLAN": "b-sf", "Stops": "b-sf", "Mines": "b-mn",
+    "HARD JUDGE": "b-rk", "VH JUDGE": "b-vh", "Low T/N": "b-lt", "High T/N": "b-ht", "Local": "b-up",
+};
+
+function badge(name, hint = "") {
+    const tag = el("span", "badge " + (badgeStyles[name] || "b-neutral"), name);
+    if (hint) tag.title = hint;
+    return tag;
+}
+
 function buildSpecialBadges(c, mode = "table") {
     const frag = document.createDocumentFragment();
-    function add(name, cls, hint = "") {
-        const tag = el("span", "badge " + cls, name);
-        if (hint) tag.title = hint;
-        frag.appendChild(tag);
-    }
+    const add = (name, hint) => frag.appendChild(badge(name, hint));
     const f = c.f || 0;
-    if (c._uploaded) add("Local", "b-up");
+    if (c._uploaded) add("Local");
     if (c.ln && ((f & 3) || mode === "detail" || selectedFilters.has("ln_any"))) {
-        add(lnLabel(c), f & 1 ? "b-ln" : "b-mln", `LN notes ${pct(c.ln[0])}, hold time ${pct(c.ln[1])}`);
+        add(lnLabel(c), `LN notes ${pct(c.ln[0])}, hold time ${pct(c.ln[1])}`);
     }
-    if (f & 4) add("Scratch", "b-scr", "Open chart details for the scratch percentage");
-    if (f & 8) add("Vibro", "b-vib", `Fast fixed-shape repeats (5+ strikes per key at 170 BPM 16ths or faster): ${pct(c.vb ?? 0)}`);
+    if (f & 4) add("Scratch", "Open chart details for the scratch percentage");
+    if (f & 8) add("Vibro", `Fast fixed-shape repeats (5+ strikes per key at 170 BPM 16ths or faster): ${pct(c.vb ?? 0)}`);
     if (c.r === 0 || c.r === 1) {
         const [name, label, windows] = judge(c);
-        add(name, "b-rk", label + " · " + windows);
+        add(name, label + " · " + windows);
     }
     const tn = tnBand(c);
     if (tn.status === "low") {
-        add("Low T/N", "b-lt", `T/N ${fmtRatio(c._ratio)} (< ${fmtRatio(tn.low)} · level median ${fmtRatio(tn.med)})`);
+        add("Low T/N", `T/N ${fmtRatio(c._ratio)} (< ${fmtRatio(tn.low)} · level median ${fmtRatio(tn.med)})`);
     } else if (tn.status === "high") {
-        add("High T/N", "b-ht", `T/N ${fmtRatio(c._ratio)} (> ${fmtRatio(tn.high)} · level median ${fmtRatio(tn.med)})`);
+        add("High T/N", `T/N ${fmtRatio(c._ratio)} (> ${fmtRatio(tn.high)} · level median ${fmtRatio(tn.med)})`);
     }
     if (f & 128) {
-        if (c.sf?.[0] >= 0.4) add("SOFLAN", "b-sf", "Scroll speed changes");
-        if (c.sf?.[1] >= 5) add("Stops", "b-sf", c.sf[1] + " stops");
+        if (c.sf?.[0] >= 0.4) add("SOFLAN", "Scroll speed changes");
+        if (c.sf?.[1] >= 5) add("Stops", c.sf[1] + " stops");
     }
-    if (f & 256) add("Mines", "b-mn", (c.sf?.[2] ?? "20+") + " mines");
+    if (f & 256) add("Mines", (c.sf?.[2] ?? "20+") + " mines");
     return frag;
+}
+
+function filterBadges(names) {
+    const group = el("span", "filter-badges");
+    for (const name of [names].flat()) {
+        if (group.childElementCount) group.append(" or ");
+        group.append(badge(name));
+    }
+    return group;
 }
 
 function updateFilters() {
@@ -119,10 +138,13 @@ function updateFilters() {
     }
     const active = byId("activeFilters");
     active.replaceChildren();
-    for (const [key, label] of allFilters) {
+    for (const [key, names, , note] of allFilters) {
         if (!selectedFilters.has(key)) continue;
-        const btn = el("button", "filter-chip", label + " ×");
-        btn.setAttribute("aria-label", "Remove filter " + label);
+        const btn = el("button", "filter-chip");
+        const tags = filterBadges(names);
+        btn.setAttribute("aria-label", "Remove filter " + tags.textContent);
+        if (note) btn.title = note;
+        btn.append(tags, "×");
         btn.onclick = () => {
             selectedFilters.delete(key);
             updateFilters();
@@ -145,7 +167,7 @@ function initControls() {
     for (const [title, choices] of filters) {
         const list = el("div", "choices");
         byId("filterChoices").append(el("h3", "", title), list);
-        for (const [key, name] of choices) {
+        for (const [key, names, , note] of choices) {
             const label = el("label");
             const box = el("input");
             box.type = "checkbox";
@@ -159,7 +181,10 @@ function initControls() {
                 } else selectedFilters.delete(key);
                 updateFilters();
             };
-            label.append(box, name);
+            const content = el("span", "filter-option");
+            content.append(filterBadges(names));
+            if (note) content.append(el("span", "filter-note", note));
+            label.append(box, content);
             list.appendChild(label);
         }
     }
@@ -581,7 +606,9 @@ function renderTable() {
         }
         if (!mobile.matches && visible.has("r")) {
             const [rank, label, timing] = judge(c);
-            cell("r", rank, c.r <= 1 ? "col-rk-tight" : "col-meta").title = label + " · " + timing;
+            const judgeCell = cell("r", "", "col-meta");
+            judgeCell.append(c.r === 0 || c.r === 1 ? badge(rank) : rank);
+            judgeCell.title = label + " · " + timing;
         }
         if (!mobile.matches && visible.has("tbl")) appendTableTags(cell("tbl"), c, activeTid, 5);
         if (mobile.matches || visible.has("n")) cell("n", c.n.toLocaleString(), "num col-meta");

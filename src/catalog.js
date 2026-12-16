@@ -134,26 +134,28 @@ export function compareTableLevels(tagA, tagB, sym, dir = -1) {
     return 0;
 }
 
+// Each option has a key, badge name(s), predicate and optional explanation.
+// Multiple badges on one checkbox are alternatives.
 export const filters = [
     ["Ratings", [
-        ["regular", "Both within sr1–st12", c => !outside(c.e) && !outside(c.d)],
-        ["outside", "Outside sr1–st12", c => outside(c.e) || outside(c.d)],
-        ["hard_easier", "H−E ≤ −1.2 · Easier white lamp", c => offset(c._he)[1] === "he-neg"],
-        ["hard_harder", "H−E ≥ +1.2 · Harder white lamp", c => offset(c._he)[1] === "he-pos"],
-        ["has_ir", "Has LR2IR estimates", hasIr],
+        ["regular", "In range", c => !outside(c.e) && !outside(c.d), "Both ratings in sr1–st12"],
+        ["outside", "Outside", c => outside(c.e) || outside(c.d), "Either rating beyond sr1–st12"],
+        ["hard_easier", "H−E ≤ −1.2", c => offset(c._he)[1] === "he-neg", "Easier white lamp"],
+        ["hard_harder", "H−E ≥ +1.2", c => offset(c._he)[1] === "he-pos", "Harder white lamp"],
+        ["has_ir", "LR2IR", hasIr, "Has rating estimates"],
     ]],
     ["Chart features", [
-        ["ln_any", "Any LN", hasLn],
-        ["ln_heavy", "High LN share or coverage", c => c.f & 1],
+        ["ln_any", "Any LN", hasLn, "Includes light holds"],
+        ["ln_heavy", "LN", c => c.f & 1, "≥20% of notes or ≥40% hold time"],
         ["no_ln", "No LN", c => !hasLn(c)],
-        ["scr", "Scratch ≥ 15%", c => c.f & 4],
-        ["vibro", "Vibro ≥ 12%", c => c.f & 8],
-        ["soflan", "SOFLAN or frequent stops", c => c.f & 128],
-        ["mine", "20+ mines", c => c.f & 256],
+        ["scr", "Scratch", c => c.f & 4, "≥15% of notes"],
+        ["vibro", "Vibro", c => c.f & 8, "≥12% of key notes"],
+        ["soflan", ["SOFLAN", "Stops"], c => c.f & 128, "5+ stops"],
+        ["mine", "Mines", c => c.f & 256, "20 or more"],
     ]],
     ["Judge and T/N", [
-        ["rank_tight", "HARD JUDGE / VH JUDGE", c => c.r === 0 || c.r === 1],
-        ["low_tot", `Low T/N (< ${TN_LOW_FACTOR.toFixed(2)}× level median)`, c => tnBand(c).status === "low"],
-        ["high_tot", `High T/N (> ${TN_HIGH_FACTOR.toFixed(2)}× level median)`, c => tnBand(c).status === "high"],
+        ["rank_tight", [judges[1][0], judges[0][0]], c => c.r === 0 || c.r === 1, "Tighter timing windows"],
+        ["low_tot", "Low T/N", c => tnBand(c).status === "low", `< ${TN_LOW_FACTOR.toFixed(2)}× EASY level median`],
+        ["high_tot", "High T/N", c => tnBand(c).status === "high", `> ${TN_HIGH_FACTOR.toFixed(2)}× EASY level median`],
     ]],
 ];

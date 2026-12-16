@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMS Difficulty — 7K EASY &amp; HARD Explorer</title>
-<link rel="stylesheet" href="src/styles.css?v=20261216center">
+<link rel="stylesheet" href="src/styles.css?v=20261216badges">
 </head>
 <body>
 <header class="top">
@@ -86,7 +86,7 @@
         <p>The range boxes filter the selected predicted rating, including both limits. Enter sl8 or st5. A bare number means st. Leave Min or Max blank for no limit. Tables shows the original community ratings.</p>
         <p><b>LR2IR estimates</b> use players’ best lamps. Counts include everyone with a record. Some charts have too few clears or failures to estimate a rating.</p>
         <h3>Judge and patterns</h3>
-        <p><b>VH JUDGE</b> (Very Hard, #RANK 0) and <b>HARD JUDGE</b> (#RANK 1) mean tighter judgement windows. They apply to both gauges. Open a chart to see the windows in milliseconds.</p>
+        <p><span class="badge b-vh">VH JUDGE</span> (Very Hard, #RANK 0) and <span class="badge b-rk">HARD JUDGE</span> (#RANK 1) mean tighter judgement windows. They apply to both gauges. Open a chart to see the windows in milliseconds.</p>
         <p><b>TOTAL(T/N)</b> shows TOTAL followed by TOTAL ÷ notes. An EASY PGREAT restores about 1.2 × T/N. HARD uses different rules.</p>
         <p><b>Low T/N</b> means below 0.80× the median for the predicted EASY level. <b>High T/N</b> means above 1.25×. We compare the values shown in chart details. At st0 and above, 0.160–0.250 is normal, including both endpoints.</p>
         <p><b>LN</b> measures long notes as a share of all notes and the time spent holding them. LN starts at 20% of notes or 40% of play time. Mixed LN starts at 5% or 15%. Any LN includes shorter sections too. The game uses separate cutoffs of 15% or 45%.</p>
@@ -215,6 +215,6 @@ python sdk/python/bms_diff.py --update</pre>
     </div>
 </dialog>
 
-<script type="module" src="src/app.js?v=20261216table"></script>
+<script type="module" src="src/app.js?v=20261216badges"></script>
 </body>
 </html>
