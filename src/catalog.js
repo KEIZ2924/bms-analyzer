@@ -134,6 +134,16 @@ export function compareTableLevels(tagA, tagB, sym, dir = -1) {
     return 0;
 }
 
+// Use the exact tag from this table. Different tables can share a symbol.
+export function tableLevels(charts, table) {
+    const counts = new Map();
+    for (const chart of charts) {
+        const tag = chart._tvMap.get(table.id);
+        if (tag) counts.set(tag, (counts.get(tag) || 0) + 1);
+    }
+    return [...counts].sort(([a], [b]) => compareTableLevels(a, b, table.sym, 1));
+}
+
 // Each option has a key, badge name(s), predicate and optional explanation.
 // Multiple badges on one checkbox are alternatives.
 export const filters = [

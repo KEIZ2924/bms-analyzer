@@ -3,7 +3,7 @@
 const DATA_URL = "data/charts.json?v=v42";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
-import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, filters } from "./catalog.js?v=20261216badges";
+import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, tableLevels, filters } from "./catalog.js?v=20261216levels";
 
 const mobile = matchMedia("(max-width: 860px)");
 const byId = id => document.getElementById(id);
@@ -304,6 +304,7 @@ const dom = {
     backCatalogBtn: document.getElementById("backCatalogBtn"),
     filter: document.getElementById("filter"),
     tableFilter: document.getElementById("tableFilter"),
+    tableLevels: byId("tableLevels"),
     specialFilter: document.getElementById("specialFilter"),
     rangeTarget: document.getElementById("rangeTarget"),
     minLvl: document.getElementById("minLvl"),
@@ -415,12 +416,36 @@ function populateTableSelect(tables) {
     }
 }
 
-function applyFilters() {
+function syncTableLevels(tid) {
+    const bar = dom.tableLevels;
+    if (bar.dataset.tid !== String(tid)) {
+        bar.dataset.tid = String(tid);
+        bar.replaceChildren();
+        const table = state.tables[tid];
+        const levels = table ? tableLevels(state.catalog, table) : [];
+        bar.hidden = levels.length < 2;
+        if (bar.hidden) return "";
 
+        for (const [tag, count] of [["", table.count], ...levels]) {
+            const label = el("label");
+            const radio = el("input");
+            radio.type = "radio";
+            radio.name = "tableLevel";
+            radio.value = tag;
+            radio.checked = !tag;
+            label.title = `${table.name} · ${count.toLocaleString()} ${count === 1 ? "chart" : "charts"}`;
+            label.append(radio, el("span", "", tag || "All levels"));
+            bar.appendChild(label);
+        }
+    }
+    return bar.querySelector("input:checked")?.value || "";
+}
+
+function applyFilters() {
     const src = activeSource();
     const q = dom.filter.value.trim().toLowerCase();
-    const tidStr = dom.tableFilter.value;
-    const tid = (state.mode === "catalog" && tidStr !== "") ? Number(tidStr) : -1;
+    const tid = getActiveTid();
+    const level = syncTableLevels(tid);
     const rules = allFilters.filter(([key]) => selectedFilters.has(key));
     const rKey = dom.rangeTarget.value;
     const minV = parseLevelInput(dom.minLvl.value);
@@ -439,6 +464,7 @@ function applyFilters() {
     for (let i = 0; i < src.length; i++) {
         const c = src[i];
         if (tid >= 0 && !c._tbSet.has(tid)) continue;
+        if (level && c._tvMap.get(tid) !== level) continue;
         if (!rules.every(([, , test]) => test(c))) continue;
         if (minV !== null && c[rKey] < minV) continue;
         if (maxV !== null && c[rKey] > maxV) continue;
@@ -1003,11 +1029,14 @@ function bindEvents() {
     dom.minLvl.addEventListener("input", debounced);
     dom.maxLvl.addEventListener("input", debounced);
     dom.tableFilter.addEventListener("change", applyFilters);
+    dom.tableLevels.addEventListener("change", applyFilters);
     dom.rangeTarget.addEventListener("change", applyFilters);
 
     dom.resetBtn.addEventListener("click", () => {
         dom.filter.value = "";
         dom.tableFilter.value = stellaId();
+        const allLevels = dom.tableLevels.querySelector('input[value=""]');
+        if (allLevels) allLevels.checked = true;
         dom.rangeTarget.value = "e";
         dom.minLvl.value = dom.maxLvl.value = "";
         state.sortKey = "e";

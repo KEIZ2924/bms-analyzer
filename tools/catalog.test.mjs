@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { judge, lnLabel, ratio, fmtRatio, tnMedian, tnBand, offset, outside, filters, hasIr, parseTableLevel, compareTableLevels } from "../src/catalog.js";
+import { judge, lnLabel, ratio, fmtRatio, tnMedian, tnBand, offset, outside, filters, hasIr, parseTableLevel, compareTableLevels, tableLevels } from "../src/catalog.js";
 
 const match = Object.fromEntries(filters.flatMap(([, group]) =>
     group.map(([id, , predicate]) => [id, predicate])));
@@ -83,6 +83,24 @@ test("catalog retains sparse holds and keeps percentages out of LN badges", () =
         assert.equal(match.regular(c), !match.outside(c), c.h);
         if (c.ln) assert.doesNotMatch(lnLabel(c), / 0%$/, c.h);
     }
+});
+
+test("level menu counts exact folders from the selected table only", () => {
+    const charts = [
+        [[0, "卍10+"], [1, "卍10"]],
+        [[0, "卍隔離"]],
+        [[0, "卍10"]],
+        [[0, "卍10-"]],
+        [[0, "卍10+"], [1, "卍9"]],
+        [[0, "卍★★4?"]],
+        [[1, "卍11"]],
+    ].map(tags => ({ _tvMap: new Map(tags) }));
+    assert.deepEqual(tableLevels(charts, { id: 0, sym: "卍" }), [
+        ["卍10-", 1], ["卍10", 1], ["卍10+", 2], ["卍★★4?", 1], ["卍隔離", 1],
+    ]);
+    assert.deepEqual(tableLevels(charts, { id: 1, sym: "卍" }), [
+        ["卍9", 1], ["卍10", 1], ["卍11", 1],
+    ]);
 });
 
 test("table tags preserve folder suffixes and sort +/-, special prefixes, and named folders cleanly", () => {
