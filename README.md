@@ -34,7 +34,9 @@ node tools/serve.mjs          # http://127.0.0.1:4173/
 
 **Vibro** marks charts where at least 12% of non-scratch notes belong to steady runs of five or more hits on the same key with the same chord shape. The cutoff is 170 BPM in 16ths (11.33 hits/s per key). It is a heuristic for the badge and SDK `vibroFrac`. V4.2 keeps the V4.1 repetition features and adds separate hand and lane features for scoring.
 
-**TOTAL(T/N)** is visible by default. The value in parentheses is TOTAL divided by the note count, before model clipping. Sorting uses T/N.
+**TOTAL(T/N)** is visible by default. The value in parentheses is TOTAL divided by the note count, before model clipping. Sorting uses the unrounded T/N.
+
+**Low T/N** and **High T/N** use the reference median for the predicted EASY level. Values below 0.80× the median are low and values above 1.25× are high. The site compares the displayed T/N with the displayed limits. Both endpoints count as normal, including 0.160 and 0.250 at st0 and above.
 
 **Optional fields.** Judge shows the judgement setting (#RANK 0–4). LR2IR (E / H) lists estimates derived from player histories, with player counts in the detail view. The count is not a clear count.
 

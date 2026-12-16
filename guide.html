@@ -504,7 +504,7 @@ footer.doc-foot {
                     <tr><td><strong>H−E</strong></td><td><code>HARD − EASY</code> 偏移。±0.5 内表示两灯排位接近；<strong class="hi">绿色（≤ −1.2）</strong>表示同 EASY 档下白灯相对亲民（常因低回复/续航）；<strong class="lo">红色（≥ +1.2）</strong>表示白灯相对更凶（常因中盘绝杀壁/高回复爆发/辛判定）。<strong>差值不能直接换算为“换槽通关率涨多少”。</strong></td></tr>
                     <tr><td><strong class="amb">琥珀色数字</strong></td><td>落在 <code>sr1–st12</code> 之外（<code>&lt; sr1</code> 或 <code>&gt; st12</code>）的外推预测，不确定性高于常规区间，建议点开详情核对。</td></tr>
                     <tr><td><strong>LR2IR (E / H)</strong></td><td>基于历史 LR2IR 玩家最佳灯用 IRT 估算的实测参考值（在 <span class="pill-ui">Columns</span> 中开启，或点开任意谱面在右侧详情查看人数与实测分）。</td></tr>
-                    <tr><td><strong>TOTAL(T/N)</strong></td><td>谱面原 <code>#TOTAL</code> 与单键回复基准 <code>T/N = TOTAL ÷ Notes</code>。EASY 下每颗 PGREAT 约回 <code>1.2 × T/N</code>。<strong><code>Low T/N</code>（&lt; 0.90×）与 <code>High T/N</code>（&gt; 1.25×）按各难度等级实证中位数动态判定</strong>：例如 Stella（<code>st0+</code>）中位数为 <strong>0.200</strong>，正常区间 <strong>0.180–0.250</strong>；物量较少的 Starlight / 低段 Satellite 中位数更高（如 <code>sr6</code> 约 0.536、<code>sl0</code> 约 0.324），不会误判低星谱。</td></tr>
+                    <tr><td><strong>TOTAL(T/N)</strong></td><td><code>T/N = TOTAL ÷ Notes</code>，EASY 下每个 PGREAT 约回复 <code>1.2 × T/N</code>。网页按预测的 EASY 等级取参考中位数。T/N 低于中位数的 <strong>0.80 倍</strong>时标记 <code>Low T/N</code>，高于 <strong>1.25 倍</strong>时标记 <code>High T/N</code>。按详情中显示的数值比较，两个边界都算正常。<code>st0</code> 及以上的参考中位数为 0.200，正常范围为 <strong>0.160–0.250</strong>。<code>sr6</code> 的中位数为 0.536，正常范围为 <strong>0.429–0.670</strong>。</td></tr>
                     <tr><td><strong>Chart features</strong></td><td>自动徽章：<code>LN / Mixed LN / Light LN</code>、<code>Scratch</code>、<code>Vibro</code>、<code>VH JUDGE / HARD JUDGE</code>、<code>Low T/N / High T/N</code>、<code>SOFLAN</code>、<code>Stops</code>、<code>Mines</code>。点击单行可在右侧看精确百分比和判定毫秒窗。</td></tr>
                 </tbody>
             </table>
@@ -535,7 +535,7 @@ footer.doc-foot {
             <div class="recipe-card">
                 <div class="r-tag">配方 D · 特定机制专项练习</div>
                 <h4>一键聚合辛判定、低回复、变速或地雷</h4>
-                <p>按需勾选 <strong>HARD JUDGE / VH JUDGE</strong>、<strong>Low T/N (&lt; 0.90× level median)</strong>、<strong>High T/N (&gt; 1.25× level median)</strong>、<strong>SOFLAN or frequent stops</strong>、<strong>20+ mines</strong> 或 <strong>Vibro ≥ 12%</strong>。</p>
+                <p>按需勾选 <strong>HARD JUDGE / VH JUDGE</strong>、<strong>Low T/N (&lt; 0.80× level median)</strong>、<strong>High T/N (&gt; 1.25× level median)</strong>、<strong>SOFLAN or frequent stops</strong>、<strong>20+ mines</strong> 或 <strong>Vibro ≥ 12%</strong>。</p>
                 <p class="muted">可在 <span class="pill-ui">Columns</span> 中勾出 <code>Judge</code> 与 <code>LR2IR (E / H)</code> 辅助对照。</p>
             </div>
         </div>
@@ -785,6 +785,6 @@ python sdk/python/bms_diff.py --update</pre>
     <img id="lightboxImg" src="" alt="">
 </div>
 
-<script src="src/guide-i18n.js?v=20261216badges"></script>
+<script src="src/guide-i18n.js?v=20261216tn"></script>
 </body>
 </html>

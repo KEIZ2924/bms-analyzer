@@ -3,7 +3,7 @@
 const DATA_URL = "data/charts.json?v=v42";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
-import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, filters } from "./catalog.js?v=20261215ui8";
+import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, filters } from "./catalog.js?v=20261216tn";
 
 const mobile = matchMedia("(max-width: 860px)");
 const byId = id => document.getElementById(id);
@@ -741,7 +741,7 @@ function closeDetail() {
 // ==================== CLIENT-SIDE UPLOAD & V4.2 WORKER ====================
 function ensureWorker() {
     if (state.worker) return state.worker;
-    const w = new Worker(new URL("./v41Worker.js?v=42", import.meta.url), { type: "module" });
+    const w = new Worker(new URL("./v41Worker.js?v=20261216tn", import.meta.url), { type: "module" });
     w.onmessage = (ev) => {
         const msg = ev.data;
         if (!msg || state.mode !== "uploaded" || state.worker !== w) return;

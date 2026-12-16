@@ -115,7 +115,7 @@
                     <tr><td><strong>H−E</strong></td><td><code>HARD − EASY</code> の差分。±0.5 以内なら両ゲージの相対位置が近く、<strong class="hi">緑（≤ −1.2）</strong>は同 EASY 帯の中で白ランプが狙いやすい譜面（低回復・体力系など）、<strong class="lo">赤（≥ +1.2）</strong>は白ランプが格段に厳しい譜面（中盤の局所殺し・高回復発狂・辛判定など）を示します。<strong>差分の大きさがそのままクリア率差になるわけではありません。</strong></td></tr>
                     <tr><td><strong class="amb">琥珀色（アンバー）数値</strong></td><td><code>sr1–st12</code> の範囲外（<code>&lt; sr1</code> または <code>&gt; st12</code>）への外挿推定値です。通常帯より不確実性が高いため、詳細パネルも併せて確認してください。</td></tr>
                     <tr><td><strong>LR2IR (E / H)</strong></td><td>過去の LR2IR プレイヤーのベストランプから IRT で算出した実測参考値です（<span class="pill-ui">Columns</span> で列表示するか、行クリックで右パネルの人数・実測値を確認可能）。</td></tr>
-                    <tr><td><strong>TOTAL(T/N)</strong></td><td>譜面の <code>#TOTAL</code> と 1 ノーツあたりの回復基準 <code>T/N = TOTAL ÷ Notes</code>。EASY では PGREAT 1 個で約 <code>1.2 × T/N</code> 回復します。<strong><code>Low T/N</code>（&lt; 0.90×）と <code>High T/N</code>（&gt; 1.25×）は難易度帯ごとの実測中央値に対して動的に判定</strong>します（例：Stella <code>st0+</code> の中央値は <strong>0.200</strong>、通常帯 <strong>0.180–0.250</strong>。ノーツ数が少ない Starlight や低段 Satellite は中央値がより高いため、低難易度譜面の誤判定を防ぎます）。</td></tr>
+                    <tr><td><strong>TOTAL(T/N)</strong></td><td><code>T/N = TOTAL ÷ Notes</code>。EASY では PGREAT 1 個で約 <code>1.2 × T/N</code> 回復します。推定 EASY レベルに応じた中央値の <strong>0.80 倍未満</strong>なら <code>Low T/N</code>、<strong>1.25 倍を超える</strong>と <code>High T/N</code> が付きます。詳細画面の表示値で比較し、上下限と同じ値は通常範囲に含めます。<code>st0</code> 以上では中央値が 0.200、通常範囲が <strong>0.160–0.250</strong> です。<code>sr6</code> では中央値が 0.536、通常範囲が <strong>0.429–0.670</strong> です。</td></tr>
                     <tr><td><strong>Chart features</strong></td><td>自動付与バッジ：<code>LN / Mixed LN / Light LN</code>、<code>Scratch</code>、<code>Vibro</code>、<code>VH JUDGE / HARD JUDGE</code>、<code>Low T/N / High T/N</code>、<code>SOFLAN</code>、<code>Stops</code>、<code>Mines</code>。行をクリックすると正確な割合や判定窓（ms）を閲覧できます。</td></tr>
                 </tbody>
             </table>
@@ -146,7 +146,7 @@
             <div class="recipe-card">
                 <div class="r-tag">レシピ D · ギミック・属性別の集中練習</div>
                 <h4>辛判定・低回復・ソフラン・地雷をワンクリック抽出</h4>
-                <p>目的に応じて <strong>HARD JUDGE / VH JUDGE</strong>、<strong>Low T/N (&lt; 0.90× level median)</strong>、<strong>High T/N (&gt; 1.25× level median)</strong>、<strong>SOFLAN or frequent stops</strong>、<strong>20+ mines</strong>、<strong>Vibro ≥ 12%</strong> を選択。</p>
+                <p>目的に応じて <strong>HARD JUDGE / VH JUDGE</strong>、<strong>Low T/N (&lt; 0.80× level median)</strong>、<strong>High T/N (&gt; 1.25× level median)</strong>、<strong>SOFLAN or frequent stops</strong>、<strong>20+ mines</strong>、<strong>Vibro ≥ 12%</strong> を選択。</p>
                 <p class="muted"><span class="pill-ui">Columns</span> で <code>Judge</code> や <code>LR2IR (E / H)</code> を表示しておくと比較がさらに快適です。</p>
             </div>
         </div>
@@ -465,7 +465,7 @@ python sdk/python/bms_diff.py --update</pre>
                     <tr><td><strong>H−E</strong></td><td><code>HARD − EASY</code> offset. Within ±0.5, the two rankings align closely. <strong class="hi">Green (≤ −1.2)</strong> marks charts whose white lamp is unusually approachable relative to their EASY tier (typically low recovery / stamina charts). <strong class="lo">Red (≥ +1.2)</strong> marks harsher white lamps (mid-chart kill walls, high-recovery bursts, strict judge). <strong>This offset does not directly convert into clear-rate differences.</strong></td></tr>
                     <tr><td><strong class="amb">Amber numbers</strong></td><td>Extrapolated predictions outside <code>sr1–st12</code> (<code>&lt; sr1</code> or <code>&gt; st12</code>), carrying higher uncertainty than the main calibrated range.</td></tr>
                     <tr><td><strong>LR2IR (E / H)</strong></td><td>Empirical reference ratings estimated via IRT from historical LR2IR players’ best lamps (enable via <span class="pill-ui">Columns</span>, or click any row to inspect player counts and values in the detail sidebar).</td></tr>
-                    <tr><td><strong>TOTAL(T/N)</strong></td><td>Chart <code>#TOTAL</code> and per-note recovery baseline <code>T/N = TOTAL ÷ Notes</code>. An EASY PGREAT recovers ~<code>1.2 × T/N</code>. <strong><code>Low T/N</code> (&lt; 0.90×) and <code>High T/N</code> (&gt; 1.25×) are judged dynamically against each difficulty tier’s empirical median T/N</strong>: e.g., Stella (<code>st0+</code>) has a median of <strong>0.200</strong> (normal band <strong>0.180–0.250</strong>), whereas lighter Starlight / low Satellite tiers have higher typical medians (e.g., ~0.536 at <code>sr6</code>, ~0.324 at <code>sl0</code>), avoiding false flags on lower-star charts.</td></tr>
+                    <tr><td><strong>TOTAL(T/N)</strong></td><td><code>T/N = TOTAL ÷ Notes</code>. An EASY PGREAT restores about <code>1.2 × T/N</code>. The reference median depends on the predicted EASY level. <code>Low T/N</code> means below <strong>0.80×</strong> the median and <code>High T/N</code> means above <strong>1.25×</strong>. The comparison uses the values shown in chart details. Both endpoints count as normal. At <code>st0</code> and above, the median is 0.200 and the normal range is <strong>0.160–0.250</strong>. At <code>sr6</code>, the median is 0.536 and the range is <strong>0.429–0.670</strong>.</td></tr>
                     <tr><td><strong>Chart features</strong></td><td>Automatic badges: <code>LN / Mixed LN / Light LN</code>, <code>Scratch</code>, <code>Vibro</code>, <code>VH JUDGE / HARD JUDGE</code>, <code>Low T/N / High T/N</code>, <code>SOFLAN</code>, <code>Stops</code>, <code>Mines</code>. Click any row for exact percentages and judge windows in milliseconds.</td></tr>
                 </tbody>
             </table>
@@ -496,7 +496,7 @@ python sdk/python/bms_diff.py --update</pre>
             <div class="recipe-card">
                 <div class="r-tag">Recipe D · Targeted Mechanic Drills</div>
                 <h4>Group strict judge, low recovery, soflan, or mines in one click</h4>
-                <p>Toggle <strong>HARD JUDGE / VH JUDGE</strong>, <strong>Low T/N (&lt; 0.90× level median)</strong>, <strong>High T/N (&gt; 1.25× level median)</strong>, <strong>SOFLAN or frequent stops</strong>, <strong>20+ mines</strong>, or <strong>Vibro ≥ 12%</strong>.</p>
+                <p>Toggle <strong>HARD JUDGE / VH JUDGE</strong>, <strong>Low T/N (&lt; 0.80× level median)</strong>, <strong>High T/N (&gt; 1.25× level median)</strong>, <strong>SOFLAN or frequent stops</strong>, <strong>20+ mines</strong>, or <strong>Vibro ≥ 12%</strong>.</p>
                 <p class="muted">Enable <code>Judge</code> and <code>LR2IR (E / H)</code> under <span class="pill-ui">Columns</span> for side-by-side reference.</p>
             </div>
         </div>

@@ -27,7 +27,7 @@ export function fmtRatio(value) {
 }
 
 // Empirical T/N (TOTAL ÷ notes) medians across official sr1–st12 levels.
-// Normal band is [0.90×, 1.25×] of level median (0.180–0.250 around 0.200 on Stella).
+// Normal band is [0.80×, 1.25×] of the predicted EASY level median, inclusive at display precision.
 export const TN_MEDIAN_KNOTS = [
     [-25, 2.292], // sr1
     [-24, 1.181], // sr2
@@ -45,7 +45,7 @@ export const TN_MEDIAN_KNOTS = [
     [-1,  0.204], // sl12
     [0,   0.200], // st0+
 ];
-export const TN_LOW_FACTOR = 0.90;
+export const TN_LOW_FACTOR = 0.80;
 export const TN_HIGH_FACTOR = 1.25;
 
 export function tnMedian(level) {
@@ -66,11 +66,13 @@ export function tnMedian(level) {
 export function tnBand(c) {
     const r = c._ratio !== undefined ? c._ratio : ratio(c);
     const med = tnMedian(c.e);
-    const low = Math.round(med * TN_LOW_FACTOR * 1e6) / 1e6;
-    const high = Math.round(med * TN_HIGH_FACTOR * 1e6) / 1e6;
+    // Match the numbers in chart details, including values that round to a boundary.
+    const low = Number(fmtRatio(med * TN_LOW_FACTOR));
+    const high = Number(fmtRatio(med * TN_HIGH_FACTOR));
     if (r == null) return { status: "unknown", med, low, high };
-    if (r < low - 1e-9) return { status: "low", med, low, high };
-    if (r > high + 1e-9) return { status: "high", med, low, high };
+    const displayed = Number(fmtRatio(r));
+    if (displayed < low) return { status: "low", med, low, high };
+    if (displayed > high) return { status: "high", med, low, high };
     return { status: "normal", med, low, high };
 }
 
@@ -151,7 +153,7 @@ export const filters = [
     ]],
     ["Judge and T/N", [
         ["rank_tight", "HARD JUDGE / VH JUDGE", c => c.r === 0 || c.r === 1],
-        ["low_tot", "Low T/N (< 0.90× level median)", c => tnBand(c).status === "low"],
-        ["high_tot", "High T/N (> 1.25× level median)", c => tnBand(c).status === "high"],
+        ["low_tot", `Low T/N (< ${TN_LOW_FACTOR.toFixed(2)}× level median)`, c => tnBand(c).status === "low"],
+        ["high_tot", `High T/N (> ${TN_HIGH_FACTOR.toFixed(2)}× level median)`, c => tnBand(c).status === "high"],
     ]],
 ];

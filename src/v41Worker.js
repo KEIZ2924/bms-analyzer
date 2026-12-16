@@ -3,7 +3,7 @@
 import { parseV41, md5Hex } from "./v41Parser.js?v=20261215ui3";
 import { extractBundle } from "./v41Features.js?v=42";
 import { V41Ensemble } from "./v41Model.js?v=42";
-import { tnBand } from "./catalog.js?v=20261215ui6";
+import { tnBand } from "./catalog.js?v=20261216tn";
 
 let ensemblePromise = null;
 
@@ -38,9 +38,6 @@ function buildRecord(md5, filename, meta, diag, pred) {
     else if (lnr >= 0.05 || lnc >= 0.15) flags |= 2;
     if (scr >= 0.15) flags |= 4;
     if (vbf >= 0.12) flags |= 8;
-    const tn = tnBand({ e: pred.easy, n: meta.notes, tot: meta.total > 0 ? meta.total : undefined });
-    if (tn.status === "low") flags |= 16;
-    else if (tn.status === "high") flags |= 32;
     if (rnk <= 1) flags |= 64;
     if (bsp >= 0.40 || stp >= 5) flags |= 128;
     if (mns >= 20) flags |= 256;
@@ -69,6 +66,10 @@ function buildRecord(md5, filename, meta, diag, pred) {
     if (meta.subtitle) rec.s = meta.subtitle;
     if (meta.artist) rec.a = meta.artist;
     if (meta.total && meta.total > 0) rec.tot = Math.round(meta.total * 10) / 10;
+    // Classify the same rounded EASY level and TOTAL as the catalog UI.
+    const tn = tnBand(rec);
+    if (tn.status === "low") rec.f |= 16;
+    else if (tn.status === "high") rec.f |= 32;
     if (bmin > 0 || bmax > 0) rec.b = Math.abs(bmax - bmin) < 0.5 ? bmin : [bmin, bmax];
     if (lnr > 0 || lnc > 0) rec.ln = [lnr * 100, lnc * 100];
     rec.sc = scr * 100;

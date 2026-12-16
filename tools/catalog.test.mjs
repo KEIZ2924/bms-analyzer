@@ -19,14 +19,14 @@ test("raw gauge gain is separate from model clipping", () => {
     assert.equal(fmtRatio(ratio({ n: 0 })), "—");
 });
 
-test("Low and High T/N use level-adaptive medians (0.18-0.25 normal on Stella)", () => {
+test("Low and High T/N use level-adaptive medians (0.16-0.25 normal on Stella)", () => {
     assert.equal(tnMedian(0), 0.2);
     assert.equal(tnMedian(12), 0.2);
     assert.ok(tnMedian(-13) > tnMedian(-5) && tnMedian(-5) > tnMedian(0));
     assert.ok(tnMedian(-24) > tnMedian(-16) && tnMedian(-16) > tnMedian(-13));
 
-    assert.equal(tnBand({ e: 5, _ratio: 0.179 }).status, "low");
-    assert.equal(tnBand({ e: 5, _ratio: 0.180 }).status, "normal");
+    assert.equal(tnBand({ e: 5, _ratio: 0.159 }).status, "low");
+    assert.equal(tnBand({ e: 5, _ratio: 0.160 }).status, "normal");
     assert.equal(tnBand({ e: 5, _ratio: 0.200 }).status, "normal");
     assert.equal(tnBand({ e: 5, _ratio: 0.250 }).status, "normal");
     assert.equal(tnBand({ e: 5, _ratio: 0.251 }).status, "high");
@@ -40,6 +40,23 @@ test("Low and High T/N use level-adaptive medians (0.18-0.25 normal on Stella)",
     assert.ok(!match.low_tot({ e: 12, _ratio: 0.185 }));
     assert.ok(match.high_tot({ e: 5, _ratio: 0.286 }));
     assert.ok(!match.high_tot({ e: -20, _ratio: 0.500 }));
+});
+
+test("T/N badges and filters compare the ratio and both bounds as displayed", () => {
+    for (const [e, value, status] of [
+        [5, 0.1594, "low"], [5, 0.1596, "normal"], [5, 0.179, "normal"],
+        [5, 1155 / 4612, "normal"], [5, 0.2506, "high"],
+        [-20, 0.4284, "low"], [-20, 0.4286, "normal"], [-20, 0.6704, "normal"],
+        [-13, 0.2591, "normal"], [-13, 0.4056, "high"],
+        [5, null, "unknown"],
+    ]) {
+        const c = { e, _ratio: value };
+        assert.equal(tnBand(c).status, status);
+        assert.equal(match.low_tot(c), status === "low");
+        assert.equal(match.high_tot(c), status === "high");
+    }
+    assert.deepEqual(tnBand({ e: -20, n: 1000, tot: 429 }),
+        { status: "normal", med: 0.536, low: 0.429, high: 0.670 });
 });
 
 test("H−E and IR filters use the displayed thresholds", () => {
