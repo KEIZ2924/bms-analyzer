@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BMS Difficulty V4.1 指南：核心训练方法、真实谱面案例与实战使用手册</title>
+<title>BMS Difficulty V4.2 指南：核心训练方法、真实谱面案例与实战使用手册</title>
 <meta name="description" content="7K BMS 双头（EASY / HARD）难度评估模型 V4.1 完整指南：网页查表与组合筛选配方、离线拖拽改谱自测、本地 SDK、核心训练方法，以及 6 大场景近 20 首附带 LR2IR 实测对照的真实谱面案例分析。">
 <style>
 :root {
@@ -418,7 +418,7 @@ footer.doc-foot {
     <div class="topbar-left">
         <a id="backBtn" class="nav-btn" href="./">← 返回难度浏览器</a>
         <span id="brandTitle" class="brand-title">BMS Difficulty 原理与实战指南</span>
-        <span class="ver-pill">Model V4.1</span>
+        <span class="ver-pill">Model V4.2</span>
     </div>
     <div class="topbar-right">
         <div class="lang-switch" role="group" aria-label="Language">
@@ -428,7 +428,7 @@ footer.doc-foot {
         </div>
         <a id="mdLink" class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer">Markdown 原稿 ↗</a>
         <a id="specLink" class="nav-btn secondary" href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer">V41W 规范 ↗</a>
-        <a id="dlLink" class="nav-btn cta-dl" href="models/v41_weights.bin" download="v41_weights.bin">⬇ 下载权重 (2.14 MiB)</a>
+        <a id="dlLink" class="nav-btn cta-dl" href="models/v42_weights.bin" download="v42_weights.bin">⬇ 下载权重 (2.25 MiB)</a>
     </div>
 </header>
 
@@ -460,12 +460,13 @@ footer.doc-foot {
 
     <article id="guideArticle">
         <div class="hero">
-            <h1>BMS Difficulty V4.1 指南：核心训练方法、真实谱面案例与实战使用手册</h1>
+            <h1>BMS Difficulty V4.2 指南：核心训练方法、真实谱面案例与实战使用手册</h1>
+            <p class="muted">当前网页与 SDK 使用 V4.2。模型新增微纵连、错位和左右手换型特征，并用低通关样本估计高难下界。下文的原理图、实验结果和谱例保留 V4.1 数据，当前查表数值可能不同。</p>
             <p class="subtitle">从 1,147 万条 LR2IR 玩家实证与血条物理出发，看懂 7K EASY / HARD 双头定级，玩转查表、选曲、改谱自测与离线 SDK</p>
             <div class="meta">
                 <span class="chip easy">44 难度表 · 41,868 谱</span>
                 <span class="chip hard">EASY / HARD 独立双头</span>
-                <span class="chip good">2.14 MiB 全端离线</span>
+                <span class="chip good">2.25 MiB 全端离线</span>
                 <span>MIT 开源 · 更新于 2026-12-15</span>
             </div>
 
@@ -540,7 +541,7 @@ footer.doc-foot {
         </div>
 
         <h3 id="g-local">1.3 谱师 / 差分作者自测：100% 浏览器离线分析</h3>
-        <p>点击顶部 <span class="pill-ui">Analyze files</span> / <span class="pill-ui">Open folder</span>，或直接把本地 <code>.bms / .bme / .bml / .bmx</code> 文件拖入页面任意位置。全部解析与 30 模型推理均在本地 Web Worker 内运行（仅首次加载 <code>2.14 MiB</code> 权重），<strong>不会上传任何谱面文件</strong>。</p>
+        <p>点击顶部 <span class="pill-ui">Analyze files</span> / <span class="pill-ui">Open folder</span>，或直接把本地 <code>.bms / .bme / .bml / .bmx</code> 文件拖入页面任意位置。全部解析与 30 模型推理均在本地 Web Worker 内运行（仅首次加载 <code>2.25 MiB</code> 权重），<strong>不会上传任何谱面文件</strong>。</p>
 
         <div class="callout tip">
             <div class="callout-title">改谱 A/B 对比实用技巧</div>
@@ -548,7 +549,7 @@ footer.doc-foot {
         </div>
 
         <h3 id="g-sdk">1.4 开发者本地接入与稳定版自动更新（零 PyTorch）</h3>
-        <p>点击页面右上角 <span class="pill-ui">⬇ Model &amp; SDK</span> 即可下载单文件权重 <a href="models/v41_weights.bin" download="v41_weights.bin"><code>v41_weights.bin</code></a>（<code>2.14 MiB</code>，MIT 开源，<code>SHA-256: 7c160642…</code>），并直接用零依赖 Node.js 或纯 NumPy Python 跑单谱 / 批量文件夹：</p>
+        <p>点击页面右上角 <span class="pill-ui">⬇ Model &amp; SDK</span> 即可下载单文件权重 <a href="models/v42_weights.bin" download="v42_weights.bin"><code>v42_weights.bin</code></a>（<code>2.25 MiB</code>，MIT 开源，<code>SHA-256: ab755251…</code>），并直接用零依赖 Node.js 或纯 NumPy Python 跑单谱 / 批量文件夹：</p>
 
 <pre># 1. Node.js CLI / SDK（Node 18+，零外部 npm 包，约 0.3–0.5s/首）
 git clone https://github.com/KEIZ2924/bms-analyzer.git
@@ -563,7 +564,7 @@ python sdk/python/bms_diff.py path/to/chart.bms
 python sdk/python/bms_diff.py D:\BMS\SONGS --json &gt; scores.json
 python sdk/python/bms_diff.py --update</pre>
 
-        <p>第三方工具可定期请求 <a href="models/latest.json" target="_blank" rel="noopener noreferrer"><code>models/latest.json</code></a> 校验最新稳定版与 SHA-256；二进制容器与移植细节见 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer"><code>MODEL_SPEC.md</code></a>。</p>
+        <p>第三方工具可定期请求 <a href="models/latest-v42.json" target="_blank" rel="noopener noreferrer"><code>models/latest-v42.json</code></a> 校验最新稳定版与 SHA-256；二进制容器与移植细节见 <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer"><code>MODEL_SPEC.md</code></a>。</p>
 
         <!-- ==================== 第二部分：核心训练方法 ==================== -->
         <h2 id="method">二、V4.1 核心训练方法与物理建模原理</h2>
@@ -774,7 +775,7 @@ python sdk/python/bms_diff.py --update</pre>
         </div>
 
         <footer class="doc-foot">
-            <span>BMS Difficulty (Model V4.1 · MIT License)</span>
+            <span>BMS Difficulty (Model V4.2 · MIT License)</span>
             <span><a href="./">返回 41,868 谱面浏览器</a> · <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer">查看 GitHub Markdown 原稿 ↗</a></span>
         </footer>
     </article>
@@ -784,6 +785,6 @@ python sdk/python/bms_diff.py --update</pre>
     <img id="lightboxImg" src="" alt="">
 </div>
 
-<script src="src/guide-i18n.js?v=20261216a"></script>
+<script src="src/guide-i18n.js?v=20261216v42"></script>
 </body>
 </html>

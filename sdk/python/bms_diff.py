@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI for BMS Difficulty Model V4.1 (pure NumPy, zero PyTorch required).
+"""CLI for BMS Difficulty Model V4.2 (pure NumPy, zero PyTorch required).
 
 Usage:
   python sdk/python/bms_diff.py <chart.bms | folder> [...] [--json] [--weights path]
@@ -40,10 +40,10 @@ def collect_bms_files(targets: list[str]) -> list[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="BMS Difficulty V4.1 CLI (EASY + LR2 HARD, pure NumPy)")
+    ap = argparse.ArgumentParser(description="BMS Difficulty V4.2 CLI (EASY + LR2 HARD, pure NumPy)")
     ap.add_argument("targets", nargs="*", help=".bms/.bme/.bml/.bmx files or folders")
     ap.add_argument("--json", action="store_true", dest="as_json", help="Output JSON")
-    ap.add_argument("--weights", default=str(DEFAULT_WEIGHTS), help="Path to v41_weights.bin")
+    ap.add_argument("--weights", default=str(DEFAULT_WEIGHTS), help="Path to v42_weights.bin")
     ap.add_argument("--manifest", default=DEFAULT_MANIFEST_URL, help="Update manifest URL")
     ap.add_argument("--check-update", action="store_true", help="Check latest stable release")
     ap.add_argument("--update", action="store_true", help="Download and SHA-256 verify latest stable weights")

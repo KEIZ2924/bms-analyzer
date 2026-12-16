@@ -1,4 +1,4 @@
-/* BMS Difficulty V4.1 Guide — ZH / JA / EN switcher + lightbox + TOC scroll-spy */
+/* BMS Difficulty V4.2 Guide — ZH / JA / EN switcher + lightbox + TOC scroll-spy */
 (() => {
     const STORAGE_KEY = "bms_guide_lang_v1";
     const SUPPORTED = ["zh", "ja", "en"];
@@ -40,12 +40,12 @@
 
         ja: {
             htmlLang: "ja",
-            title: "BMS Difficulty V4.1 ガイド：学習手法・実譜面ケーススタディ・活用マニュアル",
+            title: "BMS Difficulty V4.2 ガイド：学習手法・実譜面ケーススタディ・活用マニュアル",
             backBtn: "← 難易度ブラウザへ戻る",
             brandTitle: "BMS Difficulty ガイド & 技術解説",
             mdLink: "Markdown 原文 (ZH) ↗",
             specLink: "V41W 仕様 ↗",
-            dlLink: "⬇ 重みダウンロード (2.14 MiB)",
+            dlLink: "⬇ 重みダウンロード (2.25 MiB)",
             tocAria: "目次",
             tocTitle: "目次ナビゲーション",
             lbAria: "画像拡大プレビュー",
@@ -72,12 +72,13 @@
             ],
             article: `
         <div class="hero">
-            <h1>BMS Difficulty V4.1 ガイド：学習手法・実譜面ケーススタディ・活用マニュアル</h1>
+            <h1>BMS Difficulty V4.2 ガイド：学習手法・実譜面ケーススタディ・活用マニュアル</h1>
+            <p class="muted">現在のサイトと SDK は V4.2 です。微縦連、ズレ、左右の手の配置変化を加え、クリア者の少ない高難度譜面では難易度の下限も学習します。以下の図・検証結果・譜面例は V4.1 時点のもので、現在の表示値と異なる場合があります。</p>
             <p class="subtitle">1,147万件の LR2IR プレイ記録とゲージ物理から設計した 7K EASY / HARD デュアルヘッド推定モデルの仕組み・実譜面検証・実践レシピ</p>
             <div class="meta">
                 <span class="chip easy">44 難易度表 · 41,868 譜面</span>
                 <span class="chip hard">EASY / HARD 独立デュアルヘッド</span>
-                <span class="chip good">2.14 MiB 完全オフライン推論</span>
+                <span class="chip good">2.25 MiB 完全オフライン推論</span>
                 <span>MIT ライセンス · 更新 2026-12-15</span>
             </div>
 
@@ -151,7 +152,7 @@
         </div>
 
         <h3 id="g-local">1.3 譜面・差分作者向け：100% ブラウザ内オフライン解析</h3>
-        <p>ヘッダーの <span class="pill-ui">Analyze files</span> / <span class="pill-ui">Open folder</span> をクリックするか、ローカルの <code>.bms / .bme / .bml / .bmx</code> ファイルをページ上へそのままドラッグ＆ドロップしてください。解析と 30 モデルの推論はすべてブラウザ内の Web Worker で完結し（初回のみ <code>2.14 MiB</code> の重みを読み込み）、<strong>譜面データが外部サーバーに送信されることは一切ありません</strong>。</p>
+        <p>ヘッダーの <span class="pill-ui">Analyze files</span> / <span class="pill-ui">Open folder</span> をクリックするか、ローカルの <code>.bms / .bme / .bml / .bmx</code> ファイルをページ上へそのままドラッグ＆ドロップしてください。解析と 30 モデルの推論はすべてブラウザ内の Web Worker で完結し（初回のみ <code>2.25 MiB</code> の重みを読み込み）、<strong>譜面データが外部サーバーに送信されることは一切ありません</strong>。</p>
 
         <div class="callout tip">
             <div class="callout-title">差分調整 A/B テストのコツ</div>
@@ -159,7 +160,7 @@
         </div>
 
         <h3 id="g-sdk">1.4 開発者向けローカル SDK と安定版自動更新（PyTorch 不要）</h3>
-        <p>トップ右上の <span class="pill-ui">⬇ Model &amp; SDK</span> ボタンから単一重みファイル <a href="models/v41_weights.bin" download="v41_weights.bin"><code>v41_weights.bin</code></a>（<code>2.14 MiB</code>、MIT、<code>SHA-256: 7c160642…</code>）を入手でき、依存ゼロの Node.js または NumPy のみの Python で単曲・フォルダ一括解析を実行できます：</p>
+        <p>トップ右上の <span class="pill-ui">⬇ Model &amp; SDK</span> ボタンから単一重みファイル <a href="models/v42_weights.bin" download="v42_weights.bin"><code>v42_weights.bin</code></a>（<code>2.25 MiB</code>、MIT、<code>SHA-256: ab755251…</code>）を入手でき、依存ゼロの Node.js または NumPy のみの Python で単曲・フォルダ一括解析を実行できます：</p>
 
 <pre># 1. Node.js CLI / SDK（Node 18+、外部 npm 依存なし、約 0.3–0.5s/曲）
 git clone https://github.com/KEIZ2924/bms-analyzer.git
@@ -174,7 +175,7 @@ python sdk/python/bms_diff.py path/to/chart.bms
 python sdk/python/bms_diff.py D:\\BMS\\SONGS --json &gt; scores.json
 python sdk/python/bms_diff.py --update</pre>
 
-        <p>サードパーティ製ツールは <a href="models/latest.json" target="_blank" rel="noopener noreferrer"><code>models/latest.json</code></a> を参照することで最新安定版と SHA-256 を自動検証できます。バイナリ形式と移植仕様は <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer"><code>MODEL_SPEC.md</code></a> をご覧ください。</p>
+        <p>サードパーティ製ツールは <a href="models/latest-v42.json" target="_blank" rel="noopener noreferrer"><code>models/latest-v42.json</code></a> を参照することで最新安定版と SHA-256 を自動検証できます。バイナリ形式と移植仕様は <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer"><code>MODEL_SPEC.md</code></a> をご覧ください。</p>
 
         <h2 id="method">2. V4.1 のコア学習手法と物理モデリング</h2>
         <p>V4.1 の基本思想は<strong>「物理ルールの厳密な組み込み ＋ 大規模プレイヤー実測データ ＋ スケール保持型ニューラルネット」</strong>です。厳密に計算できるゲージ挙動・判定窓（ms）・鍵盤ビット演算を特徴量と入力境界に明示的に組み込み、その上で複雑な配置の総合難易度をニューラルネットに学習させています。</p>
@@ -382,19 +383,19 @@ python sdk/python/bms_diff.py --update</pre>
         </div>
 
         <footer class="doc-foot">
-            <span>BMS Difficulty (Model V4.1 · MIT License)</span>
+            <span>BMS Difficulty (Model V4.2 · MIT License)</span>
             <span><a href="./">41,868 譜面ブラウザへ戻る</a> · <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer">GitHub Markdown 原文 (ZH) ↗</a></span>
         </footer>`,
         },
 
         en: {
             htmlLang: "en",
-            title: "BMS Difficulty V4.1 Guide: Training Methodology, Case Studies & User Manual",
+            title: "BMS Difficulty V4.2 Guide: Training Methodology, Case Studies & User Manual",
             backBtn: "← Back to Explorer",
             brandTitle: "BMS Difficulty Guide & Tech Overview",
             mdLink: "Markdown (ZH) ↗",
             specLink: "V41W Spec ↗",
-            dlLink: "⬇ Download Weights (2.14 MiB)",
+            dlLink: "⬇ Download Weights (2.25 MiB)",
             tocAria: "Table of contents",
             tocTitle: "Contents",
             lbAria: "Image zoom preview",
@@ -421,12 +422,13 @@ python sdk/python/bms_diff.py --update</pre>
             ],
             article: `
         <div class="hero">
-            <h1>BMS Difficulty V4.1 Guide: Training Methodology, Real Case Studies &amp; User Manual</h1>
+            <h1>BMS Difficulty V4.2 Guide: Training Methodology, Real Case Studies &amp; User Manual</h1>
+            <p class="muted">The site and SDKs now use V4.2. It adds minijacks, timing offsets and per-hand pattern changes, and learns lower bounds from charts with few clears. The diagrams, benchmark results and chart examples below document V4.1 and may differ from current ratings.</p>
             <p class="subtitle">Built from 11.47M LR2IR player records and explicit gauge physics — understand dual-head 7K EASY / HARD ratings, chart search recipes, offline A/B testing, and local SDKs</p>
             <div class="meta">
                 <span class="chip easy">44 Tables · 41,868 Charts</span>
                 <span class="chip hard">Independent EASY / HARD Heads</span>
-                <span class="chip good">2.14 MiB 100% Offline</span>
+                <span class="chip good">2.25 MiB 100% Offline</span>
                 <span>MIT License · Updated 2026-12-15</span>
             </div>
 
@@ -500,7 +502,7 @@ python sdk/python/bms_diff.py --update</pre>
         </div>
 
         <h3 id="g-local">1.3 For Charters &amp; Sabun Authors: 100% Offline Browser Analysis</h3>
-        <p>Click <span class="pill-ui">Analyze files</span> / <span class="pill-ui">Open folder</span> in the header, or drag and drop local <code>.bms / .bme / .bml / .bmx</code> files anywhere on the page. Parsing and 30-model ensemble inference run entirely inside a local Web Worker (fetching the <code>2.14 MiB</code> weights once); <strong>your chart files never leave your browser</strong>.</p>
+        <p>Click <span class="pill-ui">Analyze files</span> / <span class="pill-ui">Open folder</span> in the header, or drag and drop local <code>.bms / .bme / .bml / .bmx</code> files anywhere on the page. Parsing and 30-model ensemble inference run entirely inside a local Web Worker (fetching the <code>2.25 MiB</code> weights once); <strong>your chart files never leave your browser</strong>.</p>
 
         <div class="callout tip">
             <div class="callout-title">Pro Tip: Side-by-Side A/B Chart Tuning</div>
@@ -508,7 +510,7 @@ python sdk/python/bms_diff.py --update</pre>
         </div>
 
         <h3 id="g-sdk">1.4 Local SDKs &amp; Stable Auto-Updates (Zero PyTorch)</h3>
-        <p>Click <span class="pill-ui">⬇ Model &amp; SDK</span> in the top-right header to download the single-file weights <a href="models/v41_weights.bin" download="v41_weights.bin"><code>v41_weights.bin</code></a> (<code>2.14 MiB</code>, MIT license, <code>SHA-256: 7c160642…</code>), and run single-file or full-folder scoring with zero-dependency Node.js or pure-NumPy Python:</p>
+        <p>Click <span class="pill-ui">⬇ Model &amp; SDK</span> in the top-right header to download the single-file weights <a href="models/v42_weights.bin" download="v42_weights.bin"><code>v42_weights.bin</code></a> (<code>2.25 MiB</code>, MIT license, <code>SHA-256: ab755251…</code>), and run single-file or full-folder scoring with zero-dependency Node.js or pure-NumPy Python:</p>
 
 <pre># 1. Node.js CLI / SDK (Node 18+, zero npm dependencies, ~0.3–0.5s/chart)
 git clone https://github.com/KEIZ2924/bms-analyzer.git
@@ -523,7 +525,7 @@ python sdk/python/bms_diff.py path/to/chart.bms
 python sdk/python/bms_diff.py D:\\BMS\\SONGS --json &gt; scores.json
 python sdk/python/bms_diff.py --update</pre>
 
-        <p>Third-party apps can poll <a href="models/latest.json" target="_blank" rel="noopener noreferrer"><code>models/latest.json</code></a> to verify the latest stable release and SHA-256 checksum. See <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer"><code>MODEL_SPEC.md</code></a> for the binary container format and porting notes.</p>
+        <p>Third-party apps can poll <a href="models/latest-v42.json" target="_blank" rel="noopener noreferrer"><code>models/latest-v42.json</code></a> to verify the latest stable release and SHA-256 checksum. See <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/MODEL_SPEC.md" target="_blank" rel="noopener noreferrer"><code>MODEL_SPEC.md</code></a> for the binary container format and porting notes.</p>
 
         <h2 id="method">2. V4.1 Core Training Methodology &amp; Physics Design</h2>
         <p>V4.1 follows three pillars: <strong>hard-coded domain physics + large-scale human clear supervision + scale-preserving neural architectures</strong>. Exact gauge rules, millisecond judge windows, and bitwise chord geometry are built straight into features and tensor boundaries, while neural networks learn holistic pattern difficulty from millions of clear lamps and community tables.</p>
@@ -731,7 +733,7 @@ python sdk/python/bms_diff.py --update</pre>
         </div>
 
         <footer class="doc-foot">
-            <span>BMS Difficulty (Model V4.1 · MIT License)</span>
+            <span>BMS Difficulty (Model V4.2 · MIT License)</span>
             <span><a href="./">Back to 41,868-Chart Explorer</a> · <a href="https://github.com/KEIZ2924/bms-analyzer/blob/main/docs/GUIDE.md" target="_blank" rel="noopener noreferrer">View GitHub Markdown (ZH) ↗</a></span>
         </footer>`,
         },

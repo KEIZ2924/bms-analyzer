@@ -1,6 +1,8 @@
-# BMS Difficulty V4.1 指南：核心训练方法、真实谱面案例与实战使用手册
+# BMS Difficulty V4.2 指南：核心训练方法、真实谱面案例与实战使用手册
 
-> **Model V4.1 · MIT 开源 · 覆盖 44 张社区难度表 41,868 张 7K 谱面 · 支持浏览器 / Node.js / Python 离线推理**
+> 当前网页与 SDK 使用 V4.2。模型新增微纵连、错位和左右手换型特征，并用低通关样本估计高难下界。下文的原理图、实验结果和谱例保留 V4.1 数据，当前查表数值可能不同。 [V4.2 评审记录](STEP4.md)
+
+> **Model V4.2 · MIT 开源 · 覆盖 44 张社区难度表 41,868 张 7K 谱面 · 支持浏览器 / Node.js / Python 离线推理**
 >
 > 在线体验：[BMS Difficulty 网页端](https://keiz2924.github.io/bms-analyzer/) · [在线图文阅读版](https://keiz2924.github.io/bms-analyzer/guide.html)
 
@@ -47,14 +49,14 @@
 无论是刚写好的原创差分还是微调过 `#TOTAL` / 尾杀的改版，都不需要任何人类游玩记录即可直接测分：
 
 - 点击顶部 **`Analyze files`** / **`Open folder`**，或直接将本地 `.bms / .bme / .bml / .bmx` 文件（可一次多选）拖进网页任意区域。
-- 所有解析、物理特征提取与 30 模型推理均在本地浏览器 Web Worker 内完成（仅首次拉取 `2.14 MiB` 模型权重），**文件绝不上传服务器**。
+- 所有解析、物理特征提取与 30 模型推理均在本地浏览器 Web Worker 内完成（仅首次拉取 `2.25 MiB` 模型权重），**文件绝不上传服务器**。
 - **改谱 A/B 对比技巧**：把修改前和修改后的两个 `.bms` 文件**同时拖进页面**，重点观察 `EASY` 与 `HARD` 各自的增量：
   - 如果你只把 `#TOTAL` 从 `320` 调到 `600`，会看到 `EASY` 明显下降而 `HARD` 严格保持 `0.00` 不动（因为两者都在 `TOTAL ≥ 240` 区间）；
   - 如果你加重了一段中盘 5 秒爆发，往往会看到 `HARD` 的涨幅明显大于 `EASY`——这能帮你直观区分自己改的是“续航回复门槛”还是“瞬时硬实力门槛”。
 
 ### 1.4 开发者本地接入与稳定版自动更新（零 PyTorch）
 
-点击页面右上角 **`⬇ Model & SDK`** 可下载单文件离线权重 [`models/v41_weights.bin`](../models/v41_weights.bin)（`2.14 MiB`，MIT 协议，`SHA-256: 7c160642a65b23a8bcf9870c76960c693895d0d14d9844aac418fdb1c08ef67a`），或在本地直接集成 Node.js / Python CLI（无需安装 PyTorch 或配置 GPU）：
+点击页面右上角 **`⬇ Model & SDK`** 可下载单文件离线权重 [`models/v42_weights.bin`](../models/v42_weights.bin)（`2.25 MiB`，MIT 协议，`SHA-256: ab755251f3a3d198b9e3cd6fc5b062407588d40acd843f5e9ad7a9c442f83bc4`），或在本地直接集成 Node.js / Python CLI（无需安装 PyTorch 或配置 GPU）：
 
 ```bash
 # 1. Node.js（Node 18+，零外部 npm 依赖，约 0.3–0.5s/首）
@@ -71,7 +73,7 @@ python sdk/python/bms_diff.py D:\BMS\SONGS --json > scores.json
 python sdk/python/bms_diff.py --update
 ```
 
-第三方客户端也可轮询清单 `https://keiz2924.github.io/bms-analyzer/models/latest.json` 实现校验与自动更新；完整二进制解析规范见 [`MODEL_SPEC.md`](../MODEL_SPEC.md)。
+第三方客户端也可轮询清单 `https://keiz2924.github.io/bms-analyzer/models/latest-v42.json` 实现校验与自动更新；完整二进制解析规范见 [`MODEL_SPEC.md`](../MODEL_SPEC.md)。
 
 ---
 
@@ -147,7 +149,7 @@ V4.1 把每一排按键编码为 **7-bit 二进制掩码** $M_t \in [0, 127]$，
 
 - 逐维区分对数变换，标准差设保护下限，超过 `4.5σ` 使用一阶连续的平滑对数软尾 `soft_norm_z(4.5, 2.5)` 而非硬截断；
 - 关键强度路径移除 `LayerNorm`，用线性尺度同比例传递的多尺度双向指数移动平均 **`FreeBiEMA`（时间尺度 `τ = 2, 6, 16`）** 替代 `BiGRU`；
-- 最终每个灯种均由 **`FreeConv (0.35) + FreeBiEMA (0.30) + FreeLocalMLP (0.35)`** 三支五折模型集成（EASY 15 份 + HARD 15 份 = **30 份权重**）；线性/卷积层按输出通道做 Per-Row Symmetric Int8 量化打包为 `V41W`（`2.14 MiB`），相对 PyTorch fp32 量化差 `max|Δ| < 0.01`，Node / Python 全链路对齐误差 `≤ 0.025`。
+- 最终每个灯种均由 **`FreeConv (0.35) + FreeBiEMA (0.30) + FreeLocalMLP (0.35)`** 三支五折模型集成（EASY 15 份 + HARD 15 份 = **30 份权重**）；线性/卷积层按输出通道做 Per-Row Symmetric Int8 量化打包为 `V41W`（`2.25 MiB`），相对 PyTorch fp32 量化差 `max|Δ| < 0.01`，Node / Python 全链路对齐误差 `≤ 0.025`。
 
 ### 2.6 V4.1 核心精度速览
 

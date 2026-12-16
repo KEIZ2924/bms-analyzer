@@ -1,3 +1,5 @@
+import { patternFeatures, phaseFeatures, extendBundle } from "./v42Patterns.js";
+
 // Pure JavaScript port of extract_v4_features.py + gauges.py (1:1 V4.1 numerical parity).
 
 const MIN_REAL_LN_US = 50_000;
@@ -1148,13 +1150,14 @@ function extractSinglePhase(notes, meta, offset, skipEvtGlob, shared) {
         for (let c = 0; c < SEC_COMMON_DIM; c++) secCommon[b + c] = cols[c][ti];
     }
 
+    const patternArgs = shared.pattern && { agg, ragg, rL, rR, keys: agg(keysArr), percentile };
     if (skipEvtGlob) {
         const { secEasy } = buildEasyOutputs({
             ratio, n, tLast, clock, r, futNotesRaw,
             loadRaw1s, loadRaw03s, loadDof1s, loadDof03s, loadNv1s, loadNv03s,
             notes1s, easyRankMult, needEvtGlob: false,
         });
-        return { T, secCommon, secEasy };
+        return { T, secCommon, secEasy, extra: shared.pattern && phaseFeatures(shared.pattern, patternArgs) };
     }
 
     // ==================== STREAM 2: 24-PRESS EVENT WINDOW ====================
@@ -1424,13 +1427,26 @@ function extractSinglePhase(notes, meta, offset, skipEvtGlob, shared) {
     ];
     for (let i = 0; i < gTail.length; i++) globCommon[21 + i] = gTail[i];
 
+    let extra;
+    if (shared.pattern) {
+        const lo = clock.map(x => searchsortedLeft(t, x - 0.3 + 1e-7));
+        const load = shared.pattern.load;
+        const [hardMJ] = solveHardCritical(agg(load), agg(load, lo).map(x => x / 0.3),
+            notes1s, hardDamage, hardRankMult);
+        extra = phaseFeatures(shared.pattern, { ...patternArgs, aggE, hardMJ });
+    }
     return {
-        T, E, secCommon, secEasy, evtCommon, evtEasy, globCommon, globEasy,
+        T, E, extra, secCommon, secEasy, evtCommon, evtEasy, globCommon, globEasy,
         diag: { ratio, vibFrac: vm.vibroShare, bpmSpanLog, rank: rankF, stops: nStops, mines: nMines },
     };
 }
 
 export function extractV41Bundle(notes, meta) {
+    return extractBundle(notes, meta, "v41");
+}
+
+export function extractBundle(notes, meta, version) {
+    if (version !== "v41" && version !== "v42") throw new Error("Unsupported feature layout: " + version);
     const n = notes.length;
     const tUs = new Float64Array(n);
     const t = new Float64Array(n);
@@ -1518,6 +1534,13 @@ export function extractV41Bundle(notes, meta) {
         hh, ht, loadRaw, loadNv, loadDof, loadV67, rhythmDiff,
     };
 
+    if (version === "v42") {
+        const keys = [];
+        for (let i = 0; i < n; i++) if (k[i] < 7) keys.push(i);
+        const rows = keys.length >= 2 ? groupKeyRows(tUs, k, keys)
+            : { rowT: [], rowM: [], rowC: [], noteToRow: [] };
+        shared.pattern = patternFeatures(shared, keys.length >= 2 ? keys : [], rows);
+    }
     const p0 = extractSinglePhase(notes, meta, 0.0, false, shared);
     const p25 = extractSinglePhase(notes, meta, 0.25, true, shared);
     const p50 = extractSinglePhase(notes, meta, 0.50, true, shared);
@@ -1543,7 +1566,7 @@ export function extractV41Bundle(notes, meta) {
     globFull.set(p0.globEasy, GLOB_COMMON_DIM);
 
     const phases = [p0, p25, p50, p75];
-    return {
+    const base = {
         scPhases: phases.map((ph) => ({
             T: ph.T,
             data: applyTransformFlat(ph.secCommon, ph.T, SEC_COMMON_DIM, SEC_COMMON_LOG_MASK),
@@ -1558,4 +1581,5 @@ export function extractV41Bundle(notes, meta) {
         gf: globFull,
         diag: p0.diag,
     };
+    return shared.pattern ? extendBundle(base, phases) : base;
 }

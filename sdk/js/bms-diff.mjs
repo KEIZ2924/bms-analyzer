@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zero-dependency Node.js 18+ SDK & CLI for BMS Difficulty Model V4.1 (EASY + LR2 HARD).
+// Zero-dependency Node.js 18+ SDK & CLI for BMS Difficulty Model V4.2 (EASY + LR2 HARD).
 //
 // Library usage:
 //   import { createAnalyzer, fmtLevel, checkModelUpdate } from "./sdk/js/bms-diff.mjs";
@@ -7,9 +7,9 @@
 //   const res = analyzer.analyzeFile("path/to/chart.bms");
 //
 // CLI usage:
-//   node sdk/js/bms-diff.mjs <chart.bms | folder> [...] [--json] [--weights path/to/v41_weights.bin]
+//   node sdk/js/bms-diff.mjs <chart.bms | folder> [...] [--json] [--weights path/to/v42_weights.bin]
 //   node sdk/js/bms-diff.mjs --check-update [--manifest URL]
-//   node sdk/js/bms-diff.mjs --update [--weights path/to/v41_weights.bin]
+//   node sdk/js/bms-diff.mjs --update [--weights path/to/v42_weights.bin]
 
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
@@ -17,12 +17,12 @@ import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parseV41, md5Hex } from "../../src/v41Parser.js";
-import { extractV41Bundle } from "../../src/v41Features.js";
+import { extractBundle } from "../../src/v41Features.js";
 import { V41Ensemble } from "../../src/v41Model.js";
 
 const __filename = fileURLToPath(import.meta.url);
-const DEFAULT_WEIGHTS = resolve(__filename, "../../../models/v41_weights.bin");
-const DEFAULT_MANIFEST_URL = "https://keiz2924.github.io/bms-analyzer/models/latest.json";
+const DEFAULT_WEIGHTS = resolve(__filename, "../../../models/v42_weights.bin");
+const DEFAULT_MANIFEST_URL = "https://keiz2924.github.io/bms-analyzer/models/latest-v42.json";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
 export function fmtLevel(y) {
@@ -71,7 +71,7 @@ export function createAnalyzer(weightsPath = DEFAULT_WEIGHTS) {
         const md5 = md5Hex(u8);
         const { meta, notes } = parseV41(u8, filename);
         if (meta.is_marathon) throw new Error("Marathon chart (>=20 min) is not supported");
-        const bundle = extractV41Bundle(notes, meta);
+        const bundle = extractBundle(notes, meta, ensemble.version);
         const pred = ensemble.predict(bundle);
         const easy = Math.round(pred.easy * 100) / 100;
         const hard = Math.round(pred.hard * 100) / 100;
@@ -188,7 +188,7 @@ async function runCli() {
         else if (a === "--manifest" && args[i + 1]) manifestUrl = args[++i];
         else if (a === "-h" || a === "--help") {
             console.log(
-                "BMS Difficulty V4.1 CLI (zero-dependency Node.js 18+)\n\n" +
+                "BMS Difficulty V4.2 CLI (zero-dependency Node.js 18+)\n\n" +
                 "Usage:\n" +
                 "  node sdk/js/bms-diff.mjs <chart.bms | folder> [...] [--json] [--weights path]\n" +
                 "  node sdk/js/bms-diff.mjs --check-update [--manifest URL]\n" +

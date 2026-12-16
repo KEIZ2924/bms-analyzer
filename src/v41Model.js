@@ -1,4 +1,4 @@
-// Pure JavaScript V4.1 Dual-Head (EASY + LR2 HARD) Neural Ensemble Forward Engine.
+// Pure JavaScript V4.1 / V4.2 Dual-Head (EASY + LR2 HARD) Neural Ensemble Forward Engine.
 // Mirrors models_v31.py (FreeConvPeakStream, FreeBiEMAPeakStream, FreeLocalMLPPeakStream,
 // FreeDualStreamWrapper) with zero external dependencies.
 
@@ -366,7 +366,7 @@ export class V41Ensemble {
     constructor(arrayBuffer) {
         const dv = new DataView(arrayBuffer);
         const magic = String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3));
-        if (magic !== "V41W") throw new Error(`Invalid V4.1 weight file magic: ${magic}`);
+        if (magic !== "V41W") throw new Error(`Invalid V41W weight file magic: ${magic}`);
         const headerLen = dv.getUint32(4, true);
         const headerBytes = new Uint8Array(arrayBuffer, 8, headerLen);
         const manifest = JSON.parse(new TextDecoder("utf-8").decode(headerBytes));
@@ -409,17 +409,23 @@ export class V41Ensemble {
     /**
      * Run full 4-phase × 30-model ensemble on pre-transformed feature bundle.
      * features = {
-     *   scPhases: [{ data: Float32Array, T }], // 4 phases of sec_common (dim 151)
-     *   sfPhases: [{ data: Float32Array, T }], // 4 phases of sec_full   (dim 188)
-     *   ec: { data: Float32Array, E },         // evt_common (dim 82)
-     *   ef: { data: Float32Array, E },         // evt_full   (dim 88)
-     *   gc: Float32Array,                      // glob_common (dim 55)
-     *   gf: Float32Array,                      // glob_full   (dim 87)
+     *   scPhases: [{ data: Float32Array, T }], // 4 phases of sec_common (dim 151 or 170)
+     *   sfPhases: [{ data: Float32Array, T }], // 4 phases of sec_full   (dim 188 or 207)
+     *   ec: { data: Float32Array, E },         // evt_common (dim 82 or 92)
+     *   ef: { data: Float32Array, E },         // evt_full   (dim 88 or 98)
+     *   gc: Float32Array,                      // glob_common (dim 55 or 74)
+     *   gf: Float32Array,                      // glob_full   (dim 87 or 106)
      * }
      */
     predict(features) {
         const { sec_common: scD, sec_full: sfD, evt_common: ecD, evt_full: efD, glob_common: gcD, glob_full: gfD } = this.dims;
 
+        if (features.gc.length !== gcD || features.gf.length !== gfD ||
+            features.ec.data.length !== features.ec.E * ecD || features.ef.data.length !== features.ef.E * efD ||
+            features.scPhases.some(x => x.data.length !== x.T * scD) ||
+            features.sfPhases.some(x => x.data.length !== x.T * sfD)) {
+            throw new Error("Feature layout does not match model " + this.version);
+        }
         // HARD (15 models × 4 phases)
         let predHard = 0.0;
         for (const m of this.hard) {

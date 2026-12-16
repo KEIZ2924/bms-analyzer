@@ -1,4 +1,4 @@
-"""Pure NumPy V4.1 Dual-Head (EASY + LR2 HARD) neural ensemble (zero PyTorch required!)."""
+"""Pure NumPy V4.1 / V4.2 Dual-Head (EASY + LR2 HARD) neural ensemble (zero PyTorch required!)."""
 
 from __future__ import annotations
 

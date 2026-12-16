@@ -719,6 +719,7 @@ def extract_chart_v4(
     offset: float = 0.0,
     extra_ratios: list[float] | None = None,
     skip_evt_glob: bool = False,
+    patterns=None,
 ) -> dict:
     """Extract V4 dual-physics feature bundle:
        - sec_common [T, 142]: HARD-safe (TOTAL-invariant when TOTAL >= 240!)
@@ -1058,6 +1059,10 @@ def extract_chart_v4(
 
     sec_common = np.stack(cols, axis=1).astype(np.float32)
     assert sec_common.shape == (T, SEC_COMMON_DIM), sec_common.shape
+    if patterns is not None:
+        from .patterns_v42 import second_columns
+        extra = second_columns(patterns, agg, keys_1s, r_l, r_r)
+        sec_common = np.column_stack([sec_common, extra])
 
     # ==================== EASY-ONLY SECOND + EVT + GLOB (REUSING COMMON!) ====================
     if skip_evt_glob:
@@ -1266,6 +1271,14 @@ def extract_chart_v4(
         ], dtype=np.float32),
     ]).astype(np.float32)
     assert glob_common.shape == (GLOB_COMMON_DIM,), glob_common.shape
+    if patterns is not None:
+        from .patterns_v42 import event_columns, global_columns
+        load_mj = (load_raw + 0.35 * patterns["note_mj_force"]) * patterns["note_dof_scale"]
+        lo = np.searchsorted(t, clock - 0.3 + 1e-7)
+        hard_mj, _ = _solve_hard_critical(agg(load_mj), agg(load_mj, lo, r) / 0.3,
+                                         notes_1s, hard_damage, hard_rank_mult)
+        glob_common = np.r_[glob_common, global_columns(patterns, extra, k, hard_mj)]
+        evt_common = np.column_stack([evt_common, event_columns(patterns, agg_e)])
 
     return {
         "sec_common": sec_common,

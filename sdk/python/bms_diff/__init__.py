@@ -1,4 +1,4 @@
-"""BMS Difficulty Model V4.1 — Pure-NumPy Python SDK (zero PyTorch required)."""
+"""BMS Difficulty Model V4.2 — Pure-NumPy Python SDK (zero PyTorch required)."""
 
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ from .features import (
 from .model import V41NumpyEnsemble
 from .parser import parse_v41
 
-DEFAULT_WEIGHTS = Path(__file__).resolve().parents[3] / "models" / "v41_weights.bin"
-DEFAULT_MANIFEST_URL = "https://keiz2924.github.io/bms-analyzer/models/latest.json"
+DEFAULT_WEIGHTS = Path(__file__).resolve().parents[3] / "models" / "v42_weights.bin"
+DEFAULT_MANIFEST_URL = "https://keiz2924.github.io/bms-analyzer/models/latest-v42.json"
 
 
 def fmt_level(y: float | None) -> str:
@@ -85,18 +85,27 @@ class BmsDiffAnalyzer:
         if meta.get("is_marathon"):
             raise ValueError("Marathon chart (>=20 min) is not supported")
 
-        f0 = extract_chart_v4(notes, meta, offset=0.0, skip_evt_glob=False)
-        f25 = extract_chart_v4(notes, meta, offset=0.25, skip_evt_glob=True)
-        f50 = extract_chart_v4(notes, meta, offset=0.50, skip_evt_glob=True)
-        f75 = extract_chart_v4(notes, meta, offset=0.75, skip_evt_glob=True)
+        patterns = None
+        sc, sf = SEC_COMMON_LOG_MASK, SEC_FULL_LOG_MASK
+        ec_mask, ef_mask = EVT_COMMON_LOG_MASK, EVT_FULL_LOG_MASK
+        if self.version == "v42":
+            from .patterns_v42 import _analyze_v42_patterns, SEC_LOG, EVT_LOG
+            a = np.asarray(notes, dtype=np.int64)
+            patterns = _analyze_v42_patterns(a[:, 0], a[:, 1])
+            sc = np.r_[sc, SEC_LOG]
+            sf = np.r_[sc, sf[len(SEC_COMMON_LOG_MASK):]]
+            ec_mask = np.r_[ec_mask, EVT_LOG]
+            ef_mask = np.r_[ec_mask, ef_mask[len(EVT_COMMON_LOG_MASK):]]
+        elif self.version != "v41":
+            raise ValueError(f"Unsupported feature layout {self.version}")
 
-        sc_phases = [apply_transform(x["sec_common"], SEC_COMMON_LOG_MASK) for x in (f0, f25, f50, f75)]
-        sf_phases = [
-            apply_transform(np.concatenate([x["sec_common"], x["sec_easy"]], axis=1), SEC_FULL_LOG_MASK)
-            for x in (f0, f25, f50, f75)
-        ]
-        ec = apply_transform(f0["evt_common"], EVT_COMMON_LOG_MASK)
-        ef = apply_transform(np.concatenate([f0["evt_common"], f0["evt_easy"]], axis=1), EVT_FULL_LOG_MASK)
+        phases = [extract_chart_v4(notes, meta, offset=o, skip_evt_glob=o != 0, patterns=patterns)
+                  for o in (0.0, 0.25, 0.50, 0.75)]
+        f0 = phases[0]
+        sc_phases = [apply_transform(x["sec_common"], sc) for x in phases]
+        sf_phases = [apply_transform(np.column_stack([x["sec_common"], x["sec_easy"]]), sf) for x in phases]
+        ec = apply_transform(f0["evt_common"], ec_mask)
+        ef = apply_transform(np.column_stack([f0["evt_common"], f0["evt_easy"]]), ef_mask)
         gc = f0["glob_common"].astype(np.float32)
         gf = np.concatenate([f0["glob_common"], f0["glob_easy"]], axis=0).astype(np.float32)
 

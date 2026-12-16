@@ -1,8 +1,8 @@
-// Web Worker running the full 30-model V4.1 Dual-Head (EASY + HARD) ensemble locally in the browser.
+// Web Worker running the full 30-model V4.2 Dual-Head (EASY + HARD) ensemble locally in the browser.
 
 import { parseV41, md5Hex } from "./v41Parser.js?v=20261215ui3";
-import { extractV41Bundle } from "./v41Features.js?v=vibro1";
-import { V41Ensemble } from "./v41Model.js";
+import { extractBundle } from "./v41Features.js?v=42";
+import { V41Ensemble } from "./v41Model.js?v=42";
 import { tnBand } from "./catalog.js?v=20261215ui6";
 
 let ensemblePromise = null;
@@ -10,8 +10,8 @@ let ensemblePromise = null;
 async function getEnsemble() {
     if (!ensemblePromise) {
         ensemblePromise = (async () => {
-            self.postMessage({ type: "status", text: "Loading the local V4.1 model (2.14 MiB)…" });
-            const url = new URL("../models/v41_weights.bin", import.meta.url);
+            self.postMessage({ type: "status", text: "Loading the local V4.2 model (2.25 MiB)…" });
+            const url = new URL("../models/v42_weights.bin", import.meta.url);
             const resp = await fetch(url);
             if (!resp.ok) throw new Error(`Model download failed · HTTP ${resp.status}`);
             const ab = await resp.arrayBuffer();
@@ -86,7 +86,7 @@ self.onmessage = async (ev) => {
         const md5 = md5Hex(u8);
         const { meta, notes } = parseV41(u8, msg.filename);
         if (meta.is_marathon) throw new Error("Charts 20 minutes or longer are not supported.");
-        const bundle = extractV41Bundle(notes, meta);
+        const bundle = extractBundle(notes, meta, ens.version);
         const pred = ens.predict(bundle);
         const record = buildRecord(md5, msg.filename, meta, bundle.diag, pred);
         self.postMessage({ type: "result", id: msg.id, record });

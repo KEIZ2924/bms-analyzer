@@ -1,6 +1,6 @@
-// BMS Difficulty — 7K EASY & LR2 HARD Dual-Head Explorer + Local V4.1 Client-Side Analyzer
+// BMS Difficulty — 7K EASY & LR2 HARD Dual-Head Explorer + Local V4.2 Client-Side Analyzer
 
-const DATA_URL = "data/charts.json?v=tags2";
+const DATA_URL = "data/charts.json?v=v42";
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
 import { judge, ratio, fmtRatio, tnBand, offset, outside, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, filters } from "./catalog.js?v=20261215ui8";
@@ -738,10 +738,10 @@ function closeDetail() {
     for (const row of dom.tbody.querySelectorAll("tr.active")) row.classList.remove("active");
 }
 
-// ==================== CLIENT-SIDE UPLOAD & V4.1 WORKER ====================
+// ==================== CLIENT-SIDE UPLOAD & V4.2 WORKER ====================
 function ensureWorker() {
     if (state.worker) return state.worker;
-    const w = new Worker(new URL("./v41Worker.js?v=20261215ui7", import.meta.url), { type: "module" });
+    const w = new Worker(new URL("./v41Worker.js?v=42", import.meta.url), { type: "module" });
     w.onmessage = (ev) => {
         const msg = ev.data;
         if (!msg || state.mode !== "uploaded" || state.worker !== w) return;
@@ -1010,13 +1010,13 @@ function bindEvents() {
 
     // Model / SDK modal
     let manifestLoaded = false;
-    let currentSha = "7c160642a65b23a8bcf9870c76960c693895d0d14d9844aac418fdb1c08ef67a";
+    let currentSha = "ab755251f3a3d198b9e3cd6fc5b062407588d40acd843f5e9ad7a9c442f83bc4";
     dom.sdkBtn.addEventListener("click", async () => {
         dom.sdkModal.showModal();
         if (!manifestLoaded) {
             manifestLoaded = true;
             try {
-                const r = await fetch("models/latest.json");
+                const r = await fetch("models/latest-v42.json");
                 if (r.ok) {
                     const m = await r.json();
                     const mb = ((m.size_bytes || 0) / 1048576).toFixed(2);
@@ -1130,7 +1130,7 @@ async function init() {
         const tcEl = document.getElementById("tableCountMeta");
         if (tcEl && activeTableCount > 0) tcEl.textContent = String(activeTableCount);
         dom.statusBar.hidden = true;
-        dom.footerInfo.textContent = "V4.1 · " + state.catalog.length.toLocaleString() + " charts · " + activeTableCount + " tables · Updated " + data.generated.slice(0, 10);
+        dom.footerInfo.textContent = "V4.2 · " + state.catalog.length.toLocaleString() + " charts · " + activeTableCount + " tables · Updated " + data.generated.slice(0, 10);
         if (state.mode === "catalog") applyFilters();
     } catch (err) {
         dom.statusBar.textContent = location.protocol === "file:" ? "Open the site over HTTP to load the catalog." : `Could not load chart data. ${err.message} (check data/charts.json)`;
