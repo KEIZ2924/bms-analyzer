@@ -505,7 +505,7 @@ footer.doc-foot {
                     <tr><td><strong class="amb">琥珀色数字</strong></td><td>落在 <code>sr1–st12</code> 之外（<code>&lt; sr1</code> 或 <code>&gt; st12</code>）的外推预测，不确定性高于常规区间，建议点开详情核对。</td></tr>
                     <tr><td><strong>LR2IR (E / H)</strong></td><td>基于历史 LR2IR 玩家最佳灯用 IRT 估算的实测参考值（在 <span class="pill-ui">Columns</span> 中开启，或点开任意谱面在右侧详情查看人数与实测分）。</td></tr>
                     <tr><td><strong>TOTAL(T/N)</strong></td><td>谱面原 <code>#TOTAL</code> 与单键回复基准 <code>T/N = TOTAL ÷ Notes</code>。EASY 下每颗 PGREAT 约回 <code>1.2 × T/N</code>。<strong><code>Low T/N</code>（&lt; 0.90×）与 <code>High T/N</code>（&gt; 1.25×）按各难度等级实证中位数动态判定</strong>：例如 Stella（<code>st0+</code>）中位数为 <strong>0.200</strong>，正常区间 <strong>0.180–0.250</strong>；物量较少的 Starlight / 低段 Satellite 中位数更高（如 <code>sr6</code> 约 0.536、<code>sl0</code> 约 0.324），不会误判低星谱。</td></tr>
-                    <tr><td><strong>Chart features</strong></td><td>自动徽章：<code>LN / Mixed LN / Light LN</code>、<code>Scratch %</code>、<code>VIBRO</code>、<code>VH JUDGE / HARD JUDGE</code>、<code>Low T/N / High T/N</code>、<code>SOFLAN</code>、<code>Stops</code>、<code>Mines</code>。点击单行可在右侧看精确百分比和判定毫秒窗。</td></tr>
+                    <tr><td><strong>Chart features</strong></td><td>自动徽章：<code>LN / Mixed LN / Light LN</code>、<code>Scratch</code>、<code>Vibro</code>、<code>VH JUDGE / HARD JUDGE</code>、<code>Low T/N / High T/N</code>、<code>SOFLAN</code>、<code>Stops</code>、<code>Mines</code>。点击单行可在右侧看精确百分比和判定毫秒窗。</td></tr>
                 </tbody>
             </table>
         </div>
@@ -529,7 +529,7 @@ footer.doc-foot {
             <div class="recipe-card">
                 <div class="r-tag">配方 C · 纯净常规键盘地力</div>
                 <h4>过滤特殊机制，稳步推进纯键盘上限</h4>
-                <p>勾选 <strong>No LN</strong> + <strong>Both within sr1–st12</strong>，按 <code>EASY</code> 排序，优先挑选 <code>Chart features</code> 干净（无 <code>Scratch</code> / <code>SOFLAN</code> / <code>VIBRO</code>）的谱面。</p>
+                <p>勾选 <strong>No LN</strong> + <strong>Both within sr1–st12</strong>，按 <code>EASY</code> 排序，优先挑选 <code>Chart features</code> 干净（无 <code>Scratch</code> / <code>SOFLAN</code> / <code>Vibro</code>）的谱面。</p>
                 <p class="muted">避免被皿、长条、变速干扰对纯键盘底力的判断。</p>
             </div>
             <div class="recipe-card">
@@ -699,8 +699,8 @@ python sdk/python/bms_diff.py --update</pre>
         </div>
 
         <h3 id="c-vibro">场景 3：腕震纵连（Vibro）vs 换型重押（Gachi）的精细拆解</h3>
-        <p>网页的 VIBRO 标签看同一个键的实际连打速度。每 5 下算一组，要求这 5 下的同押手型相同，最长间隔不超过最短间隔的 1.2 倍，平均速度至少达到 170 BPM 的十六分（约 88.2 ms 一下）。重叠的组只计一次，符合条件的音符占全部非皿音符至少 12% 时显示标签。170 是选曲用的经验值。单手腕震、另一只手频繁换型时可能漏标。</p>
-        <p>下表将 V4.1 训练时使用的重复权重与网页的高速固定手型占比分开列出。前者也会计入慢速重复和相似手型，后者用于 VIBRO 标签。两列都无法直接判断玩家实际用了哪种发力方式。</p>
+        <p>网页的 Vibro 标签看同一个键的实际连打速度。每 5 下算一组，要求这 5 下的同押手型相同，最长间隔不超过最短间隔的 1.2 倍，平均速度至少达到 170 BPM 的十六分（约 88.2 ms 一下）。重叠的组只计一次，符合条件的音符占全部非皿音符至少 12% 时显示标签。170 是选曲用的经验值。单手腕震、另一只手频繁换型时可能漏标。</p>
+        <p>下表将 V4.1 训练时使用的重复权重与网页的高速固定手型占比分开列出。前者也会计入慢速重复和相似手型，后者用于 Vibro 标签。两列都无法直接判断玩家实际用了哪种发力方式。</p>
 
         <div class="tbl-wrap">
             <table>
@@ -737,7 +737,7 @@ python sdk/python/bms_diff.py --update</pre>
                 <tbody>
                     <tr><td><code>Engine [EXPLODE]</code> <span class="muted">(癖5)</span></td><td><strong>125 次停顿 + 684 颗地雷</strong></td><td class="num hi">sl4.55</td><td class="num hi">sl5.77</td><td class="num">1,191人 · sl4.29 / sl5.61</td><td>V4.1 新增 <code>#STOP/#MINE</code> 通道的惊喜命中，双头误差均 &lt; 0.27 级</td></tr>
                     <tr><td><code>x-Aria -虎之another-</code> <span class="muted">(sl3 / ★3)</span></td><td><strong>SOFLAN</strong>（BPM 65–130）</td><td class="num ce">sl3.20</td><td class="num ch">sl2.82</td><td class="num">11,325人 · sl2.30 / sl2.28</td><td>常规倍速变速，合理反映读谱负担</td></tr>
-                    <tr><td><code>Blacksphere [SP Another]</code> <span class="muted">(sl0)</span></td><td><strong>Scratch 16.9%</strong></td><td class="num ce">sr12.86</td><td class="num ch">sl1.37</td><td class="num">3,287人 · sl0.37 / sl0.97</td><td>中轻度皿复合谱较贴合实测</td></tr>
+                    <tr><td><code>Blacksphere [SP Another]</code> <span class="muted">(sl0)</span></td><td><strong>Scratch</strong></td><td class="num ce">sr12.86</td><td class="num ch">sl1.37</td><td class="num">3,287人 · sl0.37 / sl0.97</td><td>中轻度皿复合谱较贴合实测</td></tr>
                     <tr><td><code>Jack-the-Ripper◆ [7JackHasCome!]</code> <span class="muted">(癖17)</span></td><td><strong>LN 12.1% / 持按 46.8%</strong></td><td class="num ce">st4.35</td><td class="num ch">st2.87</td><td class="num">1,974人 · st3.87 / st2.24</td><td>混合长条在建模覆盖内，走势一致</td></tr>
                     <tr><td><code>Metropolis [LN-SC]</code> <span class="muted">(癖5)</span></td><td><strong>LN 30.1% / 持按 66.8% + 皿</strong></td><td class="num amb">sl8.92</td><td class="num amb">sl7.75</td><td class="num">1,331人 · sl4.13 / sl5.05</td><td><strong>个人差边界</strong>：重度 LN+皿特化谱偏离较大，仅作辅助参考</td></tr>
                 </tbody>
@@ -785,6 +785,6 @@ python sdk/python/bms_diff.py --update</pre>
     <img id="lightboxImg" src="" alt="">
 </div>
 
-<script src="src/guide-i18n.js?v=20261216v42"></script>
+<script src="src/guide-i18n.js?v=20261216badges"></script>
 </body>
 </html>

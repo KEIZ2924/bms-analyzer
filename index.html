@@ -89,7 +89,7 @@
         <p><b>VH JUDGE</b> (Very Hard, #RANK 0) and <b>HARD JUDGE</b> (#RANK 1) mean tighter judgement windows. They apply to both gauges. Open a chart to see the windows in milliseconds.</p>
         <p><b>TOTAL(T/N)</b> shows the chart’s TOTAL followed by TOTAL divided by note count in parentheses. An EASY PGREAT recovers about 1.2 times this amount. HARD uses different rules. <b>Low T/N</b> (&lt; 0.90×) and <b>High T/N</b> (&gt; 1.25×) are judged relative to each difficulty tier’s empirical median T/N (e.g. 0.18–0.25 is normal around 0.20 on Stella, while Starlight and low Satellite have higher typical medians).</p>
         <p><b>LN</b> measures long notes as a share of all notes and the time spent holding them. LN starts at 20% of notes or 40% of play time. Mixed LN starts at 5% or 15%. Any LN includes shorter sections too. The game uses separate cutoffs of 15% or 45%.</p>
-        <p><b>Scratch</b> is the share of scratch notes. <b>VIBRO</b> marks charts where at least 12% of key notes are in fast, steady runs of 5 or more strikes on the same key with a fixed chord shape. The speed cutoff is equivalent to 16ths at 170 BPM, regardless of the chart BPM. <b>SOFLAN</b> indicates scroll speed changes. Open chart details for LN and Vibro percentages. Ratings for LN-heavy and scratch-heavy charts are less reliable.</p>
+        <p><b>Scratch</b> marks charts where at least 15% of notes are scratches. <b>Vibro</b> marks charts where at least 12% of key notes are in fast, steady runs of 5 or more strikes on the same key with a fixed chord shape. The speed cutoff is equivalent to 16ths at 170 BPM, regardless of the chart BPM. <b>SOFLAN</b> indicates scroll speed changes. Open chart details for LN, Scratch and Vibro percentages. Ratings for LN-heavy and scratch-heavy charts are less reliable.</p>
         <a href="guide.html" target="_blank" rel="noopener">Examples and model guide (ZH / JA / EN) ↗</a>
     </form>
 </dialog>
@@ -214,6 +214,6 @@ python sdk/python/bms_diff.py --update</pre>
     </div>
 </dialog>
 
-<script type="module" src="src/app.js?v=20261216v42"></script>
+<script type="module" src="src/app.js?v=20261216badges"></script>
 </body>
 </html>

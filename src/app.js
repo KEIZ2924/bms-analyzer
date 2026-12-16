@@ -93,8 +93,8 @@ function buildSpecialBadges(c, mode = "table") {
     if (c.ln && ((f & 3) || mode === "detail" || selectedFilters.has("ln_any"))) {
         add(lnLabel(c), f & 1 ? "b-ln" : "b-mln", `LN notes ${pct(c.ln[0])}, hold time ${pct(c.ln[1])}`);
     }
-    if (f & 4) add("Scratch " + pct(c.sc), "b-scr", "Share of all notes played on scratch");
-    if (f & 8) add("VIBRO", "b-vib", `Fast fixed-shape repeats (5+ strikes per key at 170 BPM 16ths or faster): ${pct(c.vb ?? 0)}`);
+    if (f & 4) add("Scratch", "b-scr", "Open chart details for the scratch percentage");
+    if (f & 8) add("Vibro", "b-vib", `Fast fixed-shape repeats (5+ strikes per key at 170 BPM 16ths or faster): ${pct(c.vb ?? 0)}`);
     if (c.r === 0 || c.r === 1) {
         const [name, label, windows] = judge(c);
         add(name, "b-rk", label + " · " + windows);

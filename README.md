@@ -3,7 +3,7 @@
 7K BMS dual-head difficulty explorer (**EASY** & **LR2 HARD**) covering **41,868** unique 7K charts across **44** difficulty tables (`Stella`, `Satellite`, `Starlight`, `Dystopia`, `発狂BMS`, `Overjoy`, `Luminous (LN)`, `連打難易度表(第二期)`, `腕ガチ難易度表`, `gachimijoy`, `ディレイjoy`, `皿難易度表(3rd)`, `癖譜面ライブラリー`, `不放逸`, `発狂難易度DB`, `Stella Uploader`, etc.), plus **100% client-side browser analysis** for any uploaded `.bms / .bme / .bml / .bmx` chart.
 
 **Live site: <https://keiz2924.github.io/bms-analyzer/>**  
-[How the ratings work (中文)](https://keiz2924.github.io/bms-analyzer/guide.html) · [Read the Markdown version](docs/GUIDE.md) · [VIBRO / Gachi handoff (中文)](docs/VIBRO_HANDOFF.md)
+[How the ratings work (中文)](https://keiz2924.github.io/bms-analyzer/guide.html) · [Read the Markdown version](docs/GUIDE.md) · [Vibro / Gachi handoff (中文)](docs/VIBRO_HANDOFF.md)
 
 Why does *the lost dedicated [life normal]* show EASY st11.82 and HARD st9.78? Compare green lamps with other green lamps and white lamps with other white lamps. A lower HARD rating means this chart ranks lower among HARD clears. It can still take more skill to get the white lamp.
 
@@ -28,11 +28,11 @@ node tools/serve.mjs          # http://127.0.0.1:4173/
 | **EASY** | 7K EASY / standard gauge difficulty on the canonical `sr / sl / st` scale (`st0 = 0`, `sl0 = -13`, `sr1 = -25`) |
 | **HARD** | All-chart LR2 HARD gauge ranking aligned back to the `st` scale (`#TOTAL >= 240` physically invariant; `#TOTAL < 240` and `#RANK 0..4` modeled; equal-level HARD requires roughly `+3` levels higher player ability than EASY) |
 | **H-E** | `HARD - EASY` offset: compare HARD ratings among charts with similar EASY ratings. Negative suggests a relatively approachable white lamp, positive a tougher one |
-| **Chart features** | LN and VIBRO percentages are available in chart details. SOFLAN indicates scroll speed changes. VH JUDGE and HARD JUDGE indicate #RANK 0 and 1. |
+| **Chart features** | LN, Scratch and Vibro percentages are available in chart details. SOFLAN indicates scroll speed changes. VH JUDGE and HARD JUDGE indicate #RANK 0 and 1. |
 | **Tables** | Official table-level memberships (click any table chip in the detail sidebar to filter) |
 | **Notes / Length** | Total playable notes and chart duration |
 
-**VIBRO** marks charts where at least 12% of non-scratch notes belong to steady runs of five or more hits on the same key with the same chord shape. The cutoff is 170 BPM in 16ths (11.33 hits/s per key). It is a heuristic for the badge and SDK `vibroFrac`. V4.2 keeps the V4.1 repetition features and adds separate hand and lane features for scoring.
+**Vibro** marks charts where at least 12% of non-scratch notes belong to steady runs of five or more hits on the same key with the same chord shape. The cutoff is 170 BPM in 16ths (11.33 hits/s per key). It is a heuristic for the badge and SDK `vibroFrac`. V4.2 keeps the V4.1 repetition features and adds separate hand and lane features for scoring.
 
 **TOTAL(T/N)** is visible by default. The value in parentheses is TOTAL divided by the note count, before model clipping. Sorting uses T/N.
 

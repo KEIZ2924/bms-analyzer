@@ -116,7 +116,7 @@
                     <tr><td><strong class="amb">琥珀色（アンバー）数値</strong></td><td><code>sr1–st12</code> の範囲外（<code>&lt; sr1</code> または <code>&gt; st12</code>）への外挿推定値です。通常帯より不確実性が高いため、詳細パネルも併せて確認してください。</td></tr>
                     <tr><td><strong>LR2IR (E / H)</strong></td><td>過去の LR2IR プレイヤーのベストランプから IRT で算出した実測参考値です（<span class="pill-ui">Columns</span> で列表示するか、行クリックで右パネルの人数・実測値を確認可能）。</td></tr>
                     <tr><td><strong>TOTAL(T/N)</strong></td><td>譜面の <code>#TOTAL</code> と 1 ノーツあたりの回復基準 <code>T/N = TOTAL ÷ Notes</code>。EASY では PGREAT 1 個で約 <code>1.2 × T/N</code> 回復します。<strong><code>Low T/N</code>（&lt; 0.90×）と <code>High T/N</code>（&gt; 1.25×）は難易度帯ごとの実測中央値に対して動的に判定</strong>します（例：Stella <code>st0+</code> の中央値は <strong>0.200</strong>、通常帯 <strong>0.180–0.250</strong>。ノーツ数が少ない Starlight や低段 Satellite は中央値がより高いため、低難易度譜面の誤判定を防ぎます）。</td></tr>
-                    <tr><td><strong>Chart features</strong></td><td>自動付与バッジ：<code>LN / Mixed LN / Light LN</code>、<code>Scratch %</code>、<code>VIBRO</code>、<code>VH JUDGE / HARD JUDGE</code>、<code>Low T/N / High T/N</code>、<code>SOFLAN</code>、<code>Stops</code>、<code>Mines</code>。行をクリックすると正確な割合や判定窓（ms）を閲覧できます。</td></tr>
+                    <tr><td><strong>Chart features</strong></td><td>自動付与バッジ：<code>LN / Mixed LN / Light LN</code>、<code>Scratch</code>、<code>Vibro</code>、<code>VH JUDGE / HARD JUDGE</code>、<code>Low T/N / High T/N</code>、<code>SOFLAN</code>、<code>Stops</code>、<code>Mines</code>。行をクリックすると正確な割合や判定窓（ms）を閲覧できます。</td></tr>
                 </tbody>
             </table>
         </div>
@@ -140,7 +140,7 @@
             <div class="recipe-card">
                 <div class="r-tag">レシピ C · 純粋な鍵盤地力上げ</div>
                 <h4>特殊要素を除いて地力上限を堅実に伸ばす</h4>
-                <p><strong>No LN</strong> + <strong>Both within sr1–st12</strong> を選択して <code>EASY</code> 順に表示し、<code>Chart features</code> に <code>Scratch</code> / <code>SOFLAN</code> / <code>VIBRO</code> が付かない譜面を中心に選曲。</p>
+                <p><strong>No LN</strong> + <strong>Both within sr1–st12</strong> を選択して <code>EASY</code> 順に表示し、<code>Chart features</code> に <code>Scratch</code> / <code>SOFLAN</code> / <code>Vibro</code> が付かない譜面を中心に選曲。</p>
                 <p class="muted">皿・LN・ソフランの影響を切り離し、純粋な乱打・同時押し地力を測れます。</p>
             </div>
             <div class="recipe-card">
@@ -308,8 +308,8 @@ python sdk/python/bms_diff.py --update</pre>
         </div>
 
         <h3 id="c-vibro">事例 3：縦連バイブ（Vibro）vs ガチ押し（Gachi）の切り分け</h3>
-        <p>ブラウザ上の VIBRO バッジは同一キーの実連打速度を見ています。5 打連続で同時押し形状が完全一致し、最大間隔が最小間隔の 1.2 倍以内、平均速度が BPM 170 の 16 分（約 88.2 ms/打）以上の区間を抽出し、該当ノーツが全非皿ノーツの 12% 以上あると表示されます（BPM 170 は選曲用の経験則。片手バイブ＋逆手変形の譜面は漏れる場合があります）。</p>
-        <p>下表では、V4.1 学習時の重複重み（低速反復や類似形状も含む）と、ウェブの高速固定形状割合（VIBRO バッジ基準）を並べています。いずれもプレイヤー個人の実際の運指までは直接断定できません。</p>
+        <p>ブラウザ上の Vibro バッジは同一キーの実連打速度を見ています。5 打連続で同時押し形状が完全一致し、最大間隔が最小間隔の 1.2 倍以内、平均速度が BPM 170 の 16 分（約 88.2 ms/打）以上の区間を抽出し、該当ノーツが全非皿ノーツの 12% 以上あると表示されます（BPM 170 は選曲用の経験則。片手バイブ＋逆手変形の譜面は漏れる場合があります）。</p>
+        <p>下表では、V4.1 学習時の重複重み（低速反復や類似形状も含む）と、ウェブの高速固定形状割合（Vibro バッジ基準）を並べています。いずれもプレイヤー個人の実際の運指までは直接断定できません。</p>
 
         <div class="tbl-wrap">
             <table>
@@ -318,8 +318,8 @@ python sdk/python/bms_diff.py --update</pre>
                     <tr><td><code>fragmentation [≡]</code> <span class="muted">(★★3)</span></td><td class="num">33.1%</td><td class="num">42.1%</td><td class="num hi">st5.02</td><td class="num hi">st4.51</td><td class="num">1,126人 · st4.79 / st4.30</td><td><strong>代表的的中例</strong>：高速固定縦連で EASY / HARD とも実測誤差 ~0.2</td></tr>
                     <tr><td><code>夕凪の丘 -Ex-</code> <span class="muted">(★11 / ≡5)</span></td><td class="num">17.1%</td><td class="num">0%</td><td class="num ce">sl8.24</td><td class="num ch">sl8.03</td><td class="num">9,538人 · sl7.73 / sl7.08</td><td>中高難度の連打混じり譜面。縦連による過大評価を抑制</td></tr>
                     <tr><td><code>theme of Maia -maniac-</code> <span class="muted">(★4 / ≡2)</span></td><td class="num">25.1%</td><td class="num">0%</td><td class="num ce">sl3.49</td><td class="num ch">sl3.20</td><td class="num">12,918人 · sl2.93 / sl2.36</td><td>定番の連打譜面。両ゲージとも実測帯域と整合</td></tr>
-                    <tr><td><code>アイム・マイヒーロー [ガチオシ・ヒーロー]</code> <span class="muted">(腕11)</span></td><td class="num">53.4%</td><td class="num">0%</td><td class="num ce">st11.07</td><td class="num ch">st9.77</td><td class="num muted">—</td><td><strong>境界事例</strong>：BPM 138 の高密度変形ガチ押し。旧重複重みがやや高いため Web の VIBRO バッジは除去済み</td></tr>
-                    <tr><td><code>Bendashtainer! [HEARTLESS]</code> <span class="muted">(腕10 / sn10)</span></td><td class="num">55.6%</td><td class="num">0%</td><td class="num ce">st9.74</td><td class="num amb">st8.39</td><td class="num muted">8人 · サンプル不足</td><td><strong>既知の過小評価</strong>：6 個押しの変形和音で 5 鍵共有（<em>J</em>=5/7≈0.714 &gt; 0.66）となるため HARD を低く見積もる傾向。Web の VIBRO バッジは除去済み</td></tr>
+                    <tr><td><code>アイム・マイヒーロー [ガチオシ・ヒーロー]</code> <span class="muted">(腕11)</span></td><td class="num">53.4%</td><td class="num">0%</td><td class="num ce">st11.07</td><td class="num ch">st9.77</td><td class="num muted">—</td><td><strong>境界事例</strong>：BPM 138 の高密度変形ガチ押し。旧重複重みがやや高いため Web の Vibro バッジは除去済み</td></tr>
+                    <tr><td><code>Bendashtainer! [HEARTLESS]</code> <span class="muted">(腕10 / sn10)</span></td><td class="num">55.6%</td><td class="num">0%</td><td class="num ce">st9.74</td><td class="num amb">st8.39</td><td class="num muted">8人 · サンプル不足</td><td><strong>既知の過小評価</strong>：6 個押しの変形和音で 5 鍵共有（<em>J</em>=5/7≈0.714 &gt; 0.66）となるため HARD を低く見積もる傾向。Web の Vibro バッジは除去済み</td></tr>
                 </tbody>
             </table>
         </div>
@@ -346,7 +346,7 @@ python sdk/python/bms_diff.py --update</pre>
                 <tbody>
                     <tr><td><code>Engine [EXPLODE]</code> <span class="muted">(癖5)</span></td><td><strong>125 回停止 ＋ 地雷 684 個</strong></td><td class="num hi">sl4.55</td><td class="num hi">sl5.77</td><td class="num">1,191人 · sl4.29 / sl5.61</td><td>V4.1 で追加した <code>#STOP/#MINE</code> チャンネルの好事例。両誤差 &lt; 0.27</td></tr>
                     <tr><td><code>x-Aria -虎之another-</code> <span class="muted">(sl3 / ★3)</span></td><td><strong>SOFLAN</strong>（BPM 65–130）</td><td class="num ce">sl3.20</td><td class="num ch">sl2.82</td><td class="num">11,325人 · sl2.30 / sl2.28</td><td>定番の倍速ソフラン。認識負荷を妥当に反映</td></tr>
-                    <tr><td><code>Blacksphere [SP Another]</code> <span class="muted">(sl0)</span></td><td><strong>Scratch 16.9%</strong></td><td class="num ce">sr12.86</td><td class="num ch">sl1.37</td><td class="num">3,287人 · sl0.37 / sl0.97</td><td>中〜軽度の皿複合譜面は実測に概ね追従</td></tr>
+                    <tr><td><code>Blacksphere [SP Another]</code> <span class="muted">(sl0)</span></td><td><strong>Scratch</strong></td><td class="num ce">sr12.86</td><td class="num ch">sl1.37</td><td class="num">3,287人 · sl0.37 / sl0.97</td><td>中〜軽度の皿複合譜面は実測に概ね追従</td></tr>
                     <tr><td><code>Jack-the-Ripper◆ [7JackHasCome!]</code> <span class="muted">(癖17)</span></td><td><strong>LN 12.1% / 拘束 46.8%</strong></td><td class="num ce">st4.35</td><td class="num ch">st2.87</td><td class="num">1,974人 · st3.87 / st2.24</td><td>混合 LN は学習対象内であり傾向が一致</td></tr>
                     <tr><td><code>Metropolis [LN-SC]</code> <span class="muted">(癖5)</span></td><td><strong>LN 30.1% / 拘束 66.8% ＋ 皿</strong></td><td class="num amb">sl8.92</td><td class="num amb">sl7.75</td><td class="num">1,331人 · sl4.13 / sl5.05</td><td><strong>個人差の大きい領域</strong>：極端な LN＋皿特化譜面は乖離が大きく参考扱い</td></tr>
                 </tbody>
@@ -466,7 +466,7 @@ python sdk/python/bms_diff.py --update</pre>
                     <tr><td><strong class="amb">Amber numbers</strong></td><td>Extrapolated predictions outside <code>sr1–st12</code> (<code>&lt; sr1</code> or <code>&gt; st12</code>), carrying higher uncertainty than the main calibrated range.</td></tr>
                     <tr><td><strong>LR2IR (E / H)</strong></td><td>Empirical reference ratings estimated via IRT from historical LR2IR players’ best lamps (enable via <span class="pill-ui">Columns</span>, or click any row to inspect player counts and values in the detail sidebar).</td></tr>
                     <tr><td><strong>TOTAL(T/N)</strong></td><td>Chart <code>#TOTAL</code> and per-note recovery baseline <code>T/N = TOTAL ÷ Notes</code>. An EASY PGREAT recovers ~<code>1.2 × T/N</code>. <strong><code>Low T/N</code> (&lt; 0.90×) and <code>High T/N</code> (&gt; 1.25×) are judged dynamically against each difficulty tier’s empirical median T/N</strong>: e.g., Stella (<code>st0+</code>) has a median of <strong>0.200</strong> (normal band <strong>0.180–0.250</strong>), whereas lighter Starlight / low Satellite tiers have higher typical medians (e.g., ~0.536 at <code>sr6</code>, ~0.324 at <code>sl0</code>), avoiding false flags on lower-star charts.</td></tr>
-                    <tr><td><strong>Chart features</strong></td><td>Automatic badges: <code>LN / Mixed LN / Light LN</code>, <code>Scratch %</code>, <code>VIBRO</code>, <code>VH JUDGE / HARD JUDGE</code>, <code>Low T/N / High T/N</code>, <code>SOFLAN</code>, <code>Stops</code>, <code>Mines</code>. Click any row for exact percentages and judge windows in milliseconds.</td></tr>
+                    <tr><td><strong>Chart features</strong></td><td>Automatic badges: <code>LN / Mixed LN / Light LN</code>, <code>Scratch</code>, <code>Vibro</code>, <code>VH JUDGE / HARD JUDGE</code>, <code>Low T/N / High T/N</code>, <code>SOFLAN</code>, <code>Stops</code>, <code>Mines</code>. Click any row for exact percentages and judge windows in milliseconds.</td></tr>
                 </tbody>
             </table>
         </div>
@@ -490,7 +490,7 @@ python sdk/python/bms_diff.py --update</pre>
             <div class="recipe-card">
                 <div class="r-tag">Recipe C · Pure 7K Core Skill</div>
                 <h4>Strip out gimmicks to build clean keyboard fundamentals</h4>
-                <p>Check <strong>No LN</strong> + <strong>Both within sr1–st12</strong>, sort by <code>EASY</code>, and pick charts with clean <code>Chart features</code> (no <code>Scratch</code> / <code>SOFLAN</code> / <code>VIBRO</code>).</p>
+                <p>Check <strong>No LN</strong> + <strong>Both within sr1–st12</strong>, sort by <code>EASY</code>, and pick charts with clean <code>Chart features</code> (no <code>Scratch</code> / <code>SOFLAN</code> / <code>Vibro</code>).</p>
                 <p class="muted">Keeps scratch, LN, and scroll gimmicks from skewing pure finger-control progression.</p>
             </div>
             <div class="recipe-card">
@@ -658,7 +658,7 @@ python sdk/python/bms_diff.py --update</pre>
         </div>
 
         <h3 id="c-vibro">Scenario 3: Wrist Vibro vs Changing Heavy Chords (Gachi)</h3>
-        <p>The web <code>VIBRO</code> badge measures actual per-key strike speed: runs of 5+ strikes with an identical chord mask, max/min gap ratio ≤ 1.2×, and average speed equivalent to 16ths at 170 BPM (~88.2 ms/hit) or faster. Overlapping runs count once, and the badge appears when ≥12% of non-scratch notes qualify (170 BPM is a browsing heuristic; one-hand vibro paired with a changing opposite hand can be missed).</p>
+        <p>The web <code>Vibro</code> badge measures actual per-key strike speed: runs of 5+ strikes with an identical chord mask, max/min gap ratio ≤ 1.2×, and average speed equivalent to 16ths at 170 BPM (~88.2 ms/hit) or faster. Overlapping runs count once, and the badge appears when ≥12% of non-scratch notes qualify (170 BPM is a browsing heuristic; one-hand vibro paired with a changing opposite hand can be missed).</p>
         <p>The table below separates V4.1’s training repeat-weight (which also captures slower repeats and similar shapes) from the web’s fast fixed-shape percentage. Neither column directly observes which physical technique an individual player uses.</p>
 
         <div class="tbl-wrap">
@@ -668,8 +668,8 @@ python sdk/python/bms_diff.py --update</pre>
                     <tr><td><code>fragmentation [≡]</code> <span class="muted">(★★3)</span></td><td class="num">33.1%</td><td class="num">42.1%</td><td class="num hi">st5.02</td><td class="num hi">st4.51</td><td class="num">1,126 · st4.79 / st4.30</td><td><strong>Signature hit</strong>: fast fixed vibro; both heads within ~0.2 levels of empirical clears</td></tr>
                     <tr><td><code>夕凪の丘 -Ex-</code> <span class="muted">(★11 / ≡5)</span></td><td class="num">17.1%</td><td class="num">0%</td><td class="num ce">sl8.24</td><td class="num ch">sl8.03</td><td class="num">9,538 · sl7.73 / sl7.08</td><td>Mid-high mixed jack chart without density inflation</td></tr>
                     <tr><td><code>theme of Maia -maniac-</code> <span class="muted">(★4 / ≡2)</span></td><td class="num">25.1%</td><td class="num">0%</td><td class="num ce">sl3.49</td><td class="num ch">sl3.20</td><td class="num">12,918 · sl2.93 / sl2.36</td><td>Classic jack chart aligned with empirical tier</td></tr>
-                    <tr><td><code>アイム・マイヒーロー [ガチオシ・ヒーロー]</code> <span class="muted">(腕11)</span></td><td class="num">53.4%</td><td class="num">0%</td><td class="num ce">st11.07</td><td class="num ch">st9.77</td><td class="num muted">—</td><td><strong>Boundary watch</strong>: 138 BPM dense changing chords inflate the old repeat weight; web VIBRO badge removed</td></tr>
-                    <tr><td><code>Bendashtainer! [HEARTLESS]</code> <span class="muted">(腕10 / sn10)</span></td><td class="num">55.6%</td><td class="num">0%</td><td class="num ce">st9.74</td><td class="num amb">st8.39</td><td class="num muted">8 · Sparse IR</td><td><strong>Known under-rating</strong>: 6K changing chords share 5 keys (<em>J</em>=5/7≈0.714 &gt; 0.66), discounting HARD; web VIBRO badge removed</td></tr>
+                    <tr><td><code>アイム・マイヒーロー [ガチオシ・ヒーロー]</code> <span class="muted">(腕11)</span></td><td class="num">53.4%</td><td class="num">0%</td><td class="num ce">st11.07</td><td class="num ch">st9.77</td><td class="num muted">—</td><td><strong>Boundary watch</strong>: 138 BPM dense changing chords inflate the old repeat weight; web Vibro badge removed</td></tr>
+                    <tr><td><code>Bendashtainer! [HEARTLESS]</code> <span class="muted">(腕10 / sn10)</span></td><td class="num">55.6%</td><td class="num">0%</td><td class="num ce">st9.74</td><td class="num amb">st8.39</td><td class="num muted">8 · Sparse IR</td><td><strong>Known under-rating</strong>: 6K changing chords share 5 keys (<em>J</em>=5/7≈0.714 &gt; 0.66), discounting HARD; web Vibro badge removed</td></tr>
                 </tbody>
             </table>
         </div>
@@ -696,7 +696,7 @@ python sdk/python/bms_diff.py --update</pre>
                 <tbody>
                     <tr><td><code>Engine [EXPLODE]</code> <span class="muted">(癖5)</span></td><td><strong>125 stops + 684 mines</strong></td><td class="num hi">sl4.55</td><td class="num hi">sl5.77</td><td class="num">1,191 · sl4.29 / sl5.61</td><td>Strong payoff from V4.1’s <code>#STOP/#MINE</code> channels — both heads within 0.27 levels</td></tr>
                     <tr><td><code>x-Aria -虎之another-</code> <span class="muted">(sl3 / ★3)</span></td><td><strong>SOFLAN</strong> (BPM 65–130)</td><td class="num ce">sl3.20</td><td class="num ch">sl2.82</td><td class="num">11,325 · sl2.30 / sl2.28</td><td>Standard 2× scroll shift; reflects extra reading overhead reasonably</td></tr>
-                    <tr><td><code>Blacksphere [SP Another]</code> <span class="muted">(sl0)</span></td><td><strong>Scratch 16.9%</strong></td><td class="num ce">sr12.86</td><td class="num ch">sl1.37</td><td class="num">3,287 · sl0.37 / sl0.97</td><td>Light-to-moderate scratch hybrids track empirical difficulty well</td></tr>
+                    <tr><td><code>Blacksphere [SP Another]</code> <span class="muted">(sl0)</span></td><td><strong>Scratch</strong></td><td class="num ce">sr12.86</td><td class="num ch">sl1.37</td><td class="num">3,287 · sl0.37 / sl0.97</td><td>Light-to-moderate scratch hybrids track empirical difficulty well</td></tr>
                     <tr><td><code>Jack-the-Ripper◆ [7JackHasCome!]</code> <span class="muted">(癖17)</span></td><td><strong>LN 12.1% / Hold 46.8%</strong></td><td class="num ce">st4.35</td><td class="num ch">st2.87</td><td class="num">1,974 · st3.87 / st2.24</td><td>Mixed-LN charts fall within training coverage and match direction</td></tr>
                     <tr><td><code>Metropolis [LN-SC]</code> <span class="muted">(癖5)</span></td><td><strong>LN 30.1% / Hold 66.8% + Scratch</strong></td><td class="num amb">sl8.92</td><td class="num amb">sl7.75</td><td class="num">1,331 · sl4.13 / sl5.05</td><td><strong>High-variance boundary</strong>: heavy LN + scratch specialist charts diverge widely; treat as rough guidance</td></tr>
                 </tbody>
