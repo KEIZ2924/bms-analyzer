@@ -1,6 +1,7 @@
 import { compareTableLevels, extrapolation, fmtRatio, ratio } from "./catalog.js";
 import { median, panelData, panels, primaryTag, scores, stepAt } from "./v5Review.js?v=19d";
 import { START, STEP, loadCatalog19, methods, probeLabel, retained } from "./hc19.js";
+import { appendPatternScopeLink } from "./patternScope.js";
 
 const $ = id => document.getElementById(id);
 const pageSize = 75;
@@ -257,6 +258,7 @@ function details(row) {
     if (item.level != null) info.push("Reference st" + item.level);
     meta.append(title, el("div", "", info.join(" · ")), tags, el("code", "", c.h));
     const links = el("div", "jump");
+    appendPatternScopeLink(links, c.h);
     for (const [key, name] of Object.entries(panels)) {
         if (key === panel || !["catalog", "legacy"].includes(key) && !review[key][c.h]) continue;
         links.append(button(name + " ↗", () => selectPanel(key, c.h)));

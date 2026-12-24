@@ -1,10 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { patternScopeUrl } from "../src/patternScope.js";
 import { judge, lnLabel, ratio, fmtRatio, tnMedian, tnBand, offset, extrapolation, outside, filters, hasIr, parseTableLevel, compareTableLevels, tableLevels } from "../src/catalog.js";
 
 const match = Object.fromEntries(filters.flatMap(([, group]) =>
     group.map(([id, , predicate]) => [id, predicate])));
+
+test("PatternScope opens each chart by its lowercase MD5 fragment only", () => {
+    const charts = JSON.parse(readFileSync(new URL("../data/charts.json", import.meta.url), "utf8")).charts;
+    for (const chart of charts) {
+        assert.equal(patternScopeUrl(chart.h), `http://127.0.0.1:8767/#${chart.h}`);
+    }
+    const md5 = "85cee7e7e4a3cd07230d7b4cb4c98be8";
+    assert.equal(patternScopeUrl(md5.toUpperCase()), patternScopeUrl(md5));
+    for (const value of [undefined, null, [], "", md5.slice(1), md5 + "@123", "g".repeat(32)]) {
+        assert.equal(patternScopeUrl(value), null);
+    }
+});
 
 test("judge badges distinguish judgement windows from the gauge", () => {
     assert.deepEqual([0, 1, 2, 3, 4].map(r => judge({ r })[0]),
