@@ -7,7 +7,6 @@ let hc19;
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
 import { judge, ratio, fmtRatio, tnBand, offset, extrapolation, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, tableLevels, filters } from "./catalog.js?v=20261216rating";
-import { appendPatternScopeLink } from "./patternScope.js";
 
 const mobile = matchMedia("(max-width: 860px)");
 const byId = id => document.getElementById(id);
@@ -803,9 +802,7 @@ function openDetail(c, trEl) {
         setTimeout(() => { copyBtn.textContent = `MD5: ${c.h.slice(0, 10)}…`; }, 1500);
     });
 
-    dom.detailLinks.replaceChildren();
-    appendPatternScopeLink(dom.detailLinks, c.h);
-    dom.detailLinks.append(bmsIr, lr2Ir, copyBtn);
+    dom.detailLinks.replaceChildren(bmsIr, lr2Ir, copyBtn);
     if (preview && state.catalogByMd5.has(c.h)) {
         const review = el("a", "link-btn", "Compare catalog HC ↗");
         review.href = "v5.html?panel=catalog&chart=" + encodeURIComponent(c.h);
