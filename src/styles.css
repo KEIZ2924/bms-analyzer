@@ -35,6 +35,11 @@ body {
 }
 .top-left { min-width: 0; flex: 1 1 420px; }
 .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hc-selector { display:inline-flex; border:1px solid #324158; border-radius:7px; overflow:hidden; }
+.top .hc-selector button { border:0; color:var(--dim); background:#101620; border-radius:0; min-height:30px; padding:4px 10px; font-weight:600; }
+.top .hc-selector button[aria-pressed=true] { background:#214469; color:#d4eaff; }
+.top .hc-selector button:hover { background:#273852; color:white; }
+.top .hc-selector button:focus-visible { outline:2px solid #72cffa; outline-offset:-2px; }
 h1 { margin: 0; font-size: 16.5px; letter-spacing: .01em; line-height: 1.2; }
 .ver-pill {
     font-size: 10.5px; font-weight: 600; letter-spacing: .02em;

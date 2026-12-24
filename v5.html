@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19d HARD comparison · BMS Difficulty</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/styles.css?v=20261216rating">
+<link rel="stylesheet" href="src/v5.css">
+</head>
+<body class="review">
+<header class="top">
+    <div class="title-row">
+        <svg class="keys" aria-hidden="true" width="29" height="23" viewBox="0 0 29 23"><path stroke="currentColor" stroke-width="3" d="M2 0v23m8-23v23m8-23v23m8-23v23"/><path stroke="#7dd3fc" stroke-width="3" d="M6 0v14m8-14v14m8-14v14"/></svg>
+        <h1>BMS Difficulty <span> / </span> HARD comparison</h1>
+        <span class="ver-pill">V5 Preview</span>
+    </div>
+    <a class="header-link" href="./?model=19d">V5 explorer ↗</a>
+    <a class="header-link" href="./">Exit preview</a>
+</header>
+<div id="message" role="status">Loading paired ratings…</div>
+<div id="workspace" hidden>
+    <nav id="panels" aria-label="Review dataset"></nav>
+    <div id="context">
+        <p id="basis"></p>
+        <div id="freqBar" role="group" aria-label="Playback speed"></div>
+    </div>
+    <div class="toolbar">
+        <select id="table" aria-label="Difficulty table"></select>
+        <input id="query" type="search" aria-label="Search charts" placeholder="Title, chart, artist or MD5" autocomplete="off">
+        <select id="change" aria-label="Change filter">
+            <option value="">All changes</option>
+            <option data-current value="active">V4.2 HARD above st10</option>
+            <option data-current value="recovered">FREQ applied</option>
+            <option value="large">Changed ≥ 1 level</option>
+            <option data-current value="extreme">Changed ≥ 3 levels</option>
+            <option data-current value="boundary">At st10 boundary</option>
+            <option data-current value="fallback">Fallback to V4.2</option>
+            <option data-current value="unverified">Outside study conditions</option>
+            <option value="down">HARD decreased</option>
+            <option value="up">HARD increased</option>
+            <option value="outside">EASY or HARD above st12</option>
+            <option value="drop">Drops at next FREQ</option>
+        </select>
+        <button id="clear" class="ghost" type="button">Reset</button>
+        <span id="count" class="count" aria-live="polite"></span>
+    </div>
+    <div id="levels" role="group" aria-label="Difficulty level"></div>
+    <div class="stats">
+        <select id="stat" aria-label="Summary statistic">
+            <option value="median">Median</option>
+            <option value="mean">Mean</option>
+        </select>
+        <div id="summary"></div>
+        <select id="sortMobile" aria-label="Sort by"></select>
+    </div>
+    <div class="grid-wrap">
+        <table class="review-grid" aria-label="Same-speed V4.2 and V5 scores">
+            <thead><tr id="columns"></tr></thead>
+            <tbody id="rows"></tbody>
+        </table>
+        <p id="none" hidden>No charts match. Try another level or clear the filters.</p>
+    </div>
+    <div class="bottom">
+        <span>Δ = V5 − V4.2 at the same speed, before rounding. Select a chart for details.</span>
+        <nav id="pages" aria-label="Pages">
+            <button id="prev" type="button" class="ghost">‹ Prev</button>
+            <span id="position"></span>
+            <button id="next" type="button" class="ghost">Next ›</button>
+        </nav>
+    </div>
+</div>
+<script type="module" src="src/v5.js?v=19d"></script>
+</body>
+</html>

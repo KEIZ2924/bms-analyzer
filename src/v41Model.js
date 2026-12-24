@@ -417,7 +417,7 @@ export class V41Ensemble {
      *   gf: Float32Array,                      // glob_full   (dim 87 or 106)
      * }
      */
-    predict(features) {
+    predict(features, { hardOnly = false } = {}) {
         const { sec_common: scD, sec_full: sfD, evt_common: ecD, evt_full: efD, glob_common: gcD, glob_full: gfD } = this.dims;
 
         if (features.gc.length !== gcD || features.gf.length !== gfD ||
@@ -443,6 +443,7 @@ export class V41Ensemble {
             predHard += m.weight * (p4 / features.scPhases.length);
         }
 
+        if (hardOnly) return { hard: predHard };
         // EASY (15 models × 4 phases)
         let predEasy = 0.0;
         for (const m of this.easy) {

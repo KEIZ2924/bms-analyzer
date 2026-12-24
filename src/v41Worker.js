@@ -2,7 +2,7 @@
 
 import { parseV41, md5Hex } from "./v41Parser.js?v=20261215ui3";
 import { extractBundle } from "./v41Features.js?v=42";
-import { V41Ensemble } from "./v41Model.js?v=42";
+import { V41Ensemble } from "./v41Model.js?v=19d";
 import { tnBand } from "./catalog.js?v=20261216tn";
 
 let ensemblePromise = null;
@@ -90,6 +90,12 @@ self.onmessage = async (ev) => {
         const bundle = extractBundle(notes, meta, ens.version);
         const pred = ens.predict(bundle);
         const record = buildRecord(md5, msg.filename, meta, bundle.diag, pred);
+        if (msg.preview === true && pred.hard > 10) {
+            const { scoreUpload } = await import("./hc19.js");
+            self.postMessage({ type: "status", text: "Measuring HARD at different speeds locally…" });
+            record._hc19 = scoreUpload(notes, meta, pred.hard, (events, header) =>
+                ens.predict(extractBundle(events, header, ens.version), { hardOnly: true }).hard);
+        }
         self.postMessage({ type: "result", id: msg.id, record });
     } catch (err) {
         self.postMessage({

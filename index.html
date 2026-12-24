@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMS Difficulty — 7K EASY &amp; HARD Explorer</title>
-<link rel="stylesheet" href="src/styles.css?v=20261216rating">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/styles.css?v=20261224preview">
 </head>
 <body>
 <header class="top">
@@ -13,6 +14,13 @@
             <svg class="keys" aria-hidden="true" width="29" height="23" viewBox="0 0 29 23"><path stroke="currentColor" stroke-width="3" d="M2 0v23m8-23v23m8-23v23m8-23v23"/><path stroke="#7dd3fc" stroke-width="3" d="M6 0v14m8-14v14m8-14v14"/></svg>
             <h1>BMS Difficulty</h1>
             <span class="ver-pill" id="modelBadge">Model V4.2</span>
+            <a class="header-link" id="previewLink" href="?model=19d">V5 Preview ↗</a>
+            <div class="hc-selector" id="hcSelector" hidden role="group" aria-label="Display HARD rating">
+                <button type="button" id="nativeHC" aria-pressed="false">V4.2</button>
+                <button type="button" id="freqHC" aria-pressed="true">V5 19d</button>
+            </div>
+            <a class="header-link" id="compareHC" href="v5.html" hidden>Compare HARD ↗</a>
+            <a class="header-link" id="exitPreview" href="./" hidden>Exit preview</a>
         </div>
         <p class="sub" id="subtitle">
             Compare 7K charts across <span id="tableCountMeta">44</span> tables or drop a file to analyze it locally.
@@ -217,6 +225,6 @@ python sdk/python/bms_diff.py --update</pre>
     </div>
 </dialog>
 
-<script type="module" src="src/app.js?v=20261216rating"></script>
+<script type="module" src="src/app.js?v=20261224preview"></script>
 </body>
 </html>

@@ -6,6 +6,8 @@
   "description": "xxy star rating, sl/st, dan label and pattern families for BMS charts, in the browser",
   "scripts": {
     "start": "node tools/serve.mjs",
+    "review:v5": "node tools/serve.mjs --v5",
+    "check:v5": "node --test tools/v5-review.test.mjs tools/hc19.test.mjs",
     "verify": "node tools/verify.mjs",
     "check:model": "node tools/check-model.mjs",
     "check:worker": "node tools/check-worker.mjs",

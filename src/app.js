@@ -1,6 +1,9 @@
 // BMS Difficulty — 7K EASY & LR2 HARD Dual-Head Explorer + Local V4.2 Client-Side Analyzer
 
-const DATA_URL = "data/charts.json?v=v42";
+const options = new URLSearchParams(location.search);
+const preview = options.get("model") === "19d";
+let use19 = preview && options.get("view") !== "v42";
+let hc19;
 const BMS_EXT_RE = /\.(bms|bme|bml|bmx)$/i;
 
 import { judge, ratio, fmtRatio, tnBand, offset, extrapolation, hasIr, pct, lnLabel, parseTableLevel, compareTableLevels, tableLevels, filters } from "./catalog.js?v=20261216rating";
@@ -348,6 +351,28 @@ const dom = {
     footerInfo: document.getElementById("footerInfo"),
 };
 
+function updateHard(row) {
+    row.d = use19 && row._hc19 ? Number(row._hc19.hc.toFixed(2)) : row._baseHard;
+    row._he = Math.round((row.d - row.e) * 100) / 100;
+    return row;
+}
+
+function setHardVersion(enabled) {
+    if (use19 !== enabled) {
+        closeDetail();
+        use19 = enabled;
+        state.catalog.forEach(updateHard);
+        state.uploaded.forEach(updateHard);
+        const url = new URL(location.href);
+        if (enabled) url.searchParams.delete("view");
+        else url.searchParams.set("view", "v42");
+        history.replaceState(null, "", url);
+        applyFilters();
+    }
+    byId("nativeHC").setAttribute("aria-pressed", String(!enabled));
+    byId("freqHC").setAttribute("aria-pressed", String(enabled));
+}
+
 function enrichRow(c) {
     const tb = c.tb || [];
     const tv = c.tv || c.tl || [];
@@ -355,14 +380,14 @@ function enrichRow(c) {
     for (let i = 0; i < tb.length; i++) {
         if (i < tv.length) tvMap.set(tb[i], tv[i]);
     }
-    return {
+    return updateHard({
         ...c,
+        _baseHard: c.d,
         _ratio: ratio(c),
-        _he: Math.round((c.d - c.e) * 100) / 100,
         _tbSet: new Set(tb),
         _tvMap: tvMap,
         _q: `${c.t} ${c.s || ""} ${c.a || ""} ${c.h} ${tv.join(" ")} ${c._file || ""}`.toLowerCase(),
-    };
+    });
 }
 
 function getRowPrimaryTable(c) {
@@ -687,6 +712,13 @@ function openDetail(c, trEl) {
     );
     byId("lampNote").textContent = "H−E compares white lamps within the same EASY tier." +
         (c.d >= 10 ? " HARD clears are scarce at this level." : "");
+    if (use19 && c._hc19) {
+        const entry = c._hc19;
+        const note = byId("lampNote");
+        if (hc19.retained(entry.status)) note.textContent += " V4.2 retained · " + hc19.methods[entry.status] + ".";
+        else if (Math.abs(entry.hc - entry.raw) >= 3) note.textContent += " Large extrapolation shift. Review manually.";
+        if (entry.flags?.length) note.textContent += " Outside the regular-chart study sample.";
+    }
 
     if (c.ir?.[0]) {
         dom.detailIr.hidden = false;
@@ -712,6 +744,13 @@ function openDetail(c, trEl) {
         ["Scratch / Vibro", pct(c.sc) + " / " + pct(c.vb ?? 0)],
         [label, timing],
     ];
+    if (c._hc19) {
+        const r = c._hc19;
+        stats.push(["V4.2 → 19d HARD", fmtLevel(c._baseHard) + " → " + fmtLevel(r.hc)],
+            ["19d method", hc19.methods[r.status]]);
+        if (r.grid.length) stats.push(["First speed", hc19.probeLabel(r)]);
+        if (c._usedCatalogHC) stats.push(["19d source", "Matching catalog MD5 · CUDA result"]);
+    }
     if (c.sf) {
         stats.push(["Stops / Mines", c.sf[1] + " / " + c.sf[2]]);
     }
@@ -764,6 +803,13 @@ function openDetail(c, trEl) {
     });
 
     dom.detailLinks.replaceChildren(bmsIr, lr2Ir, copyBtn);
+    if (preview && state.catalogByMd5.has(c.h)) {
+        const review = el("a", "link-btn", "Compare catalog HC ↗");
+        review.href = "v5.html?panel=catalog&chart=" + encodeURIComponent(c.h);
+        review.target = "_blank";
+        review.rel = "noopener";
+        dom.detailLinks.appendChild(review);
+    }
     dom.detail.hidden = false;
     dom.detail.scrollTop = 0;
     if (mobile.matches) {
@@ -786,7 +832,7 @@ function closeDetail() {
 // ==================== CLIENT-SIDE UPLOAD & V4.2 WORKER ====================
 function ensureWorker() {
     if (state.worker) return state.worker;
-    const w = new Worker(new URL("./v41Worker.js?v=20261216tn", import.meta.url), { type: "module" });
+    const w = new Worker(new URL("./v41Worker.js?v=20261224preview", import.meta.url), { type: "module" });
     w.onmessage = (ev) => {
         const msg = ev.data;
         if (!msg || state.mode !== "uploaded" || state.worker !== w) return;
@@ -804,6 +850,10 @@ function ensureWorker() {
                     tv: known.tv || [],
                     ir: known.ir || undefined,
                 };
+                if (rec._hc19?.status === "resource" && known._hc19) {
+                    rec._hc19 = known._hc19;
+                    rec._usedCatalogHC = true;
+                }
             }
             const row = enrichRow(rec);
             const existIdx = state.uploaded.findIndex((x) => x.h === row.h && x._file === row._file);
@@ -886,7 +936,7 @@ async function handleFiles(fileList) {
             const buf = await file.arrayBuffer();
             if (worker !== state.worker || state.mode !== "uploaded") break;
             const id = ++state.jobSeq;
-            worker.postMessage({ type: "analyze", id, filename: file.name, buffer: buf }, [buf]);
+            worker.postMessage({ type: "analyze", id, filename: file.name, buffer: buf, preview }, [buf]);
         } catch (err) {
             state.batchErrors.push(`${file.name}: Could not read file`);
             state.doneBatchJobs++;
@@ -1160,17 +1210,33 @@ function bindEvents() {
     dom.detailTitle.addEventListener("click", closeDetail);
 }
 
+async function loadExplorer() {
+    if (!preview) {
+        const resp = await fetch("data/charts.json?v=v42");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return { catalog: await resp.json() };
+    }
+    document.title = "V5 Preview · BMS Difficulty";
+    dom.modelBadge.textContent = "V5 Preview";
+    byId("previewLink").hidden = true;
+    for (const id of ["hcSelector", "compareHC", "exitPreview"]) byId(id).hidden = false;
+    byId("subtitle").textContent = "Experimental HARD above st10. Switch ratings to compare. EASY stays on V4.2.";
+    byId("nativeHC").onclick = () => setHardVersion(false);
+    byId("freqHC").onclick = () => setHardVersion(true);
+    setHardVersion(use19);
+    hc19 = await import("./hc19.js");
+    return hc19.loadCatalog19();
+}
+
 async function init() {
     initControls();
     initResizableColumns();
     bindEvents();
     try {
-        const resp = await fetch(DATA_URL);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const data = await resp.json();
+        const { catalog: data, rows } = await loadExplorer();
         state.meta = data;
         state.tables = data.tables || [];
-        state.catalog = (data.charts || []).map(enrichRow);
+        state.catalog = rows ? data.charts.map(c => enrichRow({ ...c, _hc19: rows[c.h] })) : data.charts.map(enrichRow);
         state.catalogByMd5 = new Map(state.catalog.map((c) => [c.h, c]));
 
         populateTableSelect(state.tables);
@@ -1180,10 +1246,13 @@ async function init() {
         const tcEl = document.getElementById("tableCountMeta");
         if (tcEl && activeTableCount > 0) tcEl.textContent = String(activeTableCount);
         dom.statusBar.hidden = true;
-        dom.footerInfo.textContent = "V4.2 · " + state.catalog.length.toLocaleString() + " charts · " + activeTableCount + " tables · Updated " + data.generated.slice(0, 10);
+        dom.footerInfo.textContent = (preview ? "V5 19d preview" : "V4.2") + " · " + state.catalog.length.toLocaleString() +
+            " charts · " + activeTableCount + " tables · Updated " + data.generated.slice(0, 10);
         if (state.mode === "catalog") applyFilters();
     } catch (err) {
-        dom.statusBar.textContent = location.protocol === "file:" ? "Open the site over HTTP to load the catalog." : `Could not load chart data. ${err.message} (check data/charts.json)`;
+        dom.statusBar.textContent = location.protocol === "file:" ? "Open the site over HTTP to load the catalog." :
+            preview ? "V5 Preview unavailable. Use Exit preview to return to V4.2. " + err.message :
+            `Could not load chart data. ${err.message} (check data/charts.json)`;
         dom.statusBar.style.color = "var(--danger)";
     }
 }

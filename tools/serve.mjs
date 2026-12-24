@@ -4,7 +4,8 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = normalize(join(fileURLToPath(import.meta.url), "..", ".."));
-const port = Number(process.env.PORT) || 4173;
+const reviewV5 = process.argv.includes("--v5");
+const port = Number(process.env.PORT) || (reviewV5 ? 4195 : 4173);
 const types = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
@@ -36,5 +37,5 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(port, "127.0.0.1", () => {
-    console.log(`BMS difficulty web: http://127.0.0.1:${port}/`);
+    console.log(`BMS difficulty web: http://127.0.0.1:${port}/${reviewV5 ? "v5.html" : ""}`);
 });
