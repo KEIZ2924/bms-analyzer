@@ -734,15 +734,11 @@ function openDetail(c, trEl) {
 
     dom.detailBadges.replaceChildren(buildSpecialBadges(c, "detail"));
     const [, label, timing] = judge(c);
-    const tn = tnBand(c);
-    const tnNote = tn.status === "low" ? "Low" : tn.status === "high" ? "High" : "";
-    const tnRange = `${fmtRatio(tn.low)}–${fmtRatio(tn.high)}`;
-    const tnSummary = tnNote ? `${tnNote} (normal ${tnRange})` : `Normal (${tnRange})`;
     const stats = [
         ["Notes / Length", c.n.toLocaleString() + " / " + fmtDur(c.l)],
         ["BPM", fmtBpm(c.b)],
         ["TOTAL", String(c.tot ?? "Default")],
-        ["T/N (TOTAL ÷ notes)", `${fmtRatio(c._ratio)} · ${tnSummary}`],
+        ["T/N", fmtRatio(c._ratio)],
         ["LN notes / Hold time", c.ln ? pct(c.ln[0]) + " / " + pct(c.ln[1]) : "No long notes"],
         ["Scratch / Vibro", pct(c.sc) + " / " + pct(c.vb ?? 0)],
         [label, timing],
