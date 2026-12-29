@@ -123,10 +123,11 @@ function buildSpecialBadges(c, mode = "table") {
         add(name, label + " · " + windows);
     }
     const tn = tnBand(c);
-    if (tn.status === "low") {
-        add("Low T/N", `T/N ${fmtRatio(c._ratio)} (< ${fmtRatio(tn.low)} · level median ${fmtRatio(tn.med)})`);
-    } else if (tn.status === "high") {
-        add("High T/N", `T/N ${fmtRatio(c._ratio)} (> ${fmtRatio(tn.high)} · level median ${fmtRatio(tn.med)})`);
+    if (tn.status === "low" || tn.status === "high") {
+        const low = tn.status === "low";
+        const threshold = low ? `< ${fmtRatio(tn.low)}` : `> ${fmtRatio(tn.high)}`;
+        const medianHint = mode === "detail" ? "" : ` · level median ${fmtRatio(tn.med)}`;
+        add(low ? "Low T/N" : "High T/N", `T/N ${fmtRatio(c._ratio)} (${threshold}${medianHint})`);
     }
     if (f & 128) {
         if (c.sf?.[0] >= 0.4) add("SOFLAN", "Scroll speed changes");
@@ -734,12 +735,14 @@ function openDetail(c, trEl) {
     dom.detailBadges.replaceChildren(buildSpecialBadges(c, "detail"));
     const [, label, timing] = judge(c);
     const tn = tnBand(c);
-    const tnNote = tn.status === "low" ? "Low" : tn.status === "high" ? "High" : "Normal";
+    const tnNote = tn.status === "low" ? "Low" : tn.status === "high" ? "High" : "";
+    const tnRange = `${fmtRatio(tn.low)}–${fmtRatio(tn.high)}`;
+    const tnSummary = tnNote ? `${tnNote} (normal ${tnRange})` : `Normal (${tnRange})`;
     const stats = [
         ["Notes / Length", c.n.toLocaleString() + " / " + fmtDur(c.l)],
         ["BPM", fmtBpm(c.b)],
         ["TOTAL", String(c.tot ?? "Default")],
-        ["T/N (TOTAL ÷ notes)", `${fmtRatio(c._ratio)} · ${tnNote} (median ${fmtRatio(tn.med)}, normal ${fmtRatio(tn.low)}–${fmtRatio(tn.high)})`],
+        ["T/N (TOTAL ÷ notes)", `${fmtRatio(c._ratio)} · ${tnSummary}`],
         ["LN notes / Hold time", c.ln ? pct(c.ln[0]) + " / " + pct(c.ln[1]) : "No long notes"],
         ["Scratch / Vibro", pct(c.sc) + " / " + pct(c.vb ?? 0)],
         [label, timing],
